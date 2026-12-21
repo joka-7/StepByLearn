@@ -210,8 +210,8 @@ export function StudyView({
               <span>Back to Curriculum</span>
             </button>
             <div className="border-b border-slate-800 pb-5 space-y-3">
-              <div className="flex items-start justify-between gap-4">
-                <h2 className="text-xl font-bold text-white tracking-tight">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <h2 className="text-xl font-bold text-white tracking-tight min-w-0 break-words">
                   Study Milestone: {activeStep.title}
                 </h2>
                 <div className="flex items-center gap-2 shrink-0">
