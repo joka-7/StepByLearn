@@ -64,9 +64,12 @@ describe("parseStoredPath", () => {
   it.each([
     ["no milliseconds", "2026-07-02T00:00:00Z", "2026-07-02T00:00:00.000Z"],
     ["an offset", "2026-07-02T02:00:00.000+02:00", "2026-07-02T00:00:00.000Z"],
-  ])("writes a timestamp with %s in the one format that sorts as text", (_name, updatedAt, expected) => {
-    expect(parseStoredPath({ ...validPath, updatedAt })?.updatedAt).toBe(expected);
-  });
+  ])(
+    "writes a timestamp with %s in the one format that sorts as text",
+    (_name, updatedAt, expected) => {
+      expect(parseStoredPath({ ...validPath, updatedAt })?.updatedAt).toBe(expected);
+    },
+  );
 
   it("backfills a legacy row written before later fields existed", () => {
     const legacy = {

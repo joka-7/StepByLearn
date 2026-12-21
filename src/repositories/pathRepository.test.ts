@@ -150,10 +150,13 @@ describe("edits made after a copy from a device with a faster clock", () => {
   it.each([
     ["an edit", () => updatePath("a", (p) => ({ ...p, title: "edited" }))],
     ["a delete", () => deletePath("a")],
-    ["an undo of a delete", async () => {
-      await deletePath("a");
-      await restorePath("a");
-    }],
+    [
+      "an undo of a delete",
+      async () => {
+        await deletePath("a");
+        await restorePath("a");
+      },
+    ],
   ])("%s still counts as newer than the copy it started from", async (_name, act) => {
     await savePath(path("a", D1, { updatedAt: AHEAD }));
 

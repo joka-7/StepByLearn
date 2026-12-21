@@ -8,7 +8,8 @@ function fakeWindow() {
       addEventListener: (_type: string, h: (event: Event) => void) => void handlers.add(h),
       removeEventListener: (_type: string, h: (event: Event) => void) => void handlers.delete(h),
     },
-    fire: (key: string | null) => handlers.forEach((h) => h(Object.assign(new Event("storage"), { key }))),
+    fire: (key: string | null) =>
+      handlers.forEach((h) => h(Object.assign(new Event("storage"), { key }))),
     count: () => handlers.size,
   };
 }
