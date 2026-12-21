@@ -118,6 +118,7 @@ function start(
     local2?: ReturnType<typeof fakeStore>;
     now?: () => number;
     stillOwner?: () => boolean;
+    retryAfterMs?: number;
   } = {},
 ) {
   const local = options.local2 ?? fakeStore(options.local ?? []);
@@ -137,6 +138,7 @@ function start(
     },
     ...(options.now ? { now: options.now } : {}),
     ...(options.stillOwner ? { stillOwner: options.stillOwner } : {}),
+    ...(options.retryAfterMs !== undefined ? { retryAfterMs: options.retryAfterMs } : {}),
   });
   return {
     local,
@@ -410,6 +412,44 @@ describe("startPathDriveSync — failures", () => {
 
     expect(s.last()).toEqual({ state: "synced" });
     expect(drive.items.has("a")).toBe(true);
+    error.mockRestore();
+  });
+
+  it("retries a failed push by itself after a delay, with no pull or edit to trigger it", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const drive = fakeDrive();
+    drive.state.writeError = new DriveSyncError("busy", { status: 503 });
+    const s = start({ local: [path("a", T1)], drive, retryAfterMs: 15 });
+    await settle();
+    expect(drive.items.size).toBe(0);
+
+    drive.state.writeError = null;
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    expect(s.last()).toEqual({ state: "synced" });
+    expect(drive.items.has("a")).toBe(true);
+    error.mockRestore();
+  });
+
+  it.each([
+    [
+      "an expired session, which needs the learner to reconnect",
+      new DriveSyncError("expired", { code: "signed-out" }),
+    ],
+    ["a sync that was stopped", null],
+  ])("does not retry after %s", async (_name, failure) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const drive = fakeDrive();
+    drive.state.loadError = failure ?? new DriveSyncError("busy", { status: 503 });
+    const s = start({ drive, retryAfterMs: 15 });
+    await settle();
+    if (failure === null) s.stop();
+    const loadsAfterFailure = drive.state.loads;
+
+    drive.state.loadError = null;
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    expect(drive.state.loads).toBe(loadsAfterFailure);
     error.mockRestore();
   });
 

@@ -3,9 +3,11 @@
  *
  * Why it matters here: the app keeps AI provider keys and a Google Drive token
  * in localStorage, so the worst outcome of an injected script is sending them
- * somewhere. This policy lets the page talk only to the hosts below, so even a
- * successful injection can't exfiltrate them, and it forbids inline and eval'd
- * script.
+ * somewhere. This policy forbids inline and eval'd script, which stops most
+ * injection, and lets the page talk only to the hosts below. That narrows where
+ * stolen keys could go but does not close it: the allowed hosts (the Google
+ * APIs and the AI providers) accept requests made with anyone's credentials, so
+ * an injected script could still send data to an account it controls there.
  *
  * It is injected as a <meta> tag at build time (see vite.config.ts), which
  * covers both the website and the Android app's bundled copy. The dev server

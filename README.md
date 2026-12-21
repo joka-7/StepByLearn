@@ -168,8 +168,10 @@ Drive" button is hidden without one. To enable it, in a Google Cloud project:
 
 The production build ships a strict Content-Security-Policy (`src/csp.ts`, injected into the
 HTML at build time, so it also covers the Android app's copy). Your API keys and Drive token
-live in `localStorage`, so the page may only talk to the AI providers, Google sign-in and
-Drive, and itself, and inline or `eval`'d script is forbidden. The one practical effect: an
+live in `localStorage`, so inline and `eval`'d script is forbidden and the page may only talk
+to the AI providers, Google sign-in and Drive, and itself. This limits the damage of an
+injected script but does not remove it: those hosts accept requests made with anyone's
+credentials, so a script could still send data to an account it controls there. The one practical effect: an
 Ollama server on another machine (a URL other than `localhost:11434`) is blocked unless you
 allow its origin when building, e.g. `CSP_EXTRA_CONNECT_SRC=http://192.168.1.20:11434 npm run build`
 (space- or comma-separated origins, no paths or wildcards).

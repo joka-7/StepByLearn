@@ -97,6 +97,17 @@ export async function addManualStep(
 }
 
 /**
+ * A material title that differs from the step title was set on purpose (by the learner or the AI) and
+ * describes the link it sits with, so it survives edits that leave the link alone. A new link gets the
+ * step title, and no link gets no title.
+ */
+function editedMaterialTitle(step: PathStep, newUrl: string, stepTitle: string): string {
+  if (!newUrl) return "";
+  const custom = step.materialTitle !== "" && step.materialTitle !== step.title;
+  return custom && newUrl === step.materialUrl ? step.materialTitle : stepTitle;
+}
+
+/**
  * Apply user-entered corrections to an existing step's core fields — title,
  * type, duration, description, material link, and supplementary resources —
  * offline. Progress (status/doneAt/scheduledDate) and keyConcepts are left
@@ -116,7 +127,7 @@ export async function editManualStep(
     duration: input.duration || step.duration,
     type: input.type,
     description: input.description.trim(),
-    materialTitle: materialUrl ? (title ?? step.title) : "",
+    materialTitle: editedMaterialTitle(step, materialUrl, title ?? step.title),
     materialUrl,
     resources: input.resources
       ? input.resources.map((r) => ({ ...r, url: toSafeUrl(r.url) }))

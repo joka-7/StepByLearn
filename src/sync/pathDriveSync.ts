@@ -29,6 +29,9 @@ import { planSync } from "./syncPlan";
 
 const COLLECTION = "paths";
 
+/** Wait before a failed sync tries again by itself, so a lasting outage does not hammer Drive. */
+const DEFAULT_RETRY_AFTER_MS = 60_000;
+
 /** Visibility/focus pulls closer together than this are skipped. */
 const MIN_PULL_INTERVAL_MS = 10_000;
 
@@ -53,6 +56,8 @@ export interface PathDriveSyncDeps {
    * write, so a tab that has not noticed yet cannot bring courses back or send them to the next account.
    */
   stillOwner?: () => boolean;
+  /** How long after a failure to try again by itself. Default one minute. */
+  retryAfterMs?: number;
 }
 
 /** Pull when the app is shown again and when connectivity returns. */
@@ -114,6 +119,7 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
   const triggers = deps.triggers ?? browserPullTriggers;
   const now = deps.now ?? (() => Date.now());
   const stillOwner = deps.stillOwner ?? (() => true);
+  const retryAfterMs = deps.retryAfterMs ?? DEFAULT_RETRY_AFTER_MS;
 
   const lastSynced = new Map<string, string>();
   const cleanups: (() => void)[] = [];
@@ -138,8 +144,20 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
         failure = toStatus(error);
         if (failure.state === "error")
           console.error("Path sync error", { message: failure.message });
+        // An expired session needs the learner; anything else (a busy Drive, a dropped
+        // connection) is worth another try without waiting for them to come back to the tab.
+        if (!(error instanceof DriveSyncError && error.code === "signed-out")) scheduleRetry();
       })
       .finally(report);
+  }
+
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  function scheduleRetry(): void {
+    if (stopped || retryTimer !== undefined) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = undefined;
+      requestPull({ force: true });
+    }, retryAfterMs);
   }
 
   function report(): void {
@@ -226,6 +244,7 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
 
   function stop(): void {
     stopped = true;
+    clearTimeout(retryTimer);
     for (const cleanup of cleanups) cleanup();
     cleanups.length = 0;
   }
