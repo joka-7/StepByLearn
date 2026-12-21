@@ -13,6 +13,7 @@ import { useState, type ReactNode } from "react";
 import type { LearningPath } from "../../domain/types";
 import { closeViaHistoryBack } from "../../hooks/useBackClose";
 import type { CloudSyncState } from "../../hooks/useCloudSync";
+import { useI18n } from "../../i18n/context";
 import type { DriveUser } from "../../sync/driveSync";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import type { ViewId } from "../viewTypes";
@@ -111,6 +112,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: Props) {
+  const { t } = useI18n();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [confirmingCloudDelete, setConfirmingCloudDelete] = useState(false);
   const doneSteps = activePath?.steps.filter((s) => s.status === "done").length ?? 0;
@@ -134,9 +136,9 @@ export function Sidebar({
         />
       )}
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-50 w-72 md:w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
-        } bg-slate-900 md:border-r border-slate-800 flex flex-col justify-between overflow-y-auto`}
+        className={`fixed md:static inset-y-0 start-0 z-50 w-72 md:w-64 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:rtl:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full"
+        } bg-slate-900 md:border-e border-slate-800 flex flex-col justify-between overflow-y-auto`}
         id="app_sidebar"
       >
         <div>
@@ -148,7 +150,9 @@ export function Sidebar({
               <h1 className="font-bold text-sm leading-none tracking-tight text-white">
                 StepByLearn
               </h1>
-              <span className="text-[10px] text-slate-400 font-mono tracking-wider">WORKSPACE</span>
+              <span className="text-[10px] text-slate-400 font-mono tracking-wider">
+                {t.workspace}
+              </span>
             </div>
           </div>
 
@@ -156,7 +160,7 @@ export function Sidebar({
             <div className="px-4 pt-4 pb-2">
               <div className="bg-slate-800/50 rounded-xl p-3 border border-slate-700/50">
                 <span className="text-[10px] uppercase tracking-wider font-semibold text-blue-400 font-mono">
-                  Current Course
+                  {t.currentCourse}
                 </span>
                 <p className="text-xs font-semibold text-slate-200 mt-1 line-clamp-1">
                   {activePath.title}
@@ -164,11 +168,11 @@ export function Sidebar({
                 <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    <span>{activePath.stepDuration} / step</span>
+                    <span>
+                      {t.perStep(t.durations[activePath.stepDuration] ?? activePath.stepDuration)}
+                    </span>
                   </div>
-                  <span>
-                    {doneSteps}/{activePath.steps.length} Steps
-                  </span>
+                  <span>{t.stepsProgress(doneSteps, activePath.steps.length)}</span>
                 </div>
               </div>
             </div>
@@ -179,7 +183,7 @@ export function Sidebar({
               id="nav_btn_dashboard"
               active={activeView === "dashboard"}
               icon={<Sparkles className="h-4 w-4" />}
-              label="Workspace Planner"
+              label={t.viewDashboard}
               onClick={() => selectView("dashboard")}
             />
             <NavItem
@@ -187,7 +191,7 @@ export function Sidebar({
               active={activeView === "study"}
               disabled={!activePath}
               icon={<BookOpen className="h-4 w-4" />}
-              label="Active Study Desk"
+              label={t.viewStudy}
               badge={
                 activePath ? (
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -199,21 +203,21 @@ export function Sidebar({
               id="nav_btn_calendar"
               active={activeView === "calendar"}
               icon={<CalendarIcon className="h-4 w-4" />}
-              label="Study Calendar"
+              label={t.viewCalendar}
               onClick={() => selectView("calendar")}
             />
             <NavItem
               id="nav_btn_manual"
               active={activeView === "manual"}
               icon={<ListTodo className="h-4 w-4" />}
-              label="Manual Course Architect"
+              label={t.viewManual}
               onClick={() => selectView("manual")}
             />
             <NavItem
               id="nav_btn_analytics"
               active={activeView === "analytics"}
               icon={<BarChart3 className="h-4 w-4" />}
-              label="My Analytics"
+              label={t.viewAnalytics}
               onClick={() => selectView("analytics")}
             />
           </nav>
@@ -230,15 +234,15 @@ export function Sidebar({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-slate-200 truncate">
-                  {user.displayName || "Signed in"}
+                  {user.displayName || t.signedIn}
                 </p>
                 <p className="text-xs text-slate-400 truncate">{user.email}</p>
               </div>
               <button
                 id="google_sign_out_btn"
                 onClick={() => setConfirmingSignOut(true)}
-                title="Sign out"
-                aria-label="Sign out"
+                title={t.signOut}
+                aria-label={t.signOut}
                 className="text-slate-400 hover:text-rose-400 transition-colors shrink-0 p-1"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
@@ -254,8 +258,8 @@ export function Sidebar({
                 <GoogleGlyph className="h-3.5 w-3.5" />
                 <span>
                   {cloud.kind === "signed-out" && cloud.needsReconnect
-                    ? "Reconnect Google Drive"
-                    : "Connect Google Drive"}
+                    ? t.reconnectDrive
+                    : t.connectDrive}
                 </span>
               </button>
             )
@@ -268,7 +272,7 @@ export function Sidebar({
               className="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-all"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
-              <span>Delete my synced data</span>
+              <span>{t.deleteMySyncedData}</span>
             </button>
           )}
 
@@ -278,9 +282,9 @@ export function Sidebar({
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 transition-all"
           >
             <Settings className="h-4 w-4" />
-            <span>Provider Settings</span>
+            <span>{t.providerSettings}</span>
             <span
-              className={`ml-auto h-1.5 w-1.5 rounded-full ${keyPresent ? "bg-emerald-400" : "bg-slate-600"}`}
+              className={`ms-auto h-1.5 w-1.5 rounded-full ${keyPresent ? "bg-emerald-400" : "bg-slate-600"}`}
             ></span>
           </button>
           <div className="text-xs text-slate-400 space-y-2 px-1">
@@ -288,17 +292,17 @@ export function Sidebar({
               <div
                 className={`h-1.5 w-1.5 rounded-full ${user ? "bg-blue-400" : "bg-emerald-400"}`}
               ></div>
-              <span>{user ? "Synced to your Google Drive" : "Offline mode fully supported"}</span>
+              <span>{user ? t.syncedToDrive : t.offlineSupported}</span>
             </div>
-            <div className="text-[10px] font-mono">{keyPresent ? providerLabel : "No key set"}</div>
+            <div className="text-[10px] font-mono">{keyPresent ? providerLabel : t.noKeySet}</div>
           </div>
         </div>
       </aside>
 
       {confirmingSignOut && (
         <ConfirmDialog
-          title="Sign out of Google Drive?"
-          confirmLabel="Sign out"
+          title={t.signOutTitle}
+          confirmLabel={t.signOut}
           danger
           onCancel={() => setConfirmingSignOut(false)}
           onConfirm={() => {
@@ -306,17 +310,15 @@ export function Sidebar({
             onSignOut();
           }}
         >
-          Your courses are removed from this device so the next person to use it can&apos;t see
-          them. They stay safe in your Google Drive, and signing in again brings them back.
-          {unsynced &&
-            " Some recent changes haven't reached Drive yet and would be lost; wait for the top bar to show Synced first."}
+          {t.signOutBody}
+          {unsynced && t.signOutUnsynced}
         </ConfirmDialog>
       )}
 
       {confirmingCloudDelete && (
         <ConfirmDialog
-          title="Delete your synced data?"
-          confirmLabel="Delete synced data"
+          title={t.deleteSyncedTitle}
+          confirmLabel={t.deleteSyncedConfirm}
           danger
           onCancel={() => setConfirmingCloudDelete(false)}
           onConfirm={() => {
@@ -324,9 +326,7 @@ export function Sidebar({
             onDeleteSyncedData();
           }}
         >
-          This permanently deletes every course StepByLearn saved in your Google Drive, removes the
-          app&apos;s access to it, and signs you out. Courses on this device are kept. Sign out on
-          your other devices first, or they will upload their copies again.
+          {t.deleteSyncedBody}
         </ConfirmDialog>
       )}
     </>

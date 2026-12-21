@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { newId } from "../../domain/ids";
+import { useI18n } from "../../i18n/context";
 import { ToastContext, type ToastInput } from "./toast";
 
 const TOAST_MS = 6000;
@@ -36,6 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: (id: string) => void }) {
+  const { t } = useI18n();
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(toast.id), TOAST_MS);
     return () => clearTimeout(timer);
@@ -66,7 +68,7 @@ function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: (id: s
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label="Dismiss notification"
+        aria-label={t.dismissNotification}
         className="text-slate-400 hover:text-slate-200"
       >
         ×
