@@ -66,6 +66,8 @@ describe("assignDates", () => {
   it.each([
     ["an empty start date", { ...base, startDate: "" }],
     ["a malformed start date", { ...base, startDate: "10/09/2026" }],
+    ["a day that does not exist", { ...base, startDate: "2026-02-31" }],
+    ["a month that does not exist", { ...base, startDate: "2026-13-01" }],
     ["zero days between", { ...base, daysBetween: 0 }],
     ["NaN days between", { ...base, daysBetween: Number.NaN }],
     ["a negative milestone interval", { ...base, milestoneEvery: -1 }],
