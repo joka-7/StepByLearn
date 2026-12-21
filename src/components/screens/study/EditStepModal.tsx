@@ -63,6 +63,8 @@ export function EditStepModal({ path, step, hasKey, onNeedKey, onClose }: Props)
     setResources((prev) => prev.filter((_, i) => i !== index));
   }
 
+  const [manualError, setManualError] = useState<string | null>(null);
+
   // AI tab state
   const [instruction, setInstruction] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -74,6 +76,7 @@ export function EditStepModal({ path, step, hasKey, onNeedKey, onClose }: Props)
   async function handleManualSubmit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
+    setManualError(null);
     setSavingManual(true);
     try {
       const cleanedResources = resources
@@ -88,6 +91,9 @@ export function EditStepModal({ path, step, hasKey, onNeedKey, onClose }: Props)
         resources: cleanedResources,
       });
       closeViaHistoryBack();
+    } catch (error) {
+      console.error("Saving the step failed", error);
+      setManualError("Could not save the step. Check the free space on this device and try again.");
     } finally {
       setSavingManual(false);
     }
@@ -281,6 +287,12 @@ export function EditStepModal({ path, step, hasKey, onNeedKey, onClose }: Props)
               </div>
             )}
           </div>
+
+          {manualError && (
+            <p role="alert" className="text-xs text-rose-400">
+              {manualError}
+            </p>
+          )}
 
           <button
             id="edit_step_manual_submit_btn"
