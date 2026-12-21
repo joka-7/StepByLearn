@@ -33,3 +33,21 @@ export function writeDataOwner(uid: string | null): void {
     // Unrecorded ownership degrades to treating the courses as pre-sign-in ones.
   }
 }
+
+type StorageEvents = Pick<Window, "addEventListener" | "removeEventListener">;
+
+/**
+ * Runs `listener` when another tab of this app changes who owns the courses, which is how a sign-out
+ * in one tab reaches the others. The tab that makes the change is not told by the browser.
+ */
+export function onDataOwnerChange(
+  listener: () => void,
+  target: StorageEvents | undefined = typeof window !== "undefined" ? window : undefined,
+): () => void {
+  if (!target) return () => {};
+  const handle = (event: Event) => {
+    if ("key" in event && (event.key === OWNER_KEY || event.key === null)) listener();
+  };
+  target.addEventListener("storage", handle);
+  return () => target.removeEventListener("storage", handle);
+}

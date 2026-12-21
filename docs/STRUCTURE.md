@@ -8,6 +8,9 @@ to refresh it, and never edit between the markers by hand.
 ```text
 StepByLearn/
 ├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug.yml
+│   │   └── feature.yml
 │   ├── workflows/
 │   │   ├── android.yml
 │   │   ├── ci.yml
@@ -258,6 +261,8 @@ StepByLearn/
 │   │   ├── dates.ts
 │   │   ├── ids.test.ts
 │   │   ├── ids.ts
+│   │   ├── stamp.test.ts
+│   │   ├── stamp.ts
 │   │   ├── storedPath.test.ts
 │   │   ├── storedPath.ts
 │   │   ├── types.ts
@@ -274,13 +279,17 @@ StepByLearn/
 │   ├── services/
 │   │   ├── calendar.test.ts
 │   │   ├── calendar.ts
+│   │   ├── download.ts
 │   │   ├── generation.ts
 │   │   ├── manualBuilder.ts
+│   │   ├── pathExport.test.ts
+│   │   ├── pathExport.ts
 │   │   ├── progress.test.ts
 │   │   └── progress.ts
 │   ├── sync/
 │   │   ├── clientId.test.ts
 │   │   ├── clientId.ts
+│   │   ├── dataOwner.test.ts
 │   │   ├── dataOwner.ts
 │   │   ├── drive.ts
 │   │   ├── driveDocument.test.ts
