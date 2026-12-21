@@ -119,7 +119,7 @@ export function SettingsModal({ onClose, onSaved }: Props) {
             <span className="text-[9px] leading-none">{t.linkCode}</span>
           </a>
           <a
-            href="/privacy.html"
+            href={t.privacyHref}
             aria-label={t.linkPrivacy}
             title={t.linkPrivacy}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"

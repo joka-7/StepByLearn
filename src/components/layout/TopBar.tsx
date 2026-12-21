@@ -48,7 +48,11 @@ function syncBadge(sync: CloudSyncState, t: Strings): SyncBadge {
             title: t.syncOfflineHint,
           };
         case "error":
-          return { label: t.syncError, dotClass: "bg-rose-400", title: sync.status.message };
+          return {
+            label: t.syncError,
+            dotClass: "bg-rose-400",
+            title: sync.status.reason === "session-expired" ? t.syncSessionExpired : t.syncFailed,
+          };
       }
   }
 }

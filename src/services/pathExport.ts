@@ -34,8 +34,17 @@ export interface PathExportStep {
   readonly url?: string;
 }
 
+/** Why a course cannot be exported, so the interface can say so in the reader's language. */
+export type PathExportFailure =
+  | { readonly kind: "deleted" }
+  | { readonly kind: "empty" }
+  | { readonly kind: "too-many"; readonly max: number; readonly actual: number };
+
 export class PathExportError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly failure: PathExportFailure,
+  ) {
     super(message);
     this.name = "PathExportError";
   }
@@ -72,11 +81,14 @@ function exportableId(id: string): string {
 }
 
 export function toPathExport(path: LearningPath): PathExport {
-  if (path.deletedAt !== null) throw new PathExportError("A deleted course cannot be exported.");
-  if (path.steps.length === 0) throw new PathExportError("This course has no steps to export.");
+  if (path.deletedAt !== null)
+    throw new PathExportError("A deleted course cannot be exported.", { kind: "deleted" });
+  if (path.steps.length === 0)
+    throw new PathExportError("This course has no steps to export.", { kind: "empty" });
   if (path.steps.length > MAX_STEPS)
     throw new PathExportError(
       `Az Kavanu takes up to ${MAX_STEPS} steps; this course has ${path.steps.length}.`,
+      { kind: "too-many", max: MAX_STEPS, actual: path.steps.length },
     );
 
   const ordered = [...path.steps].sort((a, b) => a.orderIndex - b.orderIndex);

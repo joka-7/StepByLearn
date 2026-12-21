@@ -276,4 +276,13 @@ export const he: Strings = {
   signInUnreachable: "אין גישה ל-Google. בדקו את החיבור לרשת או את חוסם הפרסומות.",
   signInNotConfigured: "סנכרון Google Drive לא מוגדר בגרסה הזו.",
   signInFailed: "ההתחברות נכשלה.",
+  errMissingKey: "לא הוגדר ספק בינה מלאכותית. הוסיפו אחד בהגדרות.",
+  errUnreadableAnswer: "לא הצלחנו לקרוא את התשובה של הבינה המלאכותית. נסו שוב.",
+  errOffline: "אין גישה לרשת. בדקו את החיבור ונסו שוב.",
+  exportDeleted: "אי אפשר לייצא קורס שנמחק.",
+  exportEmpty: "בקורס הזה אין שלבים לייצוא.",
+  exportTooMany: (max, actual) => `Az Kavanu מקבל עד ${max} שלבים; בקורס הזה יש ${actual}.`,
+  syncSessionExpired: "ההתחברות ל-Google Drive פגה. התחברו מחדש כדי להמשיך לסנכרן.",
+  syncFailed: "הסנכרון ל-Drive נכשל.",
+  privacyHref: "/privacy.he.html",
 };

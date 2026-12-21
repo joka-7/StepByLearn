@@ -297,4 +297,15 @@ export const fr: Strings = {
     "Impossible de joindre Google. Vérifiez votre connexion ou votre bloqueur de publicités.",
   signInNotConfigured: "La synchronisation Google Drive n'est pas configurée pour cette version.",
   signInFailed: "Échec de la connexion.",
+  errMissingKey: "Aucun fournisseur d'IA n'est configuré. Ajoutez-en un dans les réglages.",
+  errUnreadableAnswer: "La réponse de l'IA est illisible. Réessayez.",
+  errOffline: "Réseau inaccessible. Vérifiez votre connexion et réessayez.",
+  exportDeleted: "Un cours supprimé ne peut pas être exporté.",
+  exportEmpty: "Ce cours n'a aucune étape à exporter.",
+  exportTooMany: (max, actual) =>
+    `Az Kavanu accepte jusqu'à ${max} étapes ; ce cours en compte ${actual}.`,
+  syncSessionExpired:
+    "Votre session Google Drive a expiré. Reconnectez-vous pour continuer à synchroniser.",
+  syncFailed: "La synchronisation avec Drive a échoué.",
+  privacyHref: "/privacy.fr.html",
 };

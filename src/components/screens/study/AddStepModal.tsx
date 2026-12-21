@@ -1,6 +1,7 @@
 import { AlertCircle, ListPlus, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../../../i18n/context";
+import { describeError } from "../../../i18n/errors";
 import type { ContentType, LearningPath } from "../../../domain/types";
 import { closeViaHistoryBack, useBackClose } from "../../../hooks/useBackClose";
 import { generateAdditionalSteps } from "../../../services/generation";
@@ -59,7 +60,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
       await generateAdditionalSteps(path, instruction.trim());
       closeViaHistoryBack();
     } catch (err) {
-      setGenerationError(err instanceof Error ? err.message : t.generationFailedFallback);
+      setGenerationError(describeError(err, t));
     } finally {
       setIsGenerating(false);
     }

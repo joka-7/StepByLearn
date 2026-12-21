@@ -222,6 +222,8 @@ StepByLearn/
 │   ├── apple-touch-icon.png
 │   ├── icon.svg
 │   ├── manifest.webmanifest
+│   ├── privacy.fr.html
+│   ├── privacy.he.html
 │   └── privacy.html
 ├── src/
 │   ├── ai/
@@ -277,6 +279,8 @@ StepByLearn/
 │   │   ├── I18nProvider.tsx
 │   │   ├── context.ts
 │   │   ├── en.ts
+│   │   ├── errors.test.ts
+│   │   ├── errors.ts
 │   │   ├── fr.ts
 │   │   ├── he.ts
 │   │   ├── locale.test.ts

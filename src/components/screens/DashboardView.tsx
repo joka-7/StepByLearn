@@ -14,6 +14,7 @@ import { tomorrowLocalISODate } from "../../domain/dates";
 import type { ContentType, Difficulty, LearningPath } from "../../domain/types";
 import { schedulePath } from "../../services/calendar";
 import { useI18n } from "../../i18n/context";
+import { describeError } from "../../i18n/errors";
 import { generatePath } from "../../services/generation";
 
 /** Best-effort clipboard copy — never throws (permissions/non-secure context). */
@@ -94,7 +95,7 @@ export function DashboardView({
       setCurrentKnowledge("");
       onGenerated(path);
     } catch (err) {
-      setGenerationError(err instanceof Error ? err.message : t.generationFailedFallback);
+      setGenerationError(describeError(err, t));
     } finally {
       setIsGenerating(false);
     }
