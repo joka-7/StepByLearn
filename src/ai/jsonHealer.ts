@@ -157,8 +157,36 @@ function repairTruncatedSpan(text: string, start: number): string {
   throw new JsonHealingError("Unbalanced JSON: object never closed.", text);
 }
 
+const MAX_BRACE_STARTS = 20;
+
+/**
+ * The first `{` that starts a span which really parses. Prose before the JSON can hold braces of its
+ * own ("I used a {simple} layout:"), and the first one is then not where the object begins.
+ */
+function firstParseableSpan(text: string): string | null {
+  let from = text.indexOf("{");
+  for (let tried = 0; from !== -1 && tried < MAX_BRACE_STARTS; tried++) {
+    let span: string;
+    try {
+      span = extractJsonSpan(text.slice(from));
+    } catch {
+      // Never closed: cut-off output, which the repair path handles from this first brace.
+      return null;
+    }
+    try {
+      JSON.parse(span);
+      return span;
+    } catch {
+      from = text.indexOf("{", from + 1);
+    }
+  }
+  return null;
+}
+
 /** Extract a balanced JSON span, falling back to truncation repair on cut-off output. */
 function extractSpanWithRepair(text: string): string {
+  const own = firstParseableSpan(text);
+  if (own !== null) return own;
   try {
     return extractJsonSpan(text);
   } catch (err) {

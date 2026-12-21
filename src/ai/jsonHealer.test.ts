@@ -82,6 +82,11 @@ describe("healAndValidate", () => {
     expect(draft.title).toBe("Learn Rust");
   });
 
+  it("finds the JSON object when the prose before it contains braces of its own", () => {
+    const withBraces = "I used a {simple} layout, see {note 1}:\n\n" + MINIMAL_VALID;
+    expect(healAndValidate(withBraces).title).toBe("Learn Rust");
+  });
+
   it("falls back to 'text' for an invalid or missing step type", () => {
     const raw = JSON.stringify({
       steps: [{ title: "Step", type: "interpretive-dance" }],
