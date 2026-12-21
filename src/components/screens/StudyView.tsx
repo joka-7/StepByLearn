@@ -14,6 +14,7 @@ import {
 import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
+import { describeError } from "../../i18n/errors";
 import { saveTextFile } from "../../services/download";
 import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
 import { setStepStatus } from "../../services/progress";
@@ -72,7 +73,7 @@ export function StudyView({
       showToast({ message: t.exportSaved });
     } catch (error) {
       if (!(error instanceof PathExportError)) throw error;
-      showToast({ message: error.message, tone: "error" });
+      showToast({ message: describeError(error, t), tone: "error" });
     }
   }
 

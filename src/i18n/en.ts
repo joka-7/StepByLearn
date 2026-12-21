@@ -298,6 +298,17 @@ export const en = {
   signInUnreachable: "Could not reach Google. Check your connection or ad blocker.",
   signInNotConfigured: "Google Drive sync is not configured for this build.",
   signInFailed: "Sign-in failed.",
+  // Errors
+  errMissingKey: "No AI provider is configured. Add one in Settings.",
+  errUnreadableAnswer: "The AI's answer could not be read. Try again.",
+  errOffline: "Cannot reach the network. Check your connection and try again.",
+  exportDeleted: "A deleted course cannot be exported.",
+  exportEmpty: "This course has no steps to export.",
+  exportTooMany: (max: number, actual: number) =>
+    `Az Kavanu takes up to ${max} steps; this course has ${actual}.`,
+  syncSessionExpired: "Your Google Drive session expired. Reconnect to keep syncing.",
+  syncFailed: "Drive sync failed.",
+  privacyHref: "/privacy.html",
 };
 
 export type Strings = typeof en;

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../../../i18n/context";
+import { describeError } from "../../../i18n/errors";
 import type { ContentType, LearningPath, LearningResource, PathStep } from "../../../domain/types";
 import { closeViaHistoryBack, useBackClose } from "../../../hooks/useBackClose";
 import { regenerateStep } from "../../../services/generation";
@@ -118,7 +119,7 @@ export function EditStepModal({ path, step, hasKey, onNeedKey, onClose }: Props)
       }
       setAiResult(updatedStep);
     } catch (err) {
-      setGenerationError(err instanceof Error ? err.message : t.generationFailedFallback);
+      setGenerationError(describeError(err, t));
     } finally {
       setIsGenerating(false);
     }

@@ -13,4 +13,20 @@ test.describe("Privacy page", () => {
       "/",
     );
   });
+
+  for (const [path, lang, text] of [
+    ["/privacy.he.html", "he", /תיקיית אפליקציה מוסתרת/],
+    ["/privacy.fr.html", "fr", /dossier d'application masqué/],
+  ] as const) {
+    test(`${path} is in its own language`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByText(text)).toBeVisible();
+    });
+  }
+
+  test("the Hebrew page reads right-to-left", async ({ page }) => {
+    await page.goto("/privacy.he.html");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  });
 });

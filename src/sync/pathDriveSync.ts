@@ -39,7 +39,7 @@ export type SyncStatus =
   | { state: "syncing" }
   | { state: "synced" }
   | { state: "offline" }
-  | { state: "error"; message: string };
+  | { state: "error"; reason: "session-expired" | "failed"; message: string };
 
 /** What can ask for a pull. `force` bypasses the minimum interval (e.g. the network returned). */
 export type PullRequest = (options?: { force?: boolean }) => void;
@@ -102,15 +102,17 @@ function toStatus(error: unknown): SyncStatus {
     if (error.code === "signed-out") {
       return {
         state: "error",
+        reason: "session-expired",
         message: "Your Google Drive session expired. Reconnect to keep syncing.",
       };
     }
     return {
       state: "error",
+      reason: "failed",
       message: `Drive sync failed (${error.status || error.code || "error"}).`,
     };
   }
-  return { state: "error", message: "Drive sync failed." };
+  return { state: "error", reason: "failed", message: "Drive sync failed." };
 }
 
 /** Start syncing; call the returned function to stop (e.g. on sign-out). */
