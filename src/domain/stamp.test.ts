@@ -19,10 +19,26 @@ describe("nextStamp", () => {
   const now = new Date("2026-07-02T00:00:00.000Z");
 
   it.each([
-    ["uses the clock when it is ahead of the record", "2026-07-01T00:00:00.000Z", "2026-07-02T00:00:00.000Z"],
-    ["moves one millisecond past a record from a faster clock", "2026-07-03T00:00:00.000Z", "2026-07-03T00:00:00.001Z"],
-    ["moves one millisecond past a record stamped this very instant", "2026-07-02T00:00:00.000Z", "2026-07-02T00:00:00.001Z"],
-    ["falls back to the clock for an unreadable previous stamp", "nonsense", "2026-07-02T00:00:00.000Z"],
+    [
+      "uses the clock when it is ahead of the record",
+      "2026-07-01T00:00:00.000Z",
+      "2026-07-02T00:00:00.000Z",
+    ],
+    [
+      "moves one millisecond past a record from a faster clock",
+      "2026-07-03T00:00:00.000Z",
+      "2026-07-03T00:00:00.001Z",
+    ],
+    [
+      "moves one millisecond past a record stamped this very instant",
+      "2026-07-02T00:00:00.000Z",
+      "2026-07-02T00:00:00.001Z",
+    ],
+    [
+      "falls back to the clock for an unreadable previous stamp",
+      "nonsense",
+      "2026-07-02T00:00:00.000Z",
+    ],
   ])("%s", (_name, previous, expected) => {
     expect(nextStamp(previous, now)).toBe(expected);
   });
