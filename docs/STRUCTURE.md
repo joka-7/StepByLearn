@@ -275,12 +275,14 @@ StepByLearn/
 │   ├── repositories/
 │   │   ├── pathRepository.test.ts
 │   │   ├── pathRepository.ts
+│   │   ├── settingsRepository.test.ts
 │   │   └── settingsRepository.ts
 │   ├── services/
 │   │   ├── calendar.test.ts
 │   │   ├── calendar.ts
 │   │   ├── download.ts
 │   │   ├── generation.ts
+│   │   ├── manualBuilder.test.ts
 │   │   ├── manualBuilder.ts
 │   │   ├── pathExport.test.ts
 │   │   ├── pathExport.ts
