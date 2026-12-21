@@ -3,6 +3,7 @@ import {
   BookOpen,
   Calendar as CalendarIcon,
   Check,
+  Download,
   FileText,
   Pencil,
   Play,
@@ -12,7 +13,10 @@ import {
 } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
+import { saveTextFile } from "../../services/download";
+import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
 import { setStepStatus } from "../../services/progress";
+import { useToast } from "../ui/toast";
 import { AddStepModal } from "./study/AddStepModal";
 import { EditStepModal } from "./study/EditStepModal";
 import { StudyMaterialTab } from "./study/StudyMaterialTab";
@@ -54,6 +58,23 @@ export function StudyView({
   const [showAddStep, setShowAddStep] = useState(false);
   const [showEditStep, setShowEditStep] = useState(false);
   const showDetail = activeStep && !showListOnMobile;
+  const showToast = useToast();
+
+  function exportForAzKavanu() {
+    try {
+      saveTextFile(
+        JSON.stringify(toPathExport(path), null, 2),
+        pathExportFileName(path),
+        "application/json",
+      );
+      showToast({
+        message: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
+      });
+    } catch (error) {
+      if (!(error instanceof PathExportError)) throw error;
+      showToast({ message: error.message, tone: "error" });
+    }
+  }
 
   async function toggleCompleted() {
     if (!activeStep) return;
@@ -71,6 +92,14 @@ export function StudyView({
           {path.description && (
             <p className="text-[11px] text-slate-400 leading-relaxed">{path.description}</p>
           )}
+          <button
+            id="export_az_kavanu_btn"
+            onClick={exportForAzKavanu}
+            className="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+          >
+            <Download className="h-3 w-3" />
+            <span>Export for Az Kavanu</span>
+          </button>
         </div>
 
         <h3 className="font-bold text-xs text-slate-400 uppercase tracking-wider font-mono">
