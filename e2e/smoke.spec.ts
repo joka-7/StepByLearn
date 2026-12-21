@@ -32,6 +32,33 @@ test("app boots, creates a course by hand, and keeps it across a reload", async 
   expect(pageErrors).toEqual([]);
 });
 
+test("a course exports as a file Az Kavanu can import", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#nav_btn_manual").click();
+  await page.locator("#manual_form_title_input").fill("Export me");
+  await page.locator("#manual_form_topic_input").fill("Testing");
+  await page
+    .getByPlaceholder("Step title (e.g. Setting up Vite & TS compiler)")
+    .first()
+    .fill("Only step");
+  await page.locator("#manual_form_submit_btn").click();
+  await expect(page.locator("#view_study")).toBeVisible();
+
+  const download = page.waitForEvent("download");
+  await page.locator("#export_az_kavanu_btn").click();
+  const file = await download;
+
+  expect(file.suggestedFilename()).toBe("stepbylearn-export-me.json");
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  expect(JSON.parse(Buffer.concat(chunks).toString("utf8"))).toMatchObject({
+    format: "stepbylearn-path",
+    version: 1,
+    path: { title: "Export me", steps: [{ title: "Only step" }] },
+  });
+});
+
 test("deleting a course can be undone", async ({ page }) => {
   await page.goto("/");
   await page.locator("#nav_btn_manual").click();
