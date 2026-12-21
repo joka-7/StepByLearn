@@ -17,6 +17,7 @@ import type {
   PathStep,
   StepStatus,
 } from "./types";
+import { normalizeStamp } from "./stamp";
 import { toSafeUrl } from "./urls";
 
 const CONTENT_TYPES: readonly ContentType[] = ["video", "podcast", "text"];
@@ -87,12 +88,14 @@ export function parseStoredPath(value: unknown): LearningPath | null {
     typeof value.id !== "string" ||
     value.id === "" ||
     typeof value.title !== "string" ||
-    typeof value.createdAt !== "string" ||
-    typeof value.updatedAt !== "string" ||
     !Array.isArray(value.steps)
   ) {
     return null;
   }
+  // Both stamps decide which copy wins in sync, so they must be real dates in one comparable format.
+  const createdAt = normalizeStamp(value.createdAt);
+  const updatedAt = normalizeStamp(value.updatedAt);
+  if (createdAt === null || updatedAt === null) return null;
   const steps = value.steps.map(parseStep).filter((s): s is PathStep => s !== null);
   return {
     id: value.id,
@@ -109,8 +112,8 @@ export function parseStoredPath(value: unknown): LearningPath | null {
         : oneOf(CONTENT_TYPES, value.contentType, "text"),
     currentKnowledge: str(value.currentKnowledge),
     steps,
-    createdAt: value.createdAt,
-    updatedAt: value.updatedAt,
+    createdAt,
+    updatedAt,
     deletedAt: nullableStr(value.deletedAt),
   };
 }
