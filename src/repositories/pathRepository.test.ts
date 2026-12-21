@@ -144,6 +144,29 @@ describe("deletePath / restorePath", () => {
   });
 });
 
+describe("edits made after a copy from a device with a faster clock", () => {
+  const AHEAD = "2999-01-01T00:00:00.000Z";
+
+  it.each([
+    ["an edit", () => updatePath("a", (p) => ({ ...p, title: "edited" }))],
+    ["a delete", () => deletePath("a")],
+    [
+      "an undo of a delete",
+      async () => {
+        await deletePath("a");
+        await restorePath("a");
+      },
+    ],
+  ])("%s still counts as newer than the copy it started from", async (_name, act) => {
+    await savePath(path("a", D1, { updatedAt: AHEAD }));
+
+    await act();
+
+    const [record] = await listAllPathRecords();
+    expect(record && record.updatedAt > AHEAD).toBe(true);
+  });
+});
+
 describe("purgeExpiredTombstones", () => {
   const now = new Date("2026-10-01T00:00:00.000Z");
 

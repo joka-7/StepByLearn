@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -17,6 +20,11 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+
+      # Without an integrity hash npm cannot tell a tampered download from the real package.
+      - name: Lockfile pins every package by hash
+        run: |
+          node -e "const l=require('./package-lock.json');const m=Object.entries(l.packages).filter(([k,v])=>k&&!v.link&&!v.integrity).map(([k])=>k);if(m.length){console.error('Lockfile entries without integrity:',m.slice(0,10));process.exit(1)}"
 
       - name: Install dependencies
         run: npm ci

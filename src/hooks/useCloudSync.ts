@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { clearLocalPaths, listAllPathRecords } from "../repositories/pathRepository";
-import { readDataOwner, writeDataOwner } from "../sync/dataOwner";
+import { onDataOwnerChange, readDataOwner, writeDataOwner } from "../sync/dataOwner";
 import { driveSync } from "../sync/drive";
 import type { DriveUser } from "../sync/driveSync";
 import { startPathDriveSync, type SyncStatus } from "../sync/pathDriveSync";
@@ -59,8 +59,22 @@ export function useCloudSync(user: DriveUser | null): CloudSync {
   useEffect(() => {
     if (!ready || !uid) return;
     writeDataOwner(uid);
-    return startPathDriveSync({ sync: driveSync, store: dexiePathStore, onStatus: setStatus });
+    return startPathDriveSync({
+      sync: driveSync,
+      store: dexiePathStore,
+      onStatus: setStatus,
+      stillOwner: () => readDataOwner() === uid,
+    });
   }, [ready, uid]);
+
+  useEffect(() => {
+    if (!uid) return;
+    // Another tab signed out (it clears the courses and the owner): end this tab's session too, so it
+    // cannot pull the account's courses back or hand them to the next account.
+    return onDataOwnerChange(() => {
+      if (readDataOwner() !== uid) void driveSync.signOut();
+    });
+  }, [uid]);
 
   const signOut = useCallback(async () => {
     await driveSync.signOut();
