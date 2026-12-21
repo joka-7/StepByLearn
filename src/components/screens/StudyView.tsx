@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
+import { useI18n } from "../../i18n/context";
+import { describeError } from "../../i18n/errors";
 import { saveTextFile } from "../../services/download";
 import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
 import { setStepStatus } from "../../services/progress";
@@ -59,6 +61,7 @@ export function StudyView({
   const [showEditStep, setShowEditStep] = useState(false);
   const showDetail = activeStep && !showListOnMobile;
   const showToast = useToast();
+  const { t } = useI18n();
 
   function exportForAzKavanu() {
     try {
@@ -67,12 +70,10 @@ export function StudyView({
         pathExportFileName(path),
         "application/json",
       );
-      showToast({
-        message: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
-      });
+      showToast({ message: t.exportSaved });
     } catch (error) {
       if (!(error instanceof PathExportError)) throw error;
-      showToast({ message: error.message, tone: "error" });
+      showToast({ message: describeError(error, t), tone: "error" });
     }
   }
 
@@ -98,16 +99,16 @@ export function StudyView({
             className="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           >
             <Download className="h-3 w-3" />
-            <span>Export for Az Kavanu</span>
+            <span>{t.exportForAzKavanu}</span>
           </button>
         </div>
 
         <h3 className="font-bold text-xs text-slate-400 uppercase tracking-wider font-mono">
-          Curriculum Progression
+          {t.curriculumProgression}
         </h3>
 
-        <div className="relative mt-4 pl-2">
-          <div className="absolute left-[19px] top-4 bottom-4 w-px bg-slate-700" aria-hidden />
+        <div className="relative mt-4 ps-2">
+          <div className="absolute start-[19px] top-4 bottom-4 w-px bg-slate-700" aria-hidden />
 
           {path.steps.map((step, idx) => {
             const isActive = step.id === selectedStepId;
@@ -152,12 +153,12 @@ export function StudyView({
                     className={`inline-flex items-center gap-1 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full capitalize ${TYPE_PILL_CLASS[step.type]}`}
                   >
                     {TYPE_ICONS[step.type]}
-                    {step.type}
+                    {t.typeNames[step.type]}
                   </span>
                   {step.scheduledDate && (
                     <div className="flex items-center gap-1 text-[9px] text-slate-500 font-mono">
                       <CalendarIcon className="h-2.5 w-2.5" />
-                      <span>Scheduled: {step.scheduledDate}</span>
+                      <span>{t.scheduledOn(step.scheduledDate)}</span>
                     </div>
                   )}
                 </div>
@@ -173,7 +174,7 @@ export function StudyView({
           className="w-full mt-3 text-xs bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 font-semibold py-2.5 rounded-xl border border-blue-500/20 flex items-center justify-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Add Study Step</span>
+          <span>{t.addStudyStep}</span>
         </button>
       </div>
 
@@ -206,13 +207,13 @@ export function StudyView({
               onClick={() => setShowListOnMobile(true)}
               className="lg:hidden flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 mb-4 -mt-1 transition-colors"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Curriculum</span>
+              <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" />
+              <span>{t.backToCurriculum}</span>
             </button>
             <div className="border-b border-slate-800 pb-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <h2 className="text-xl font-bold text-white tracking-tight min-w-0 break-words">
-                  Study Milestone: {activeStep.title}
+                  {t.studyMilestone(activeStep.title)}
                 </h2>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -221,7 +222,7 @@ export function StudyView({
                     className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
                   >
                     <Pencil className="h-3.5 w-3.5" />
-                    <span>Edit</span>
+                    <span>{t.edit}</span>
                   </button>
                   <button
                     id="toggle_step_completed_desk_btn"
@@ -233,7 +234,7 @@ export function StudyView({
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" />
-                    <span>{activeStep.status === "done" ? "Completed" : "Mark as Completed"}</span>
+                    <span>{activeStep.status === "done" ? t.completed : t.markCompleted}</span>
                   </button>
                 </div>
               </div>
@@ -257,17 +258,14 @@ export function StudyView({
         ) : (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl text-center py-20">
             <BookOpen className="h-12 w-12 text-slate-700 mx-auto mb-4" />
-            <h3 className="font-bold text-sm text-slate-300">No Step Loaded</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto mt-2">
-              Select an existing course or create a new AI-generated or manual roadmap to launch
-              your workspace.
-            </p>
+            <h3 className="font-bold text-sm text-slate-300">{t.noStepLoaded}</h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto mt-2">{t.noStepLoadedBody}</p>
             <button
               id="desk_open_planner_btn"
               onClick={onGoToPlanner}
               className="mt-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 px-4 rounded-xl text-xs transition-colors"
             >
-              Go to Planner
+              {t.goToPlanner}
             </button>
           </div>
         )}

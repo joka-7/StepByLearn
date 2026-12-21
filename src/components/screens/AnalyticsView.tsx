@@ -1,6 +1,7 @@
 import { Award, BarChart3, FileText, Video, Volume2 } from "lucide-react";
 import { motion } from "motion/react";
 import type { LearningPath } from "../../domain/types";
+import { useI18n } from "../../i18n/context";
 import { learnerStreakDays } from "../../services/progress";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 
 /** Aggregate study analytics derived entirely from local path/step data. */
 export function AnalyticsView({ paths }: Props) {
+  const { t } = useI18n();
   const totalCourses = paths.length;
   const completedCoursesCount = paths.filter(
     (p) => p.steps.length > 0 && p.steps.every((s) => s.status === "done"),
@@ -42,33 +44,33 @@ export function AnalyticsView({ paths }: Props) {
       <div>
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-blue-400" />
-          <span>My Learning Insights</span>
+          <span>{t.insightsTitle}</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
-          Visualize your study behaviors and content medium logs.
-        </p>
+        <p className="text-xs text-slate-400 mt-1">{t.insightsIntro}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
-          <span className="text-[10px] text-slate-400 font-mono uppercase">Total Roadmaps</span>
+          <span className="text-[10px] text-slate-400 font-mono uppercase">{t.totalRoadmaps}</span>
           <p className="text-2xl font-bold text-white">{totalCourses}</p>
           <span className="text-[10px] text-emerald-400 block font-mono">
-            {completedCoursesCount} Completed
-          </span>
-        </div>
-
-        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
-          <span className="text-[10px] text-slate-400 font-mono uppercase">Lessons Completed</span>
-          <p className="text-2xl font-bold text-blue-400">{completedStepsCount}</p>
-          <span className="text-[10px] text-slate-500 block font-mono">
-            {totalStepsCount} scheduled total
+            {t.completedCourses(completedCoursesCount)}
           </span>
         </div>
 
         <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
           <span className="text-[10px] text-slate-400 font-mono uppercase">
-            Workspace Completion
+            {t.lessonsCompleted}
+          </span>
+          <p className="text-2xl font-bold text-blue-400">{completedStepsCount}</p>
+          <span className="text-[10px] text-slate-500 block font-mono">
+            {t.scheduledTotal(totalStepsCount)}
+          </span>
+        </div>
+
+        <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
+          <span className="text-[10px] text-slate-400 font-mono uppercase">
+            {t.workspaceCompletion}
           </span>
           <p className="text-2xl font-bold text-white">{overallCompletionRate}%</p>
           <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
@@ -83,7 +85,7 @@ export function AnalyticsView({ paths }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
           <h3 className="font-bold text-xs text-slate-200 uppercase tracking-wider font-mono">
-            Completed Content Mediums
+            {t.completedMediums}
           </h3>
 
           <div className="space-y-4 pt-2">
@@ -91,9 +93,11 @@ export function AnalyticsView({ paths }: Props) {
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-slate-400 flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-blue-400" />
-                  Text Tutorials
+                  {t.mediumNames.text}
                 </span>
-                <span className="text-slate-200 font-bold">{studyFormatCounts.text} lessons</span>
+                <span className="text-slate-200 font-bold">
+                  {t.lessonsCount(studyFormatCounts.text)}
+                </span>
               </div>
               <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
                 <div
@@ -109,10 +113,10 @@ export function AnalyticsView({ paths }: Props) {
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-slate-400 flex items-center gap-1.5">
                   <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-                  Audio Podcasts
+                  {t.mediumNames.podcast}
                 </span>
                 <span className="text-slate-200 font-bold">
-                  {studyFormatCounts.podcast} lessons
+                  {t.lessonsCount(studyFormatCounts.podcast)}
                 </span>
               </div>
               <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
@@ -129,9 +133,11 @@ export function AnalyticsView({ paths }: Props) {
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-slate-400 flex items-center gap-1.5">
                   <Video className="h-3.5 w-3.5 text-rose-400" />
-                  Video Lectures
+                  {t.mediumNames.video}
                 </span>
-                <span className="text-slate-200 font-bold">{studyFormatCounts.video} lessons</span>
+                <span className="text-slate-200 font-bold">
+                  {t.lessonsCount(studyFormatCounts.video)}
+                </span>
               </div>
               <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
                 <div
@@ -148,7 +154,7 @@ export function AnalyticsView({ paths }: Props) {
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
           <div className="space-y-4">
             <h3 className="font-bold text-xs text-slate-200 uppercase tracking-wider font-mono">
-              Study Habit Guidelines
+              {t.habitGuidelines}
             </h3>
 
             <div className="space-y-3.5 text-xs text-slate-400">
@@ -157,8 +163,7 @@ export function AnalyticsView({ paths }: Props) {
                   1
                 </div>
                 <p>
-                  <strong>Maintain consistency</strong>: Access your Study Calendar daily to review
-                  and tick off assigned checkpoints.
+                  <strong>{t.habitConsistencyTitle}</strong>: {t.habitConsistencyBody}
                 </p>
               </div>
 
@@ -167,8 +172,7 @@ export function AnalyticsView({ paths }: Props) {
                   2
                 </div>
                 <p>
-                  <strong>Engage fully</strong>: Follow each step's material link out to the real
-                  video, podcast, or article before marking it done.
+                  <strong>{t.habitEngageTitle}</strong>: {t.habitEngageBody}
                 </p>
               </div>
 
@@ -177,8 +181,7 @@ export function AnalyticsView({ paths }: Props) {
                   3
                 </div>
                 <p>
-                  <strong>Iterate dynamically</strong>: Use the Manual Course Architect when you
-                  wish to study offline with customized tasks.
+                  <strong>{t.habitIterateTitle}</strong>: {t.habitIterateBody}
                 </p>
               </div>
             </div>
@@ -188,12 +191,10 @@ export function AnalyticsView({ paths }: Props) {
             <Award className="h-10 w-10 text-blue-400 shrink-0" />
             <div>
               <p className="text-xs font-bold text-slate-200">
-                {streak > 0 ? "Study Streak Active!" : "Start your streak today"}
+                {streak > 0 ? t.streakActive : t.streakStart}
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                {streak > 0
-                  ? `You've logged study progress ${streak} day${streak === 1 ? "" : "s"} in a row.`
-                  : "Mark a step done today to kick off a study streak."}
+                {streak > 0 ? t.streakDays(streak) : t.streakHint}
               </p>
             </div>
           </div>

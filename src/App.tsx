@@ -12,6 +12,7 @@ import type { ViewId } from "./components/viewTypes";
 import type { LearningPath } from "./domain/types";
 import { useAuthUser } from "./hooks/useAuthUser";
 import { useBackClose } from "./hooks/useBackClose";
+import { useI18n } from "./i18n/context";
 import { useCloudSync } from "./hooks/useCloudSync";
 import { DriveSyncError } from "./sync/driveDocument";
 import { formatSignInError } from "./sync/driveSync";
@@ -43,14 +44,6 @@ const AnalyticsView = lazy(() =>
   import("./components/screens/AnalyticsView").then((m) => ({ default: m.AnalyticsView })),
 );
 
-const VIEW_LABELS: Record<ViewId, string> = {
-  dashboard: "Workspace Planner",
-  study: "Active Study Desk",
-  calendar: "Study Calendar",
-  manual: "Manual Course Architect",
-  analytics: "My Analytics",
-};
-
 function isOverlayHistoryEntry(state: unknown): boolean {
   return typeof state === "object" && state !== null && "overlay" in state;
 }
@@ -70,6 +63,15 @@ export function App() {
   const { user } = useAuthUser();
   const cloudSync = useCloudSync(user);
   const showToast = useToast();
+  const { t } = useI18n();
+
+  const viewLabels: Record<ViewId, string> = {
+    dashboard: t.viewDashboard,
+    study: t.viewStudy,
+    calendar: t.viewCalendar,
+    manual: t.viewManual,
+    analytics: t.viewAnalytics,
+  };
 
   const [activeView, setActiveView] = useState<ViewId>("dashboard");
   const [selectedPathId, setSelectedPathId] = useState<string | null>(null);
@@ -84,13 +86,13 @@ export function App() {
     // settings, then pick up whatever it produced (a no-op once already run).
     migrateLegacySettings().then(
       () => setConfig(loadAgentConfig()),
-      () => showToast({ tone: "error", message: "Couldn't migrate your old provider settings." }),
+      () => showToast({ tone: "error", message: t.migrateFailed }),
     );
     void purgeExpiredTombstones();
     // Ask the browser not to evict IndexedDB under storage pressure (Safari
     // otherwise clears it after 7 days without a visit for non-installed sites).
     void navigator.storage?.persist?.();
-  }, [showToast]);
+  }, [showToast, t]);
 
   // Mobile only: the sidebar renders as a slide-in drawer there (see Sidebar's
   // md:static/fixed classes) instead of stacking above the content, so picking
@@ -156,15 +158,15 @@ export function App() {
     await deletePath(id);
     setSelectedPathId(null);
     showToast({
-      message: `Deleted "${title}".`,
-      action: { label: "Undo", onClick: () => void restorePath(id) },
+      message: t.deletedCourse(title),
+      action: { label: t.undo, onClick: () => void restorePath(id) },
     });
   }
 
   // Not async-awaited before signIn: Google's popup must open inside the click.
   function handleSignIn() {
     cloudSync.signIn().catch((err: unknown) => {
-      showToast({ tone: "error", message: formatSignInError(err) });
+      showToast({ tone: "error", message: formatSignInError(err, t) });
     });
   }
 
@@ -172,7 +174,7 @@ export function App() {
     try {
       await cloudSync.signOut();
     } catch {
-      showToast({ tone: "error", message: "Couldn't sign out. Try again." });
+      showToast({ tone: "error", message: t.signOutFailed });
     }
   }
 
@@ -180,16 +182,15 @@ export function App() {
     try {
       await cloudSync.deleteSyncedData();
       showToast({
-        message:
-          "Your synced data was deleted from Google Drive. Courses on this device were kept.",
+        message: t.syncedDataDeleted,
       });
     } catch (err) {
       showToast({
         tone: "error",
         message:
           err instanceof DriveSyncError && err.code === "offline"
-            ? "You're offline. Nothing was deleted; try again when you're back online."
-            : "Couldn't delete your synced data. Nothing was changed; try again.",
+            ? t.deleteOffline
+            : t.deleteSyncedFailed,
       });
     }
   }
@@ -203,12 +204,12 @@ export function App() {
         <button
           id="mobile_nav_open_btn"
           onClick={() => setMobileNavOpen(true)}
-          className="text-slate-300 hover:text-white transition-colors p-1 -ml-1"
-          aria-label="Open navigation"
+          className="text-slate-300 hover:text-white transition-colors p-1 -ms-1"
+          aria-label={t.openNavigation}
         >
           <Menu className="h-5 w-5" />
         </button>
-        <span className="text-sm font-bold text-white">{VIEW_LABELS[activeView]}</span>
+        <span className="text-sm font-bold text-white">{viewLabels[activeView]}</span>
       </header>
 
       <Sidebar
@@ -238,7 +239,7 @@ export function App() {
         />
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" id="stage_inner_scroll">
-          <Suspense fallback={<p className="text-sm text-slate-400">Loading…</p>}>
+          <Suspense fallback={<p className="text-sm text-slate-400">{t.loading}</p>}>
             {activeView === "dashboard" && (
               <DashboardView
                 paths={paths}
@@ -273,13 +274,13 @@ export function App() {
           </Suspense>
 
           <div className="flex items-center justify-center gap-1.5 pt-8 pb-2">
-            <span className="text-xs text-slate-400">Built by joka-7</span>
+            <span className="text-xs text-slate-400">{t.builtBy}</span>
             <a
               href="https://jk-dev-7.vercel.app"
               target="_blank"
               rel="noreferrer"
-              aria-label="jk.dev portfolio"
-              title="jk.dev portfolio"
+              aria-label={t.portfolioLabel}
+              title={t.portfolioLabel}
               className="tap-fx text-slate-400 hover:text-slate-200"
             >
               <Globe size={14} aria-hidden />
@@ -297,16 +298,14 @@ export function App() {
 
       {cloudSync.state.kind === "account-conflict" && (
         <ConfirmDialog
-          title="Courses from another account"
-          confirmLabel="Remove them and continue"
-          cancelLabel="Sign out"
+          title={t.accountConflictTitle}
+          confirmLabel={t.accountConflictConfirm}
+          cancelLabel={t.signOut}
           danger
           onConfirm={() => void cloudSync.replaceLocalData()}
           onCancel={() => void cloudSync.cancelSignIn()}
         >
-          This device has courses that were synced with a different Google account. To keep the two
-          accounts separate, remove them from this device before loading yours. They stay safe in
-          the other account&apos;s cloud copy.
+          {t.accountConflictBody}
         </ConfirmDialog>
       )}
     </div>
@@ -315,19 +314,17 @@ export function App() {
 
 /** Shown when the Study Desk nav item is reached with no path selected. */
 function StudyViewEmptyState({ onGoToPlanner }: { onGoToPlanner: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="max-w-6xl mx-auto">
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl text-center py-20">
-        <h3 className="font-bold text-sm text-slate-200">No Course Selected</h3>
-        <p className="text-sm text-slate-400 max-w-sm mx-auto mt-2">
-          Select an existing course or create a new AI-generated or manual roadmap to launch your
-          workspace.
-        </p>
+        <h3 className="font-bold text-sm text-slate-200">{t.noCourseSelected}</h3>
+        <p className="text-sm text-slate-400 max-w-sm mx-auto mt-2">{t.noCourseSelectedBody}</p>
         <button
           onClick={onGoToPlanner}
           className="mt-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-colors"
         >
-          Go to Planner
+          {t.goToPlanner}
         </button>
       </div>
     </div>

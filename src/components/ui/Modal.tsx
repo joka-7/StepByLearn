@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useI18n } from "../../i18n/context";
 
 interface Props {
   title: ReactNode;
@@ -19,6 +20,7 @@ const FOCUSABLE =
  * open, Tab kept inside, and focus returned to the opener on close.
  */
 export function Modal({ title, onRequestClose, children, widthClass = "max-w-lg", id }: Props) {
+  const { t } = useI18n();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onRequestCloseRef = useRef(onRequestClose);
@@ -81,7 +83,7 @@ export function Modal({ title, onRequestClose, children, widthClass = "max-w-lg"
           <button
             type="button"
             onClick={onRequestClose}
-            aria-label="Close"
+            aria-label={t.close}
             className="text-slate-400 hover:text-slate-200 transition-colors p-1 -m-1"
           >
             <X className="h-4 w-4" aria-hidden />
