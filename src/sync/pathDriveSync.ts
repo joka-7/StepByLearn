@@ -48,6 +48,11 @@ export interface PathDriveSyncDeps {
   onStatus: (status: SyncStatus) => void;
   triggers?: PullTriggers;
   now?: () => number;
+  /**
+   * False once another tab has signed this account out and cleared the courses. Checked before every
+   * write, so a tab that has not noticed yet cannot bring courses back or send them to the next account.
+   */
+  stillOwner?: () => boolean;
 }
 
 /** Pull when the app is shown again and when connectivity returns. */
@@ -108,6 +113,7 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
   const { sync, store, onStatus } = deps;
   const triggers = deps.triggers ?? browserPullTriggers;
   const now = deps.now ?? (() => Date.now());
+  const stillOwner = deps.stillOwner ?? (() => true);
 
   const lastSynced = new Map<string, string>();
   const cleanups: (() => void)[] = [];
@@ -124,6 +130,7 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
     queue = queue
       .then(async () => {
         if (stopped) return;
+        if (!stillOwner()) return stop();
         await task();
         failure = null;
       })
@@ -162,6 +169,7 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
     lastPullAt = now();
     const snapshot = await sync.loadCollection(COLLECTION);
     if (stopped) return;
+    if (!stillOwner()) return stop();
     const remote = (snapshot?.items ?? [])
       .map(parseStoredPath)
       .filter((path): path is LearningPath => {
@@ -216,8 +224,10 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
   enqueue(reconcile);
   cleanups.push(triggers(requestPull));
 
-  return () => {
+  function stop(): void {
     stopped = true;
     for (const cleanup of cleanups) cleanup();
-  };
+    cleanups.length = 0;
+  }
+  return stop;
 }

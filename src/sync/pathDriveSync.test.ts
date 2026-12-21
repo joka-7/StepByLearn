@@ -117,6 +117,7 @@ function start(
     drive?: ReturnType<typeof fakeDrive>;
     local2?: ReturnType<typeof fakeStore>;
     now?: () => number;
+    stillOwner?: () => boolean;
   } = {},
 ) {
   const local = options.local2 ?? fakeStore(options.local ?? []);
@@ -135,6 +136,7 @@ function start(
       };
     },
     ...(options.now ? { now: options.now } : {}),
+    ...(options.stillOwner ? { stillOwner: options.stillOwner } : {}),
   });
   return {
     local,
@@ -146,6 +148,32 @@ function start(
     last: () => statuses[statuses.length - 1],
   };
 }
+
+describe("startPathDriveSync — when another tab signs the account out", () => {
+  it("writes nothing to the device or to Drive once this account no longer owns the courses", async () => {
+    const drive = fakeDrive([path("remote", T1)]);
+    const s = start({ local: [path("local", T1)], drive, stillOwner: () => false });
+    await settle();
+
+    expect([...s.local.rows.keys()]).toEqual(["local"]);
+    expect(drive.state.writes).toEqual([]);
+  });
+
+  it("drops what it had just downloaded when the sign-out lands while the download is in flight", async () => {
+    const drive = fakeDrive([path("remote", T1)]);
+    let owner = true;
+    const load = drive.sync.loadCollection.bind(drive.sync);
+    drive.sync.loadCollection = async (collection) => {
+      const snapshot = await load(collection);
+      owner = false;
+      return snapshot;
+    };
+    const s = start({ local: [], drive, stillOwner: () => owner });
+    await settle();
+
+    expect([...s.local.rows.keys()]).toEqual([]);
+  });
+});
 
 describe("startPathDriveSync — first reconcile", () => {
   it("pushes courses only the device has and pulls courses only Drive has", async () => {
