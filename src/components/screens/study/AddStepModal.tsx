@@ -1,5 +1,6 @@
 import { AlertCircle, ListPlus, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useI18n } from "../../../i18n/context";
 import type { ContentType, LearningPath } from "../../../domain/types";
 import { closeViaHistoryBack, useBackClose } from "../../../hooks/useBackClose";
 import { generateAdditionalSteps } from "../../../services/generation";
@@ -17,6 +18,7 @@ type Mode = "manual" | "ai";
 
 /** Add one or more new steps to an existing course — by hand or via the AI agent. */
 export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
+  const { t } = useI18n();
   useBackClose(true, onClose);
   const [mode, setMode] = useState<Mode>("manual");
 
@@ -57,14 +59,14 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
       await generateAdditionalSteps(path, instruction.trim());
       closeViaHistoryBack();
     } catch (err) {
-      setGenerationError(err instanceof Error ? err.message : "Generation failed.");
+      setGenerationError(err instanceof Error ? err.message : t.generationFailedFallback);
     } finally {
       setIsGenerating(false);
     }
   }
 
   return (
-    <Modal title="Add Study Step" onRequestClose={closeViaHistoryBack} id="add_step_modal">
+    <Modal title={t.addStudyStep} onRequestClose={closeViaHistoryBack} id="add_step_modal">
       <div className="flex gap-2 p-1 bg-slate-950 border border-slate-800 rounded-xl">
         <button
           type="button"
@@ -75,7 +77,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
           }`}
         >
           <ListPlus className="h-3.5 w-3.5" />
-          <span>Add Manually</span>
+          <span>{t.addManually}</span>
         </button>
         <button
           type="button"
@@ -86,19 +88,21 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Ask AI Agent</span>
+          <span>{t.askAiAgent}</span>
         </button>
       </div>
 
       {mode === "manual" ? (
         <form onSubmit={handleManualSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Step Title</label>
+            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              {t.stepTitleLabel}
+            </label>
             <input
               id="add_step_title_input"
               type="text"
               required
-              placeholder="e.g. Generics: Writing Reusable Code"
+              placeholder={t.stepTitlePlaceholder}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600"
@@ -108,39 +112,43 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Content Type
+                {t.contentTypeField}
               </label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as ContentType)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
               >
-                <option value="text">Text Tutorial</option>
-                <option value="video">Video Study</option>
-                <option value="podcast">Podcast Audio</option>
+                <option value="text">{t.typeOptions.text}</option>
+                <option value="video">{t.typeOptions.video}</option>
+                <option value="podcast">{t.typeOptions.podcast}</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Duration</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                {t.durationField}
+              </label>
               <select
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
               >
-                <option value="15 minutes">15 Minutes</option>
-                <option value="30 minutes">30 Minutes</option>
-                <option value="45 minutes">45 Minutes</option>
-                <option value="1 hour">1 Hour</option>
-                <option value="2 hours">2 Hours</option>
+                {Object.entries(t.durations).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Description</label>
+            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              {t.descriptionField}
+            </label>
             <input
               type="text"
-              placeholder="Brief description / instructions"
+              placeholder={t.descriptionPlaceholder}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600"
@@ -149,11 +157,11 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Material URL (optional)
+              {t.materialUrlOptional}
             </label>
             <input
               type="url"
-              placeholder="A real link to the video/podcast/article for this step"
+              placeholder={t.materialUrlPlaceholder}
               value={materialUrl}
               onChange={(e) => setMaterialUrl(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600"
@@ -166,26 +174,24 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
             disabled={savingManual}
             className="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-lg shadow-blue-600/10"
           >
-            {savingManual ? "Adding…" : "Add Step"}
+            {savingManual ? t.adding : t.addStep}
           </button>
         </form>
       ) : (
         <form onSubmit={handleAiSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              What should the next step(s) cover?
+              {t.nextStepsQuestion}
             </label>
             <textarea
               id="add_step_ai_instruction_textarea"
-              placeholder="e.g. Add a step on generics, or just continue with the next logical topic"
+              placeholder={t.nextStepsPlaceholder}
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
               rows={3}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600 resize-none"
             />
-            <p className="text-[10px] text-slate-500 mt-1.5">
-              Leave blank to let the agent continue the course with the next logical step(s).
-            </p>
+            <p className="text-[10px] text-slate-500 mt-1.5">{t.nextStepsHint}</p>
           </div>
 
           <button
@@ -197,12 +203,12 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
             {isGenerating ? (
               <>
                 <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <span>Drafting new step(s)…</span>
+                <span>{t.draftingSteps}</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                <span>Generate Step(s)</span>
+                <span>{t.generateSteps}</span>
               </>
             )}
           </button>
@@ -211,7 +217,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
             <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-300 rounded-lg text-xs flex items-start gap-2">
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
               <div>
-                <p className="font-semibold">AI Generation Failed</p>
+                <p className="font-semibold">{t.generationFailedTitle}</p>
                 <p className="text-[10px] text-rose-400/90 mt-0.5">{generationError}</p>
               </div>
             </div>

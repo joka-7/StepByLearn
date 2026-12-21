@@ -10,29 +10,24 @@ import {
 } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import type { ContentType, PathStep } from "../../../domain/types";
+import { useI18n } from "../../../i18n/context";
 
 interface Props {
   step: PathStep;
 }
 
 /** overlayIcon reflects the actual action (play vs. open) so a text step never looks like a video. */
-const TYPE_META: Record<
-  ContentType,
-  { icon: ReactElement; label: string; overlayIcon: ReactElement }
-> = {
+const TYPE_META: Record<ContentType, { icon: ReactElement; overlayIcon: ReactElement }> = {
   video: {
     icon: <Video className="h-3.5 w-3.5" />,
-    label: "Watch the video",
     overlayIcon: <Play className="h-4 w-4 text-white fill-current" />,
   },
   podcast: {
     icon: <Volume2 className="h-3.5 w-3.5" />,
-    label: "Listen to the podcast",
     overlayIcon: <Play className="h-4 w-4 text-white fill-current" />,
   },
   text: {
     icon: <FileText className="h-3.5 w-3.5" />,
-    label: "Read the article",
     overlayIcon: <ArrowUpRight className="h-4 w-4 text-white" />,
   },
 };
@@ -61,6 +56,7 @@ function youtubeThumbnail(url: string): string | null {
  * generated or hosted in-app — it's just curated pointers to external material.
  */
 export function StudyMaterialTab({ step }: Props) {
+  const { t } = useI18n();
   const meta = TYPE_META[step.type];
   const thumbnail = step.materialUrl ? youtubeThumbnail(step.materialUrl) : null;
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
@@ -69,9 +65,7 @@ export function StudyMaterialTab({ step }: Props) {
     <div className="space-y-6" id="desk_material_tab">
       <p className="text-[10px] text-slate-500 flex items-center gap-1.5">
         <Info className="h-3 w-3 shrink-0" />
-        <span>
-          AI-suggested links aren't verified to be live — if one 404s, search the title instead.
-        </span>
+        <span>{t.linksNotVerified}</span>
       </p>
 
       {step.materialUrl ? (
@@ -103,7 +97,7 @@ export function StudyMaterialTab({ step }: Props) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-blue-400 font-mono mb-2">
                 {meta.icon}
-                <span>Primary Material</span>
+                <span>{t.primaryMaterial}</span>
               </div>
               <p className="text-sm font-bold text-white">{step.materialTitle || step.title}</p>
               {step.description && (
@@ -115,7 +109,7 @@ export function StudyMaterialTab({ step }: Props) {
                 rel="noreferrer"
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition-colors"
               >
-                <span>{meta.label}</span>
+                <span>{t.materialAction[step.type]}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -124,18 +118,18 @@ export function StudyMaterialTab({ step }: Props) {
       ) : (
         <div className="text-center py-10 bg-slate-950 rounded-xl border border-slate-800">
           <Info className="h-8 w-8 text-slate-700 mx-auto mb-2" />
-          <p className="text-xs text-slate-400">No material link set for this step yet.</p>
+          <p className="text-xs text-slate-400">{t.noMaterialLink}</p>
         </div>
       )}
 
       <div className="space-y-3">
         <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono">
-          Additional Resources
+          {t.additionalResources}
         </h4>
 
         {step.resources.length === 0 ? (
           <div className="text-center py-8 bg-slate-950 rounded-xl border border-slate-800">
-            <p className="text-xs text-slate-500">No supplementary resources listed.</p>
+            <p className="text-xs text-slate-500">{t.noResources}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -149,7 +143,7 @@ export function StudyMaterialTab({ step }: Props) {
                 <>
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono text-blue-400 uppercase bg-blue-500/15 border border-blue-500/20 px-2 py-0.5 rounded capitalize">
-                      {res.type}
+                      {t.typeNames[res.type]}
                     </span>
                     <span className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
                       <Clock className="h-3 w-3" />
