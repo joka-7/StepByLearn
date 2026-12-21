@@ -52,6 +52,22 @@ describe("parseStoredPath", () => {
     expect(parseStoredPath(input)).toBeNull();
   });
 
+  it.each([
+    ["a year only", "9999"],
+    ["words", "yesterday"],
+    ["an impossible date", "2026-13-45T00:00:00.000Z"],
+    ["a number", 1_780_000_000_000],
+  ])("rejects a path whose updatedAt is %s", (_name, updatedAt) => {
+    expect(parseStoredPath({ ...validPath, updatedAt })).toBeNull();
+  });
+
+  it.each([
+    ["no milliseconds", "2026-07-02T00:00:00Z", "2026-07-02T00:00:00.000Z"],
+    ["an offset", "2026-07-02T02:00:00.000+02:00", "2026-07-02T00:00:00.000Z"],
+  ])("writes a timestamp with %s in the one format that sorts as text", (_name, updatedAt, expected) => {
+    expect(parseStoredPath({ ...validPath, updatedAt })?.updatedAt).toBe(expected);
+  });
+
   it("backfills a legacy row written before later fields existed", () => {
     const legacy = {
       id: "p1",

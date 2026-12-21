@@ -10,6 +10,7 @@
  */
 
 import { db } from "../db/database";
+import { nextStamp } from "../domain/stamp";
 import { parseStoredPath } from "../domain/storedPath";
 import type { LearningPath, PathStep } from "../domain/types";
 
@@ -54,7 +55,7 @@ export async function updatePath(
   return db.transaction("rw", db.paths, async () => {
     const path = parseStoredPath(await db.paths.get(pathId));
     if (!path || path.deletedAt !== null) return undefined;
-    const updated: LearningPath = { ...mutate(path), updatedAt: new Date().toISOString() };
+    const updated: LearningPath = { ...mutate(path), updatedAt: nextStamp(path.updatedAt) };
     await db.paths.put(updated);
     return updated;
   });
@@ -65,7 +66,7 @@ export async function deletePath(id: string): Promise<void> {
   await db.transaction("rw", db.paths, async () => {
     const path = parseStoredPath(await db.paths.get(id));
     if (!path) return;
-    const now = new Date().toISOString();
+    const now = nextStamp(path.updatedAt);
     await db.paths.put({ ...path, deletedAt: now, updatedAt: now });
   });
 }
@@ -75,7 +76,7 @@ export async function restorePath(id: string): Promise<void> {
   await db.transaction("rw", db.paths, async () => {
     const path = parseStoredPath(await db.paths.get(id));
     if (!path || path.deletedAt === null) return;
-    await db.paths.put({ ...path, deletedAt: null, updatedAt: new Date().toISOString() });
+    await db.paths.put({ ...path, deletedAt: null, updatedAt: nextStamp(path.updatedAt) });
   });
 }
 
