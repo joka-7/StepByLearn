@@ -70,6 +70,11 @@ npx playwright test e2e/screenshots.spec.ts
   scheduling, and progress/streaks all work with no network.
 - **Hand a course to Az Kavanu** — "Export for Az Kavanu" on the study desk saves the course as a
   file that the Az Kavanu study-scheduling app imports as a track with a schedule and reminders.
+- **English, Hebrew and French** — the language follows the browser and can be changed in
+  Settings; Hebrew mirrors the layout right-to-left. The app's text lives in `src/i18n/`, and the
+  AI is asked to write generated courses in the chosen language. The privacy page has a version
+  for each language (`public/privacy.he.html`, `public/privacy.fr.html`). Only a provider's own
+  error text and low-level diagnostics stay as they come.
 
 ## Architecture
 

@@ -6,6 +6,19 @@
  */
 
 import type { ContentType, Difficulty } from "../domain/types";
+import type { Locale } from "../i18n/locale";
+
+const LANGUAGE_NAMES: Record<Locale, string> = { en: "English", he: "Hebrew", fr: "French" };
+
+/** Asks for learner-facing text in the app language; empty for English, the prompt's own language. */
+export function languageRequirement(language: Locale | undefined): string {
+  if (!language || language === "en") return "";
+  return (
+    `- Write the title, description, step titles and descriptions, keyConcepts and resource ` +
+    `descriptions in ${LANGUAGE_NAMES[language]}. Keep the JSON keys, "type" and "difficulty" ` +
+    `values, and URLs exactly as specified.\n`
+  );
+}
 
 export const SYSTEM_INSTRUCTION =
   "You are an elite instructional designer who curates step-by-step learning " +
@@ -53,6 +66,8 @@ export interface SyllabusPromptOptions {
   contentType: ContentType | "all";
   /** The learner's self-described background; empty string if unspecified. */
   currentKnowledge: string;
+  /** App language the learner reads; the generated text is written in it. */
+  language?: Locale;
 }
 
 const STEPS_ONLY_SCHEMA_HINT = `{
@@ -168,7 +183,7 @@ export function buildSyllabusPrompt(
   difficulty: Difficulty,
   options: SyllabusPromptOptions,
 ): string {
-  const { stepDuration, contentType, currentKnowledge } = options;
+  const { stepDuration, contentType, currentKnowledge, language } = options;
   return (
     `Create a step-by-step learning path for the topic: ${JSON.stringify(topic)}.\n` +
     `Target difficulty: ${difficulty}.\n` +
@@ -186,8 +201,9 @@ export function buildSyllabusPrompt(
     "(official docs, Wikipedia, MDN, established publishers/channels). Do not " +
     "invent a plausible-looking URL for a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
-    "or another known video platform) — not a channel, playlist, or an article about a video.\n\n" +
-    "Return ONLY a JSON object matching exactly this shape:\n" +
+    "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    languageRequirement(language) +
+    "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     SCHEMA_HINT +
     "\n"
   );

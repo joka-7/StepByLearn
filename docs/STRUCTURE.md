@@ -222,11 +222,14 @@ StepByLearn/
 │   ├── apple-touch-icon.png
 │   ├── icon.svg
 │   ├── manifest.webmanifest
+│   ├── privacy.fr.html
+│   ├── privacy.he.html
 │   └── privacy.html
 ├── src/
 │   ├── ai/
 │   │   ├── jsonHealer.test.ts
 │   │   ├── jsonHealer.ts
+│   │   ├── prompts.test.ts
 │   │   ├── prompts.ts
 │   │   ├── resolver.test.ts
 │   │   ├── resolver.ts
@@ -272,6 +275,18 @@ StepByLearn/
 │   │   ├── useAuthUser.ts
 │   │   ├── useBackClose.ts
 │   │   └── useCloudSync.ts
+│   ├── i18n/
+│   │   ├── I18nProvider.tsx
+│   │   ├── context.ts
+│   │   ├── en.ts
+│   │   ├── errors.test.ts
+│   │   ├── errors.ts
+│   │   ├── fr.ts
+│   │   ├── he.ts
+│   │   ├── locale.test.ts
+│   │   ├── locale.ts
+│   │   ├── strings.test.ts
+│   │   └── strings.ts
 │   ├── repositories/
 │   │   ├── pathRepository.test.ts
 │   │   ├── pathRepository.ts

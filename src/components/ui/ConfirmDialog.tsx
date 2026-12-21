@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "../../i18n/context";
 import { Modal } from "./Modal";
 
 interface Props {
@@ -17,11 +18,12 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
 }: Props) {
+  const { t } = useI18n();
   return (
     <Modal title={title} onRequestClose={onCancel} widthClass="max-w-sm">
       <div className="text-sm text-slate-300 leading-relaxed">{children}</div>
@@ -31,7 +33,7 @@ export function ConfirmDialog({
           onClick={onCancel}
           className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700"
         >
-          {cancelLabel}
+          {cancelLabel ?? t.cancel}
         </button>
         <button
           type="button"

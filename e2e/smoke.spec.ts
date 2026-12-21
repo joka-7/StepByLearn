@@ -87,6 +87,28 @@ test("settings opens as an accessible dialog that Escape closes", async ({ page 
   await expect(dialog).toBeHidden();
 });
 
+test("the language follows the browser, can be changed in settings, and mirrors for Hebrew", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+
+  await page.locator("#nav_btn_settings").click();
+  await page.locator("#language_select").selectOption("he");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("dialog")).toContainText("הגדרות");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+  await expect(page.locator("#nav_btn_dashboard")).toContainText("מתכנן העבודה");
+
+  await page.locator("#nav_btn_settings").click();
+  await page.locator("#language_select").selectOption("fr");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("#nav_btn_dashboard")).toContainText("Planificateur");
+});
+
 test("without a Google client ID there is no connect button and the app stays local-only", async ({
   page,
 }) => {

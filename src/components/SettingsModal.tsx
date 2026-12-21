@@ -9,6 +9,8 @@ import {
   type ExternalChatProviderId,
 } from "modeldispatcher-browser-agent";
 import { GithubIcon } from "./GithubIcon";
+import { useI18n } from "../i18n/context";
+import { LOCALES, LOCALE_NAMES, isLocale } from "../i18n/locale";
 import { closeViaHistoryBack, useBackClose } from "../hooks/useBackClose";
 import { loadAgentConfig, saveConfig } from "../repositories/settingsRepository";
 import { Modal } from "./ui/Modal";
@@ -24,6 +26,7 @@ interface Props {
  * `<ModelPicker>` — add one or more providers, each with a model and pooled
  * keys, plus saving a favorite free AI app. */
 export function SettingsModal({ onClose, onSaved }: Props) {
+  const { t, locale, setLocale } = useI18n();
   useBackClose(true, onClose);
   const [config, setConfig] = useState<AgentConfig>(loadAgentConfig);
   const [favorite, setFavorite] = useState<ExternalChatProviderId | null>(loadExternalChatFavorite);
@@ -43,20 +46,36 @@ export function SettingsModal({ onClose, onSaved }: Props) {
     <Modal
       title={
         <>
-          <Settings className="h-4 w-4" aria-hidden /> Settings
+          <Settings className="h-4 w-4" aria-hidden /> {t.settings}
         </>
       }
       onRequestClose={closeViaHistoryBack}
       widthClass="max-w-md"
     >
-      <p className="text-xs text-slate-400 leading-relaxed">
-        Choose one or more providers, each with its own model and pooled API keys — they're tried in
-        order, with automatic fallback if one runs out or fails. Keys are stored only in this
-        browser (localStorage) and sent directly to the provider's API — never to any StepByLearn
-        server, because there isn't one.
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor="language_select" className="text-xs font-semibold text-slate-300">
+          {t.language}
+        </label>
+        <select
+          id="language_select"
+          value={locale}
+          onChange={(e) => {
+            if (isLocale(e.target.value)) setLocale(e.target.value);
+          }}
+          className="bg-slate-800 text-sm border border-slate-700 rounded-lg px-2.5 py-1 text-slate-200 outline-none focus:border-blue-500"
+        >
+          {LOCALES.map((code) => (
+            <option key={code} value={code}>
+              {LOCALE_NAMES[code]}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <p className="text-xs text-slate-400 leading-relaxed">{t.settingsIntro}</p>
 
       <ModelPicker
+        locale={locale}
         config={config}
         onConfigChange={handleConfigChange}
         externalChatFavorite={favorite}
@@ -64,70 +83,70 @@ export function SettingsModal({ onClose, onSaved }: Props) {
       />
 
       <div className="flex flex-col items-center gap-1.5 pt-1 border-t border-slate-800">
-        <span className="text-[11px] text-slate-500">Built by joka-7</span>
+        <span className="text-[11px] text-slate-500">{t.builtBy}</span>
         <div className="flex items-center justify-center gap-1">
           <a
             href="https://github.com/joka-7"
             target="_blank"
             rel="noreferrer"
-            aria-label="GitHub"
-            title="GitHub"
+            aria-label={t.linkGithub}
+            title={t.linkGithub}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <GithubIcon size={16} />
-            <span className="text-[9px] leading-none">GitHub</span>
+            <span className="text-[9px] leading-none">{t.linkGithub}</span>
           </a>
           <a
             href="https://jk-dev-7.vercel.app"
             target="_blank"
             rel="noreferrer"
-            aria-label="jk.dev portfolio"
-            title="jk.dev portfolio"
+            aria-label={t.portfolioLabel}
+            title={t.portfolioLabel}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <Globe size={16} />
-            <span className="text-[9px] leading-none">Site</span>
+            <span className="text-[9px] leading-none">{t.linkSite}</span>
           </a>
           <a
             href="https://github.com/joka-7/StepByLearn"
             target="_blank"
             rel="noreferrer"
-            aria-label="View repository"
-            title="View repository"
+            aria-label={t.viewRepository}
+            title={t.viewRepository}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <FolderGit2 size={16} />
-            <span className="text-[9px] leading-none">Code</span>
+            <span className="text-[9px] leading-none">{t.linkCode}</span>
           </a>
           <a
-            href="/privacy.html"
-            aria-label="Privacy"
-            title="Privacy"
+            href={t.privacyHref}
+            aria-label={t.linkPrivacy}
+            title={t.linkPrivacy}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <ShieldCheck size={16} />
-            <span className="text-[9px] leading-none">Privacy</span>
+            <span className="text-[9px] leading-none">{t.linkPrivacy}</span>
           </a>
           <a
             href="mailto:joka.dev.7@gmail.com"
             rel="noreferrer"
-            aria-label="Send feedback by email"
-            title="Send feedback by email"
+            aria-label={t.sendFeedbackEmail}
+            title={t.sendFeedbackEmail}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <Mail size={16} />
-            <span className="text-[9px] leading-none">Email</span>
+            <span className="text-[9px] leading-none">{t.linkEmail}</span>
           </a>
           <a
             href="https://github.com/joka-7/StepByLearn/issues/new"
             target="_blank"
             rel="noreferrer"
-            aria-label="Report an issue"
-            title="Report an issue"
+            aria-label={t.reportIssue}
+            title={t.reportIssue}
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <MessageSquare size={16} />
-            <span className="text-[9px] leading-none">Feedback</span>
+            <span className="text-[9px] leading-none">{t.linkFeedback}</span>
           </a>
         </div>
       </div>

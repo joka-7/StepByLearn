@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
           globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
           // The privacy page is a separate static file; without this an
           // installed app would answer /privacy.html with the app shell.
-          navigateFallbackDenylist: [/^\/privacy\.html$/],
+          navigateFallbackDenylist: [/^\/privacy(\.(he|fr))?\.html$/],
         },
       }),
     ],

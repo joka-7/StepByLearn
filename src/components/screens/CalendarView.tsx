@@ -3,27 +3,18 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { firstOfMonthOffset, tomorrowLocalISODate } from "../../domain/dates";
 import type { LearningPath, PathStep } from "../../domain/types";
+import { useI18n } from "../../i18n/context";
 import { schedulePath, scheduleStep } from "../../services/calendar";
 
 interface Props {
   paths: LearningPath[];
 }
 
-const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+/** Short weekday names, Sunday first to match the grid; 2023-01-01 was a Sunday. */
+function weekdayNames(locale: string): string[] {
+  const format = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2023, 0, 1 + i)));
+}
 
 function getDaysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate();
@@ -35,6 +26,7 @@ function getFirstDayOfMonth(year: number, month: number) {
 
 /** Month grid plus a scheduler sidebar to assign or auto-schedule study steps. */
 export function CalendarView({ paths }: Props) {
+  const { t, locale } = useI18n();
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
@@ -69,7 +61,7 @@ export function CalendarView({ paths }: Props) {
       skipWeekends: false,
       milestoneEvery: 0,
     });
-    alert(`Successfully auto-scheduled steps for "${path.title}" sequentially starting tomorrow!`);
+    alert(t.autoScheduled(path.title));
   }
 
   return (
@@ -83,21 +75,19 @@ export function CalendarView({ paths }: Props) {
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <CalendarIcon className="h-5 w-5 text-blue-400" />
-            <span>In-App Study Calendar</span>
+            <span>{t.calendarTitle}</span>
           </h2>
-          <p className="text-xs text-slate-400">
-            Schedule your course milestones, view study targets, and stay on track offline.
-          </p>
+          <p className="text-xs text-slate-400">{t.calendarIntro}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3.5 text-[10px] text-slate-400">
           <div className="flex items-center gap-1.5">
             <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
-            <span>Completed Target</span>
+            <span>{t.completedTarget}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse"></div>
-            <span>Pending Target</span>
+            <span>{t.pendingTarget}</span>
           </div>
         </div>
       </div>
@@ -106,7 +96,8 @@ export function CalendarView({ paths }: Props) {
         <div className="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
           <div className="flex items-center justify-between pb-4 border-b border-slate-800">
             <h3 className="font-bold text-sm text-slate-200">
-              {MONTHS[month]} {year}
+              {new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(year, month, 1))}{" "}
+              {year}
             </h3>
             <div className="flex gap-1.5">
               <button
@@ -114,20 +105,20 @@ export function CalendarView({ paths }: Props) {
                 onClick={() => changeMonth(-1)}
                 className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs"
               >
-                Prev
+                {t.prev}
               </button>
               <button
                 id="cal_next_month_btn"
                 onClick={() => changeMonth(1)}
                 className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs"
               >
-                Next
+                {t.next}
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center py-2 text-[10px] uppercase font-mono font-bold text-slate-500">
-            {DAYS_OF_WEEK.map((day) => (
+            {weekdayNames(locale).map((day) => (
               <div key={day}>{day}</div>
             ))}
           </div>
@@ -186,7 +177,7 @@ export function CalendarView({ paths }: Props) {
                       </p>
                       {scheduledItems.length > 1 && (
                         <div className="text-[7px] text-white/70 font-mono mt-0.5">
-                          + {scheduledItems.length - 1} more
+                          {t.moreCount(scheduledItems.length - 1)}
                         </div>
                       )}
                     </div>
@@ -202,28 +193,24 @@ export function CalendarView({ paths }: Props) {
             <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
               <CalendarRange className="h-4.5 w-4.5 text-blue-400" />
               <h3 className="font-bold text-xs text-slate-200 uppercase tracking-wider font-mono">
-                Study Scheduler
+                {t.studyScheduler}
               </h3>
             </div>
 
             {selectedDay ? (
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] text-slate-400">Selected target day</span>
+                  <span className="text-[10px] text-slate-400">{t.selectedDay}</span>
                   <p className="text-xs font-bold text-blue-400 font-mono">{selectedDay}</p>
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-xs font-semibold text-slate-300">
-                    Assign a study step to this day:
-                  </p>
+                  <p className="text-xs font-semibold text-slate-300">{t.assignStep}</p>
 
                   {paths.length === 0 ? (
-                    <p className="text-[10px] text-slate-500">
-                      No active courses loaded to assign milestones.
-                    </p>
+                    <p className="text-[10px] text-slate-500">{t.noActiveCourses}</p>
                   ) : (
-                    <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-[220px] overflow-y-auto pe-1">
                       {paths.map((path) => (
                         <div key={path.id} className="space-y-1">
                           <span className="text-[9px] text-slate-500 font-bold uppercase">
@@ -233,10 +220,10 @@ export function CalendarView({ paths }: Props) {
                             <button
                               key={step.id}
                               onClick={() => handleAssign(step.id, path.id)}
-                              className="w-full text-left p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-300 truncate transition-colors flex items-center justify-between"
+                              className="w-full text-start p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-300 truncate transition-colors flex items-center justify-between"
                             >
                               <span className="truncate">{step.title}</span>
-                              <Plus className="h-3 w-3 shrink-0 text-blue-400 ml-1" />
+                              <Plus className="h-3 w-3 shrink-0 text-blue-400 ms-1" />
                             </button>
                           ))}
                         </div>
@@ -250,47 +237,44 @@ export function CalendarView({ paths }: Props) {
                   onClick={() => setSelectedDay(null)}
                   className="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded-lg text-xs"
                 >
-                  Close Scheduler
+                  {t.closeScheduler}
                 </button>
               </div>
             ) : (
               <div className="text-center py-6">
                 <Info className="h-6 w-6 text-slate-600 mx-auto mb-2" />
-                <p className="text-xs text-slate-300 font-medium">Auto-Schedule Course</p>
+                <p className="text-xs text-slate-300 font-medium">{t.autoScheduleCourse}</p>
                 <p className="text-[10px] text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
-                  Want to auto-schedule study dates sequentially starting from tomorrow?
+                  {t.autoScheduleHint}
                 </p>
 
                 {paths.length > 0 ? (
                   <div className="mt-4 space-y-2">
-                    <label className="block text-[10px] text-slate-400 text-left font-mono">
-                      Select Course to Auto-Schedule:
+                    <label className="block text-[10px] text-slate-400 text-start font-mono">
+                      {t.selectCourseToSchedule}
                     </label>
                     {paths.map((path) => (
                       <button
                         key={path.id}
                         onClick={() => handleAutoSchedule(path)}
-                        className="w-full p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-300 text-left truncate flex justify-between items-center"
+                        className="w-full p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-300 text-start truncate flex justify-between items-center"
                       >
                         <span className="truncate">{path.title}</span>
                         <span className="text-[8px] bg-blue-500/10 text-blue-400 px-1 py-0.2 rounded shrink-0">
-                          Schedule
+                          {t.schedule}
                         </span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[10px] text-slate-500 mt-2">No active courses yet.</p>
+                  <p className="text-[10px] text-slate-500 mt-2">{t.noCoursesShort}</p>
                 )}
 
-                <div className="mt-6 pt-4 border-t border-slate-800 text-left">
+                <div className="mt-6 pt-4 border-t border-slate-800 text-start">
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-mono">
-                    💡 Pro Tip
+                    {t.proTip}
                   </p>
-                  <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">
-                    Click on any calendar day block to open the assignment editor and plan custom
-                    milestones manually.
-                  </p>
+                  <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">{t.proTipBody}</p>
                 </div>
               </div>
             )}

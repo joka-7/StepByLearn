@@ -15,6 +15,7 @@ import {
 } from "../ai/prompts";
 import { resolveStrategy } from "../ai/resolver";
 import { newId } from "../domain/ids";
+import type { Locale } from "../i18n/locale";
 import type { ContentType, Difficulty, LearningPath, PathStep } from "../domain/types";
 import { appendSteps, savePath, updateStep } from "../repositories/pathRepository";
 import { loadAgentConfig } from "../repositories/settingsRepository";
@@ -26,6 +27,8 @@ export interface GeneratePathOptions {
   contentType: ContentType | "all";
   /** The learner's self-described background; empty string if unspecified. */
   currentKnowledge: string;
+  /** App language; the generated course text is written in it. */
+  language?: Locale;
 }
 
 /** Generate a learning path for a topic and persist it locally. */

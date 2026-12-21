@@ -1044,14 +1044,32 @@ export function createDriveSync(deps: DriveSyncDeps): DriveSync {
   };
 }
 
+/** The wording for each failed "Connect"; the app supplies it in the reader's language. */
+export interface SignInMessages {
+  signInPopupBlocked: string;
+  signInCancelled: string;
+  signInUnreachable: string;
+  signInNotConfigured: string;
+  signInFailed: string;
+}
+
+const ENGLISH_SIGN_IN_MESSAGES: SignInMessages = {
+  signInPopupBlocked: "Popup blocked. Allow popups for this site, then try again.",
+  signInCancelled: "Sign-in cancelled.",
+  signInUnreachable: "Could not reach Google. Check your connection or ad blocker.",
+  signInNotConfigured: "Google Drive sync is not configured for this build.",
+  signInFailed: "Sign-in failed.",
+};
+
 /** User-facing message for a failed "Connect". */
-export function formatSignInError(err: unknown): string {
+export function formatSignInError(
+  err: unknown,
+  messages: SignInMessages = ENGLISH_SIGN_IN_MESSAGES,
+): string {
   const code = err instanceof DriveSyncError ? err.code : "";
-  if (code === "popup_failed_to_open")
-    return "Popup blocked. Allow popups for this site, then try again.";
-  if (code === "popup_closed" || code === "access_denied") return "Sign-in cancelled.";
-  if (code === "gis-load-failed")
-    return "Could not reach Google. Check your connection or ad blocker.";
-  if (code === "not-configured") return "Google Drive sync is not configured for this build.";
-  return err instanceof Error && err.message ? err.message : "Sign-in failed.";
+  if (code === "popup_failed_to_open") return messages.signInPopupBlocked;
+  if (code === "popup_closed" || code === "access_denied") return messages.signInCancelled;
+  if (code === "gis-load-failed") return messages.signInUnreachable;
+  if (code === "not-configured") return messages.signInNotConfigured;
+  return err instanceof Error && err.message ? err.message : messages.signInFailed;
 }
