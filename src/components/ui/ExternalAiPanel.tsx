@@ -91,6 +91,7 @@ export function ExternalAiPanel({ prompt, onReply }: Props) {
       </details>
 
       <p className="text-[11px] text-slate-400">{t.externalPasteStep}</p>
+      <p className="text-[11px] text-slate-500">{t.externalCopyTip}</p>
       <PasteExternalReply
         label={t.externalPasteLabel}
         placeholder={t.externalPastePlaceholder}

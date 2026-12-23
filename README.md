@@ -73,6 +73,8 @@ npx playwright test e2e/screenshots.spec.ts
 - **No API key needed** — in Settings, switch to "Free AI app (copy & paste)": the app writes the
   prompt, you ask ChatGPT, Claude, Gemini or Groq, and paste the reply back. Generating a course,
   adding steps and fixing a step all work this way, and it is remembered across visits.
+- **Explain a step** — on any step, ask an AI to explain it and its links (API key or free AI app);
+  the answer is saved with the step.
 - **Check what the AI gives you** — a Settings choice for AI steps: *All at once* (default), *Review
   first* (a checklist; only ticked steps are saved) or *One at a time* (the AI proposes a step, you
   approve it or ask for another). Steps far from the length you asked for are flagged.

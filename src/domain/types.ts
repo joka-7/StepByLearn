@@ -23,6 +23,26 @@ export interface LearningResource {
   url: string;
 }
 
+/** What the AI said about one of the step's own links. */
+export interface LinkNote {
+  url: string;
+  note: string;
+}
+
+/** A link the AI added on its own while explaining a step, with why it is useful. Not verified. */
+export interface ExtraLink {
+  title: string;
+  url: string;
+  note: string;
+}
+
+/** An AI-written explanation of a step, asked for on demand and saved with the step. */
+export interface StepExplanation {
+  summary: string;
+  linkNotes: LinkNote[];
+  extraLinks: ExtraLink[];
+}
+
 /** An ordered, individually trackable unit of a learning path. */
 export interface PathStep {
   id: string;
@@ -46,6 +66,8 @@ export interface PathStep {
   scheduledDate: string | null;
   /** Whether this step is flagged as a milestone on the timeline. */
   isMilestone: boolean;
+  /** Set when the learner asked an AI to explain the step. */
+  explanation?: StepExplanation;
 }
 
 /** The top-level aggregate: a titled path composed of ordered steps. */

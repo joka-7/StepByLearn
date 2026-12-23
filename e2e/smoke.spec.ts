@@ -265,6 +265,50 @@ test("one-at-a-time mode: approve one, reject one (the next prompt names it), ap
   await expect(page.getByText("Lifetimes")).toHaveCount(0);
 });
 
+test("a step can be explained by pasting an AI reply, with notes on its links", async ({
+  page,
+}) => {
+  await chooseFreeAppWith(page, "all");
+  const create = page.getByTestId("external_ai_panel");
+  await create.locator("#md-paste-reply-input").fill(chatCourse(chatStep("Ownership")));
+  await create.getByRole("button", { name: "Use this reply" }).click();
+
+  await page.locator("#explain_step_btn").click();
+  const explain = page.getByTestId("step_explanation");
+  await expect(explain.locator("textarea[readonly]")).toHaveValue(/Never invent quotes/);
+  const reply = JSON.stringify({
+    summary: "Ownership decides who frees memory.",
+    linkNotes: [{ url: "https://doc.rust-lang.org/book/", note: "Read chapter 4 first." }],
+    extraLinks: [
+      {
+        title: "Rust by Example",
+        url: "https://doc.rust-lang.org/rust-by-example/",
+        note: "Practice.",
+      },
+    ],
+  });
+  await explain.locator("#md-paste-reply-input").fill("```json\n" + reply + "\n```");
+  await explain.getByRole("button", { name: "Use this reply" }).click();
+
+  await expect(page.getByTestId("explanation_summary")).toHaveText(
+    "Ownership decides who frees memory.",
+  );
+  await expect(page.getByText("Read chapter 4 first.")).toBeVisible();
+  await expect(explain.getByRole("link", { name: "Rust by Example" })).toBeVisible();
+  await page.reload();
+  await page.locator("#nav_btn_study").click();
+  await page.getByText("Ownership").first().click();
+  await expect(page.getByTestId("explanation_summary")).toBeVisible();
+});
+
+test("Settings shows which build is running", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#nav_btn_settings").click();
+  await expect(page.locator("#app_version")).toContainText(
+    /Version \d+\.\d+\.\d+ · \w+ · \d{4}-\d{2}-\d{2}/,
+  );
+});
+
 test("Settings offers the Android app download", async ({ page }) => {
   await page.goto("/");
   await page.locator("#nav_btn_settings").click();

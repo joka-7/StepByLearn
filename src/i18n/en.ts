@@ -361,6 +361,16 @@ export const en = {
   installBrowser: "Install from this browser",
   installHelp:
     "The Android app can sign you in to Google without opening a page. Android asks once to allow installing from your browser.",
+  // Explain a step, version, copy tip
+  explainTitle: "AI explanation",
+  explainButton: "Explain this step",
+  explainPrepare: "Get the prompt to explain this step",
+  explainAgain: "Explain again",
+  extraLinksTitle: "More links the AI suggests",
+  explainDisclaimer: "Written by an AI, so it can be wrong. Links it adds are not verified.",
+  externalCopyTip:
+    "Tip: use the Copy button on the reply's code block; it copies the text cleanly.",
+  versionLabel: (build: string) => `Version ${build}`,
 };
 
 export type Strings = typeof en;

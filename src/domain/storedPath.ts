@@ -17,6 +17,7 @@ import type {
   PathStep,
   StepStatus,
 } from "./types";
+import { parseExplanation } from "./explanation";
 import { normalizeStamp } from "./stamp";
 import { toSafeUrl } from "./urls";
 
@@ -60,6 +61,7 @@ function parseStep(value: unknown, index: number): PathStep | null {
   const resources = Array.isArray(value.resources)
     ? value.resources.map(parseResource).filter((r): r is LearningResource => r !== null)
     : [];
+  const explanation = parseExplanation(value.explanation);
   return {
     id: value.id,
     orderIndex: typeof value.orderIndex === "number" ? value.orderIndex : index,
@@ -78,6 +80,7 @@ function parseStep(value: unknown, index: number): PathStep | null {
     doneAt: nullableStr(value.doneAt),
     scheduledDate: nullableStr(value.scheduledDate),
     isMilestone: value.isMilestone === true,
+    ...(explanation ? { explanation } : {}),
   };
 }
 

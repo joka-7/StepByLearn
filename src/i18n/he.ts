@@ -331,4 +331,12 @@ export const he: Strings = {
   installBrowser: "התקנה מהדפדפן הזה",
   installHelp:
     "באפליקציית האנדרואיד אפשר להתחבר ל-Google בלי לפתוח עמוד. אנדרואיד ישאל פעם אחת אם לאפשר התקנה מהדפדפן.",
+  explainTitle: "הסבר של ה-AI",
+  explainButton: "הסבר לי את השלב",
+  explainPrepare: "קבלת ההנחיה להסבר השלב",
+  explainAgain: "הסבר שוב",
+  extraLinksTitle: "קישורים נוספים שה-AI מציע",
+  explainDisclaimer: "נכתב על ידי AI, ולכן ייתכנו טעויות. קישורים שהוא מוסיף לא נבדקו.",
+  externalCopyTip: "טיפ: השתמשו בכפתור ההעתקה של בלוק הקוד בתשובה, הוא מעתיק את הטקסט נקי.",
+  versionLabel: (build) => `גרסה ${build}`,
 };

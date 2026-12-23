@@ -6,9 +6,15 @@
  * inherently atomic.
  */
 
-import { healAndValidate, healAndValidateSteps } from "../ai/jsonHealer";
 import {
+  healAndValidate,
+  healAndValidateExplanation,
+  healAndValidateSteps,
+} from "../ai/jsonHealer";
+import {
+  CHAT_SYSTEM_INSTRUCTION,
   SYSTEM_INSTRUCTION,
+  buildExplainStepPrompt,
   buildAdditionalStepsPrompt,
   buildFixStepPrompt,
   buildSyllabusPrompt,
@@ -21,6 +27,7 @@ import type {
   Difficulty,
   LearningPath,
   PathStep,
+  StepExplanation,
   SyllabusDraft,
   SyllabusStepDraft,
 } from "../domain/types";
@@ -46,7 +53,7 @@ export const EXTERNAL_MODEL_NAME = "external chat app";
  * normally travels as the system prompt is put in front of the request.
  */
 function forChatApp(prompt: string): string {
-  return `${SYSTEM_INSTRUCTION}\n\n${prompt}`;
+  return `${CHAT_SYSTEM_INSTRUCTION}\n\n${prompt}`;
 }
 
 function toPathSteps(drafts: SyllabusStepDraft[], startIndex: number): PathStep[] {
@@ -277,4 +284,42 @@ export async function replaceStepFromReply(
     materialUrl: drafted.materialUrl,
     resources: drafted.resources,
   }));
+}
+
+function explainPrompt(path: LearningPath, step: PathStep, language: Locale | undefined): string {
+  return buildExplainStepPrompt(path.title, path.topic, step, language);
+}
+
+/** Ask the AI to explain a step and its links, and save the answer with the step. */
+export async function explainStep(
+  path: LearningPath,
+  step: PathStep,
+  language?: Locale,
+): Promise<LearningPath | undefined> {
+  const strategy = resolveStrategy(loadAgentConfig());
+  const raw = await strategy.generateText(explainPrompt(path, step, language), SYSTEM_INSTRUCTION);
+  return saveExplanation(path, step, parseExplanationReply(raw));
+}
+
+/** The request to give a chat app to explain a step; its reply goes to {@link parseExplanationReply}. */
+export function explainPromptForChatApp(
+  path: LearningPath,
+  step: PathStep,
+  language?: Locale,
+): string {
+  return forChatApp(explainPrompt(path, step, language));
+}
+
+/** Read a raw reply as an explanation; throws if unusable. */
+export function parseExplanationReply(raw: string): StepExplanation {
+  return healAndValidateExplanation(raw);
+}
+
+/** Keep an explanation with its step, replacing any earlier one. */
+export function saveExplanation(
+  path: LearningPath,
+  step: PathStep,
+  explanation: StepExplanation,
+): Promise<LearningPath | undefined> {
+  return updateStep(path.id, step.id, (existing) => ({ ...existing, explanation }));
 }
