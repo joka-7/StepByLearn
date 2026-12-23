@@ -83,8 +83,6 @@ repositories and domain; nothing below the UI depends on `src/sync`.
   (`src/sync/nativeGoogleAuth.ts`, chosen in `src/sync/drive.ts` when
   `Capacitor.isNativePlatform()`), no service worker is registered (`src/main.tsx`), and
   Android's device backup is disabled in `AndroidManifest.xml`.
-- **`legacy-python/`** — an earlier FastAPI + SQLite implementation of the same concept, kept
-  for reference per `README.md`; not part of the running app.
 
 Full annotated file list: [`STRUCTURE.md`](STRUCTURE.md).
 
