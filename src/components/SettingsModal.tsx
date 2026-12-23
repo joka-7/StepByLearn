@@ -13,9 +13,14 @@ import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_NAMES, isLocale } from "../i18n/locale";
 import type { AiMode } from "../repositories/aiModeRepository";
 import { STEP_DELIVERIES, type StepDelivery } from "../repositories/stepDeliveryRepository";
+import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import { closeViaHistoryBack, useBackClose } from "../hooks/useBackClose";
 import { loadAgentConfig, saveConfig } from "../repositories/settingsRepository";
 import { Modal } from "./ui/Modal";
+
+/** The signed APK the Android workflow publishes with every release. */
+const ANDROID_APK_URL =
+  "https://github.com/joka-7/StepByLearn/releases/latest/download/StepByLearn.apk";
 
 interface Props {
   onClose: () => void;
@@ -40,6 +45,7 @@ export function SettingsModal({
   onSaved,
 }: Props) {
   const { t, locale, setLocale } = useI18n();
+  const install = useInstallPrompt();
   useBackClose(true, onClose);
   const [config, setConfig] = useState<AgentConfig>(loadAgentConfig);
   const [favorite, setFavorite] = useState<ExternalChatProviderId | null>(loadExternalChatFavorite);
@@ -150,6 +156,34 @@ export function SettingsModal({
         </>
       ) : (
         <p className="text-xs text-slate-400 leading-relaxed">{t.aiModeExternalHelp}</p>
+      )}
+
+      {!install.alreadyInstalled && (
+        <section className="space-y-2" aria-labelledby="install_heading">
+          <h3 id="install_heading" className="text-xs font-semibold text-slate-300">
+            {t.installTitle}
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            <a
+              id="install_apk_link"
+              href={ANDROID_APK_URL}
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold"
+            >
+              {t.installAndroid}
+            </a>
+            {install.promptInstall && (
+              <button
+                type="button"
+                id="install_pwa_btn"
+                onClick={() => void install.promptInstall?.()}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold"
+              >
+                {t.installBrowser}
+              </button>
+            )}
+          </div>
+          <p className="text-[11px] text-slate-400">{t.installHelp}</p>
+        </section>
       )}
 
       <div className="flex flex-col items-center gap-1.5 pt-1 border-t border-slate-800">
