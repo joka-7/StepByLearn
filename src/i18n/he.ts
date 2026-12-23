@@ -74,7 +74,7 @@ export const he: Strings = {
 
   settings: "הגדרות",
   settingsIntro:
-    "בחרו ספק אחד או יותר, כל אחד עם המודל ומפתחות ה-API שלו. הם נבדקים לפי הסדר, עם מעבר אוטומטי לבא אם אחד נגמר או נכשל. המפתחות נשמרים רק בדפדפן הזה (localStorage) ונשלחים ישירות ל-API של הספק, אף פעם לא לשרת של StepByLearn, כי אין כזה.",
+    "המפתחות נשמרים רק בדפדפן הזה (localStorage) ונשלחים ישירות ל-API של הספק, אף פעם לא לשרת של StepByLearn, כי אין כזה.",
   language: "שפה",
   linkGithub: "GitHub",
   linkSite: "אתר",

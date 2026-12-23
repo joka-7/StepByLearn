@@ -21,3 +21,18 @@ body {
   touch-action: manipulation;
   -webkit-tap-highlight-color: rgba(200, 200, 200, 0.3);
 }
+
+/* The provider picker ships a light theme; its own variables restyle it for this dark app. */
+[role="dialog"] .md-picker,
+[role="dialog"] .md-ask-externally {
+  --md-accent: #3b82f6;
+  --md-accent-ink: #ffffff;
+  --md-accent-soft: rgb(59 130 246 / 0.18);
+  --md-border: #334155;
+  --md-text: #e2e8f0;
+  --md-text-muted: #94a3b8;
+  --md-danger: #f87171;
+  --md-success: #4ade80;
+  --md-surface: #0f172a;
+  --md-surface-muted: #1e293b;
+}
