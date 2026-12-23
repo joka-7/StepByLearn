@@ -16,6 +16,7 @@ import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
 import { describeError } from "../../i18n/errors";
 import type { AiMode } from "../../repositories/aiModeRepository";
+import type { StepDelivery } from "../../repositories/stepDeliveryRepository";
 import { saveTextFile } from "../../services/download";
 import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
 import { setStepStatus } from "../../services/progress";
@@ -31,6 +32,7 @@ interface Props {
   onGoToPlanner: () => void;
   hasKey: boolean;
   aiMode: AiMode;
+  delivery: StepDelivery;
   onNeedKey: () => void;
 }
 
@@ -54,6 +56,7 @@ export function StudyView({
   onGoToPlanner,
   hasKey,
   aiMode,
+  delivery,
   onNeedKey,
 }: Props) {
   const activeStep = path.steps.find((s) => s.id === selectedStepId) ?? null;
@@ -186,6 +189,7 @@ export function StudyView({
           path={path}
           hasKey={hasKey}
           aiMode={aiMode}
+          delivery={delivery}
           onNeedKey={onNeedKey}
           onClose={() => setShowAddStep(false)}
         />
