@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { JsonHealingError } from "../ai/jsonHealer";
-import { SYSTEM_INSTRUCTION } from "../ai/prompts";
+import { CHAT_SYSTEM_INSTRUCTION } from "../ai/prompts";
 import { db } from "../db/database";
 import { listPaths } from "../repositories/pathRepository";
 import { createManualPath } from "./manualBuilder";
@@ -9,6 +9,9 @@ import {
   EXTERNAL_MODEL_NAME,
   additionalStepsPromptForChatApp,
   appendDrafts,
+  explainPromptForChatApp,
+  parseExplanationReply,
+  saveExplanation,
   parseCourseReply,
   parseStepsReply,
   saveCourse,
@@ -143,7 +146,8 @@ describe("prompts for a chat app", () => {
     ];
 
     for (const prompt of prompts) {
-      expect(prompt.startsWith(SYSTEM_INSTRUCTION)).toBe(true);
+      expect(prompt.startsWith(CHAT_SYSTEM_INSTRUCTION)).toBe(true);
+      expect(prompt).toContain("ONE code block");
       expect(prompt).toContain("in Hebrew");
       expect(prompt).toContain("Return ONLY a JSON object");
     }
@@ -174,5 +178,42 @@ describe("prompts for a chat app", () => {
 
     expect(prompt).toContain("Between 4 and 8 ordered steps");
     expect(prompt).not.toContain("rejected");
+  });
+});
+
+describe("explaining a step", () => {
+  const REPLY = JSON.stringify({
+    summary: "You learn what a table is.",
+    linkNotes: [{ url: "https://example.com/docs", note: "Read the first section" }],
+    extraLinks: [{ title: "SQLBolt", url: "https://sqlbolt.com", note: "Practice" }],
+  });
+
+  it("saves the explanation on that step only, replacing an earlier one", async () => {
+    const path = await savedCourse();
+    const first = path.steps[0];
+    if (!first) throw new Error("fixture has a step");
+
+    await saveExplanation(path, first, { summary: "old", linkNotes: [], extraLinks: [] });
+    const updated = await saveExplanation(path, first, parseExplanationReply(REPLY));
+
+    expect(updated?.steps[0]?.explanation?.summary).toBe("You learn what a table is.");
+    expect(updated?.steps[0]?.explanation?.extraLinks).toHaveLength(1);
+    expect(updated?.steps[0]?.title).toBe(first.title);
+  });
+
+  it("rejects a reply with no summary", () => {
+    expect(() => parseExplanationReply('{"linkNotes": []}')).toThrow(JsonHealingError);
+  });
+
+  it("asks the chat app for the step's links, honesty about unopened links, and the language", async () => {
+    const path = await savedCourse();
+    const first = path.steps[0];
+    if (!first) throw new Error("fixture has a step");
+
+    const prompt = explainPromptForChatApp(path, first, "he");
+
+    expect(prompt).toContain("Never invent quotes");
+    expect(prompt).toContain("in Hebrew");
+    expect(prompt).toContain('"summary"');
   });
 });

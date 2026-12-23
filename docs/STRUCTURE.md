@@ -156,6 +156,7 @@ StepByLearn/
 │   │   │   │   ├── AddStepModal.tsx              # Add a step manually
 │   │   │   │   ├── EditStepModal.tsx             # Edit an existing step
 │   │   │   │   ├── OneByOneSteps.tsx
+│   │   │   │   ├── StepExplanationPanel.tsx
 │   │   │   │   └── StudyMaterialTab.tsx          # A step's learning resources
 │   │   │   ├── AnalyticsView.tsx                 # Progress/streak stats, by content type
 │   │   │   ├── CalendarView.tsx                  # Scheduling a path's steps onto dates
@@ -183,6 +184,8 @@ StepByLearn/
 │   │   ├── dates.ts
 │   │   ├── durations.test.ts
 │   │   ├── durations.ts
+│   │   ├── explanation.test.ts
+│   │   ├── explanation.ts
 │   │   ├── ids.test.ts
 │   │   ├── ids.ts
 │   │   ├── stamp.test.ts
@@ -253,6 +256,7 @@ StepByLearn/
 │   ├── csp.ts
 │   ├── index.css
 │   ├── main.tsx
+│   ├── version.ts
 │   └── vite-env.d.ts
 ├── .ai                                           # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
 ├── .env.local.example

@@ -359,4 +359,14 @@ export const fr: Strings = {
   installBrowser: "Installer depuis ce navigateur",
   installHelp:
     "L'application Android peut vous connecter à Google sans ouvrir de page. Android demande une fois d'autoriser l'installation depuis votre navigateur.",
+  explainTitle: "Explication de l'IA",
+  explainButton: "Expliquer cette étape",
+  explainPrepare: "Obtenir la consigne pour expliquer cette étape",
+  explainAgain: "Expliquer à nouveau",
+  extraLinksTitle: "Autres liens proposés par l'IA",
+  explainDisclaimer:
+    "Écrit par une IA, donc possiblement faux. Les liens ajoutés ne sont pas vérifiés.",
+  externalCopyTip:
+    "Astuce : utilisez le bouton Copier du bloc de code de la réponse ; il copie le texte proprement.",
+  versionLabel: (build) => `Version ${build}`,
 };
