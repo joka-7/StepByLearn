@@ -23,6 +23,7 @@ import { setStepStatus } from "../../services/progress";
 import { useToast } from "../ui/toast";
 import { AddStepModal } from "./study/AddStepModal";
 import { EditStepModal } from "./study/EditStepModal";
+import { StepExplanationPanel } from "./study/StepExplanationPanel";
 import { StudyMaterialTab } from "./study/StudyMaterialTab";
 
 interface Props {
@@ -260,7 +261,14 @@ export function StudyView({
               </div>
             </div>
 
-            <div className="flex-1 pt-5">
+            <div className="flex-1 pt-5 space-y-6">
+              <StepExplanationPanel
+                path={path}
+                step={activeStep}
+                hasKey={hasKey}
+                aiMode={aiMode}
+                onNeedKey={onNeedKey}
+              />
               <StudyMaterialTab step={activeStep} />
             </div>
           </div>

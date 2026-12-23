@@ -17,8 +17,10 @@ import type {
   Difficulty,
   LearningResource,
   SyllabusDraft,
+  StepExplanation,
   SyllabusStepDraft,
 } from "../domain/types";
+import { parseExplanation } from "../domain/explanation";
 import { toSafeUrl } from "../domain/urls";
 
 const DIFFICULTIES: readonly Difficulty[] = ["beginner", "intermediate", "advanced"];
@@ -345,6 +347,13 @@ function parseModelJsonOrThrow(raw: string): unknown {
     if (err instanceof JsonHealingError) throw err;
     throw new JsonHealingError("Model output was not valid JSON.", raw);
   }
+}
+
+/** Read a model's reply to the explain-a-step prompt; throws if it has no usable summary. */
+export function healAndValidateExplanation(raw: string): StepExplanation {
+  const explanation = parseExplanation(parseModelJsonOrThrow(raw));
+  if (!explanation) throw new JsonHealingError("Model output had no summary.", raw);
+  return explanation;
 }
 
 /** Clean, parse, and validate raw model output into a {@link SyllabusDraft}. */
