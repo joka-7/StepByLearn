@@ -68,6 +68,22 @@ export interface SyllabusPromptOptions {
   currentKnowledge: string;
   /** App language the learner reads; the generated text is written in it. */
   language?: Locale;
+  /** Ask for exactly this many steps instead of the usual range (one-at-a-time building). */
+  stepCount?: number;
+  /** Titles the learner already turned down; the model is told to suggest something else. */
+  avoidTitles?: readonly string[];
+}
+
+/** The requirement lines for options that change how many steps come back or which to skip. */
+function pacingRequirements(options: SyllabusPromptOptions): string {
+  const { avoidTitles } = options;
+  return avoidTitles && avoidTitles.length > 0
+    ? `- The learner rejected these steps, so propose something different: ${JSON.stringify(avoidTitles)}.\n`
+    : "";
+}
+
+function exactCount(count: number): string {
+  return `exactly ${count} ${count === 1 ? "step" : "steps"}`;
 }
 
 const STEPS_ONLY_SCHEMA_HINT = `{
@@ -108,7 +124,7 @@ export function buildAdditionalStepsPrompt(
     `Each step should target roughly: ${stepDuration}.\n` +
     `Preferred content format(s): ${contentType}.\n\n` +
     "Requirements:\n" +
-    "- Return between 1 and 5 new steps that continue naturally after the existing ones — do " +
+    `- Return ${options.stepCount ? exactCount(options.stepCount) : "between 1 and 5 new steps"} that continue naturally after the existing ones — do ` +
     "not repeat any existing step.\n" +
     "- Each step needs a clear title, a short description, 2-3 keyConcepts, a primary resource " +
     "(materialTitle + a real materialUrl matching the step's type), and 1-2 supplementary " +
@@ -118,6 +134,7 @@ export function buildAdditionalStepsPrompt(
     "a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
     "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    pacingRequirements(options) +
     languageRequirement(options.language) +
     "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     STEPS_ONLY_SCHEMA_HINT +
@@ -193,7 +210,9 @@ export function buildSyllabusPrompt(
     `Preferred content format(s): ${contentType}.\n` +
     `Learner's current knowledge / background: ${currentKnowledge || "Beginner level, no specific background."}\n\n` +
     "Requirements:\n" +
-    "- Between 4 and 8 ordered steps, each logically building on the last.\n" +
+    (options.stepCount
+      ? `- Return ${exactCount(options.stepCount)}: the FIRST of the course. The learner will ask for the later ones one at a time, so the title and description describe the whole course.\n`
+      : "- Between 4 and 8 ordered steps, each logically building on the last.\n") +
     "- Each step needs a clear title, a short description, 2-3 keyConcepts, a " +
     "primary resource (materialTitle + a real materialUrl matching the step's " +
     "type), and 1-2 supplementary resources (each with its own url).\n" +
@@ -204,6 +223,7 @@ export function buildSyllabusPrompt(
     "invent a plausible-looking URL for a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
     "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    pacingRequirements(options) +
     languageRequirement(language) +
     "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     SCHEMA_HINT +

@@ -301,4 +301,29 @@ export const he: Strings = {
   externalApply: "שימוש בתשובה הזו",
   externalInvalidHint:
     "הדביקו את כל התשובה. אם זה עדיין נכשל, בקשו מה-AI לשלוח רק את ה-JSON, בלי שום דבר מסביב.",
+  deliveryLabel: "איך הצעדים מהבינה המלאכותית מגיעים",
+  deliveryNames: { all: "הכול בבת אחת", review: "בדיקה לפני שמירה", one: "אחד אחד" },
+  deliveryHelp: {
+    all: "השלבים של ה-AI נשמרים מיד.",
+    review: "רואים קודם את השלבים ושומרים רק את מה שמאשרים.",
+    one: "ה-AI נותן שלב אחד בכל פעם. מאשרים אותו או מבקשים אחר.",
+  },
+  reviewTitle: "בדיקת השלבים",
+  reviewIntro: "בטלו את הסימון של שלב שלא רוצים. רק שלבים מסומנים נשמרים.",
+  reviewSave: (count) => (count === 1 ? "שמירת שלב אחד" : `שמירת ${count} שלבים`),
+  reviewDiscard: "ביטול הכול",
+  oneStepHeading: (count) => `שלב ${count}`,
+  oneApprovedSoFar: (count) =>
+    count === 0 ? "עדיין לא אושר כלום" : count === 1 ? "שלב אחד אושר" : `${count} שלבים אושרו`,
+  oneAskFirst: "קבלת השלב הראשון",
+  oneAskNext: "קבלת השלב הבא",
+  oneApprove: "אישור",
+  oneReject: "דחייה, הציעו אחר",
+  oneFinish: "סיום",
+  oneAsking: "שואלים את ה-AI…",
+  offTarget: (requested) => `רחוק מ-${requested} שביקשתם`,
+  offTargetToast: (count, requested) =>
+    count === 1
+      ? `שלב אחד רחוק מ-${requested} שביקשתם. ייתכן שה-AI התעלם מהבקשה.`
+      : `${count} שלבים רחוקים מ-${requested} שביקשתם. ייתכן שה-AI התעלם מהבקשה.`,
 };

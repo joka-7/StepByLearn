@@ -8,8 +8,10 @@ import { createManualPath } from "./manualBuilder";
 import {
   EXTERNAL_MODEL_NAME,
   additionalStepsPromptForChatApp,
-  appendStepsFromReply,
-  createPathFromReply,
+  appendDrafts,
+  parseCourseReply,
+  parseStepsReply,
+  saveCourse,
   fixStepPromptForChatApp,
   replaceStepFromReply,
   syllabusPromptForChatApp,
@@ -58,11 +60,11 @@ async function savedCourse() {
   });
 }
 
-describe("createPathFromReply", () => {
+describe("saving a pasted course reply", () => {
   it("saves a course from a reply wrapped in a code fence, with dense step order", async () => {
     const fenced = `Sure! Here you go:\n\`\`\`json\n${COURSE_REPLY}\n\`\`\``;
 
-    const path = await createPathFromReply(fenced, "Rust", OPTIONS);
+    const path = await saveCourse(parseCourseReply(fenced), "Rust", OPTIONS);
 
     expect(path.title).toBe("Rust basics");
     expect(path.modelName).toBe(EXTERNAL_MODEL_NAME);
@@ -78,32 +80,23 @@ describe("createPathFromReply", () => {
     ["prose with no JSON", "I cannot help with that."],
     ["a cut-off answer with no steps", '{"title":"Rust","steps":['],
     ["an empty reply", ""],
-  ])("rejects %s and saves nothing", async (_name, reply) => {
-    await expect(createPathFromReply(reply, "Rust", OPTIONS)).rejects.toBeInstanceOf(
-      JsonHealingError,
-    );
-    expect(await listPaths()).toHaveLength(0);
+  ])("rejects %s", (_name, reply) => {
+    expect(() => parseCourseReply(reply)).toThrow(JsonHealingError);
   });
 });
 
-describe("appendStepsFromReply", () => {
+describe("appending a pasted steps reply", () => {
   it("appends the replied steps after the existing ones", async () => {
     const path = await savedCourse();
 
-    const added = await appendStepsFromReply(path, JSON.stringify({ steps: [step("Two")] }));
+    const added = await appendDrafts(
+      path,
+      parseStepsReply(JSON.stringify({ steps: [step("Two")] })),
+    );
 
     expect(added.map((s) => s.orderIndex)).toEqual([1]);
     const [saved] = await listPaths();
     expect(saved?.steps.map((s) => s.title)).toEqual(["One", "Two"]);
-  });
-
-  it("leaves the course untouched when the reply is unusable", async () => {
-    const path = await savedCourse();
-
-    await expect(appendStepsFromReply(path, "no json here")).rejects.toBeInstanceOf(
-      JsonHealingError,
-    );
-    expect((await listPaths())[0]?.steps).toHaveLength(1);
   });
 });
 
@@ -123,6 +116,18 @@ describe("replaceStepFromReply", () => {
     expect(fixed?.id).toBe(original.id);
     expect(fixed?.title).toBe("Fixed");
     expect(fixed?.status).toBe(original.status);
+  });
+});
+
+describe("saveCourse with only the approved steps", () => {
+  it("saves just the steps it is given, renumbered from zero", async () => {
+    const draft = parseCourseReply(COURSE_REPLY);
+    const second = draft.steps[1];
+    if (!second) throw new Error("fixture has two steps");
+
+    const path = await saveCourse({ ...draft, steps: [second] }, "Rust", OPTIONS);
+
+    expect(path.steps.map((s) => [s.orderIndex, s.title])).toEqual([[0, "Borrowing"]]);
   });
 });
 
@@ -148,5 +153,26 @@ describe("prompts for a chat app", () => {
     expect(
       syllabusPromptForChatApp("Rust", "beginner", { ...OPTIONS, language: "en" }),
     ).not.toContain("Write the title");
+  });
+
+  it("ask for exactly one step and name rejected ones when building one at a time", async () => {
+    const path = await savedCourse();
+    const extras = { stepCount: 1, avoidTitles: ["Too long"] };
+    const prompts = [
+      syllabusPromptForChatApp("Rust", "beginner", OPTIONS, extras),
+      additionalStepsPromptForChatApp(path, "", "en", extras),
+    ];
+
+    for (const prompt of prompts) {
+      expect(prompt).toContain("exactly 1 step");
+      expect(prompt).toContain('["Too long"]');
+    }
+  });
+
+  it("leave the usual step range alone when no count is asked for", () => {
+    const prompt = syllabusPromptForChatApp("Rust", "beginner", OPTIONS);
+
+    expect(prompt).toContain("Between 4 and 8 ordered steps");
+    expect(prompt).not.toContain("rejected");
   });
 });
