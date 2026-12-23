@@ -286,16 +286,70 @@ export function normalizeStep(value: unknown): SyllabusStepDraft | null {
   };
 }
 
-/** Clean, parse, and validate raw model output into a {@link SyllabusDraft}. */
-export function healAndValidate(raw: string): SyllabusDraft {
-  const span = extractSpanWithRepair(stripCodeFences(raw));
+const NAMED_ENTITIES: Readonly<Record<string, string>> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
 
-  let parsed: unknown;
+/**
+ * Undo what copying from a rendered chat window does to JSON: the page's markdown
+ * puts a backslash before punctuation (`https\://`, `\.`) and at line ends, and
+ * leading spaces turn into entities (`&#x20;`). A backslash before a real JSON
+ * escape character (`" \ / b f n r t u`) is left alone.
+ */
+export function undoCopyDamage(text: string): string {
+  return text
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, body: string) => {
+      if (body.startsWith("#")) {
+        const code =
+          body[1]?.toLowerCase() === "x" ? parseInt(body.slice(2), 16) : Number(body.slice(1));
+        return Number.isInteger(code) && code > 0 && code <= 0x10ffff
+          ? String.fromCodePoint(code)
+          : entity;
+      }
+      return NAMED_ENTITIES[body.toLowerCase()] ?? entity;
+    })
+    .replace(/\\\r?\n/g, "\n")
+    .replace(/\\([!#()*+.:;<=>?@[\]^_`{|}~-])/g, "$1");
+}
+
+/**
+ * Find and parse the JSON object in a model's reply. If that fails, the reply is
+ * tried once more with copy damage undone; the original error is reported if
+ * that does not help either.
+ */
+function parseModelJson(raw: string): unknown {
+  const attempt = (text: string): unknown =>
+    JSON.parse(extractSpanWithRepair(stripCodeFences(text)));
   try {
-    parsed = JSON.parse(span);
-  } catch {
+    return attempt(raw);
+  } catch (err) {
+    const repaired = undoCopyDamage(raw);
+    if (repaired === raw) throw err;
+    try {
+      return attempt(repaired);
+    } catch {
+      throw err;
+    }
+  }
+}
+
+function parseModelJsonOrThrow(raw: string): unknown {
+  try {
+    return parseModelJson(raw);
+  } catch (err) {
+    if (err instanceof JsonHealingError) throw err;
     throw new JsonHealingError("Model output was not valid JSON.", raw);
   }
+}
+
+/** Clean, parse, and validate raw model output into a {@link SyllabusDraft}. */
+export function healAndValidate(raw: string): SyllabusDraft {
+  const parsed = parseModelJsonOrThrow(raw);
   if (typeof parsed !== "object" || parsed === null) {
     throw new JsonHealingError("Model output was not a JSON object.", raw);
   }
@@ -324,14 +378,7 @@ export function healAndValidate(raw: string): SyllabusDraft {
  * for extending an existing path rather than drafting a whole new syllabus.
  */
 export function healAndValidateSteps(raw: string): SyllabusStepDraft[] {
-  const span = extractSpanWithRepair(stripCodeFences(raw));
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(span);
-  } catch {
-    throw new JsonHealingError("Model output was not valid JSON.", raw);
-  }
+  const parsed = parseModelJsonOrThrow(raw);
   if (typeof parsed !== "object" || parsed === null) {
     throw new JsonHealingError("Model output was not a JSON object.", raw);
   }
