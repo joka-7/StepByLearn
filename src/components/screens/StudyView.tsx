@@ -15,6 +15,8 @@ import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
 import { describeError } from "../../i18n/errors";
+import type { AiMode } from "../../repositories/aiModeRepository";
+import type { StepDelivery } from "../../repositories/stepDeliveryRepository";
 import { saveTextFile } from "../../services/download";
 import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
 import { setStepStatus } from "../../services/progress";
@@ -29,6 +31,8 @@ interface Props {
   onSelectStep: (id: string) => void;
   onGoToPlanner: () => void;
   hasKey: boolean;
+  aiMode: AiMode;
+  delivery: StepDelivery;
   onNeedKey: () => void;
 }
 
@@ -51,6 +55,8 @@ export function StudyView({
   onSelectStep,
   onGoToPlanner,
   hasKey,
+  aiMode,
+  delivery,
   onNeedKey,
 }: Props) {
   const activeStep = path.steps.find((s) => s.id === selectedStepId) ?? null;
@@ -182,6 +188,8 @@ export function StudyView({
         <AddStepModal
           path={path}
           hasKey={hasKey}
+          aiMode={aiMode}
+          delivery={delivery}
           onNeedKey={onNeedKey}
           onClose={() => setShowAddStep(false)}
         />
@@ -192,6 +200,7 @@ export function StudyView({
           path={path}
           step={activeStep}
           hasKey={hasKey}
+          aiMode={aiMode}
           onNeedKey={onNeedKey}
           onClose={() => setShowEditStep(false)}
         />
@@ -245,7 +254,7 @@ export function StudyView({
                     key={i}
                     className="text-[10px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800/80"
                   >
-                    #{concept}
+                    <bdi>#{concept}</bdi>
                   </span>
                 ))}
               </div>

@@ -2,15 +2,29 @@ import { AlertCircle, ListPlus, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../../../i18n/context";
 import { describeError } from "../../../i18n/errors";
-import type { ContentType, LearningPath } from "../../../domain/types";
+import { isDurationOffTarget } from "../../../domain/durations";
+import type { ContentType, LearningPath, SyllabusStepDraft } from "../../../domain/types";
 import { closeViaHistoryBack, useBackClose } from "../../../hooks/useBackClose";
-import { generateAdditionalSteps } from "../../../services/generation";
+import type { AiMode } from "../../../repositories/aiModeRepository";
+import type { StepDelivery } from "../../../repositories/stepDeliveryRepository";
+import {
+  additionalStepsPromptForChatApp,
+  appendDrafts,
+  parseStepsReply,
+  requestStepDrafts,
+} from "../../../services/generation";
 import { addManualStep } from "../../../services/manualBuilder";
+import { ExternalAiPanel } from "../../ui/ExternalAiPanel";
 import { Modal } from "../../ui/Modal";
+import { StepReviewList } from "../../ui/StepReviewList";
+import { useToast } from "../../ui/toast";
+import { OneByOneSteps } from "./OneByOneSteps";
 
 interface Props {
   path: LearningPath;
   hasKey: boolean;
+  aiMode: AiMode;
+  delivery: StepDelivery;
   onNeedKey: () => void;
   onClose: () => void;
 }
@@ -18,8 +32,8 @@ interface Props {
 type Mode = "manual" | "ai";
 
 /** Add one or more new steps to an existing course — by hand or via the AI agent. */
-export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
-  const { t } = useI18n();
+export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClose }: Props) {
+  const { t, locale } = useI18n();
   useBackClose(true, onClose);
   const [mode, setMode] = useState<Mode>("manual");
 
@@ -35,6 +49,10 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
   const [instruction, setInstruction] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
+  const [flow, setFlow] = useState<
+    { kind: "paste" } | { kind: "review"; drafts: SyllabusStepDraft[] } | { kind: "one" } | null
+  >(null);
+  const showToast = useToast();
 
   async function handleManualSubmit(e: FormEvent) {
     e.preventDefault();
@@ -48,17 +66,47 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
     }
   }
 
+  /** Drafted steps are saved at once, or shown for review first, as the learner chose. */
+  async function handleDrafts(drafts: SyllabusStepDraft[]) {
+    if (delivery === "review") {
+      setFlow({ kind: "review", drafts });
+      return;
+    }
+    await appendDrafts(path, drafts);
+    const offTarget = drafts.filter((s) =>
+      isDurationOffTarget(s.duration, path.stepDuration),
+    ).length;
+    if (offTarget > 0) {
+      showToast({
+        message: t.offTargetToast(offTarget, t.durations[path.stepDuration] ?? path.stepDuration),
+        tone: "info",
+      });
+    }
+    closeViaHistoryBack();
+  }
+
+  async function handleExternalReply(raw: string) {
+    await handleDrafts(parseStepsReply(raw));
+  }
+
   async function handleAiSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!hasKey) {
+    if (aiMode === "api" && !hasKey) {
       onNeedKey();
+      return;
+    }
+    if (delivery === "one") {
+      setFlow({ kind: "one" });
+      return;
+    }
+    if (aiMode === "external") {
+      setFlow({ kind: "paste" });
       return;
     }
     setIsGenerating(true);
     setGenerationError(null);
     try {
-      await generateAdditionalSteps(path, instruction.trim());
-      closeViaHistoryBack();
+      await handleDrafts(await requestStepDrafts(path, instruction.trim(), locale));
     } catch (err) {
       setGenerationError(describeError(err, t));
     } finally {
@@ -209,7 +257,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                <span>{t.generateSteps}</span>
+                <span>{aiMode === "external" ? t.externalPrepareSteps : t.generateSteps}</span>
               </>
             )}
           </button>
@@ -225,6 +273,37 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
           )}
         </form>
       )}
+
+      {mode === "ai" && flow?.kind === "one" && (
+        <OneByOneSteps
+          path={path}
+          instruction={instruction.trim()}
+          viaApi={aiMode === "api"}
+          onFinished={closeViaHistoryBack}
+        />
+      )}
+
+      {mode === "ai" && flow?.kind === "review" && (
+        <StepReviewList
+          drafts={flow.drafts}
+          requestedDuration={path.stepDuration}
+          onSave={async (approved) => {
+            await appendDrafts(path, approved);
+            closeViaHistoryBack();
+          }}
+          onDiscard={() => setFlow(null)}
+        />
+      )}
+
+      {mode === "ai" &&
+        flow?.kind !== "one" &&
+        flow?.kind !== "review" &&
+        (flow?.kind === "paste" || generationError !== null) && (
+          <ExternalAiPanel
+            prompt={additionalStepsPromptForChatApp(path, instruction.trim(), locale)}
+            onReply={handleExternalReply}
+          />
+        )}
     </Modal>
   );
 }

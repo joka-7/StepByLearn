@@ -77,7 +77,7 @@ export const fr: Strings = {
 
   settings: "Réglages",
   settingsIntro:
-    "Choisissez un ou plusieurs fournisseurs, chacun avec son modèle et ses clés d'API groupées. Ils sont essayés dans l'ordre, avec passage automatique au suivant si l'un est épuisé ou échoue. Les clés restent uniquement dans ce navigateur (localStorage) et sont envoyées directement à l'API du fournisseur, jamais à un serveur StepByLearn, car il n'y en a pas.",
+    "Les clés restent uniquement dans ce navigateur (localStorage) et sont envoyées directement à l'API du fournisseur, jamais à un serveur StepByLearn, car il n'y en a pas.",
   language: "Langue",
   linkGithub: "GitHub",
   linkSite: "Site",
@@ -124,7 +124,6 @@ export const fr: Strings = {
   generationFailedFallback: "La génération a échoué.",
   generationTip:
     "✨ Astuce : vous pouvez créer un cours hors ligne, sans clé d'API, avec l'onglet « Création manuelle de cours » du menu latéral.",
-  orAskDirectly: "Ou demandez directement :",
   workspaceStatus: "État de l'espace de travail",
   myCourses: "Mes cours",
   completedSteps: "Étapes terminées",
@@ -144,10 +143,6 @@ export const fr: Strings = {
     "Vérification des liens auprès de sources connues et stables...",
     "Mise en place du planning et des dates du calendrier...",
   ],
-  syllabusQuestion: (topic, difficulty, stepDuration, background) =>
-    `Crée un parcours d'apprentissage étape par étape sur « ${topic} » au niveau ${difficulty}, chaque étape durant environ ${stepDuration}. Inclus pour chaque étape de vraies vidéos, de vrais articles ou d'autres ressources.${
-      background ? ` Mes connaissances actuelles : ${background}.` : ""
-    }`,
   exportSaved:
     "Enregistré. Ouvrez Az Kavanu, puis Réglages, puis « Importer un parcours StepByLearn ».",
   exportForAzKavanu: "Exporter pour Az Kavanu",
@@ -308,4 +303,55 @@ export const fr: Strings = {
     "Votre session Google Drive a expiré. Reconnectez-vous pour continuer à synchroniser.",
   syncFailed: "La synchronisation avec Drive a échoué.",
   privacyHref: "/privacy.fr.html",
+  aiModeLabel: "Comment utiliser l'IA",
+  aiModeApi: "Ma clé d'API",
+  aiModeExternal: "Appli d'IA gratuite (copier-coller)",
+  aiModeExternalHelp:
+    "Aucune clé nécessaire. StepByLearn écrit une consigne prête à l'emploi, vous la posez à une appli d'IA gratuite (ChatGPT, Claude, Gemini…) et collez sa réponse ici. Les liens des réponses collées ne sont pas vérifiés.",
+  aiModeExternalBadge: "Appli d'IA gratuite",
+  externalPrepare: "Obtenir la consigne pour une appli d'IA gratuite",
+  externalPrepareSteps: "Obtenir la consigne pour de nouvelles étapes",
+  externalPrepareFix: "Obtenir la consigne pour corriger cette étape",
+  externalTitle: "Demandez à une appli d'IA gratuite, puis collez sa réponse",
+  externalAskStep: "1. Ouvrez une appli d'IA. La consigne est copiée pour vous ; collez-la là-bas.",
+  externalOpen: "Ouvrir :",
+  externalCopyPrompt: "Copier la consigne",
+  externalCopied: "Copié",
+  externalShowPrompt: "Afficher la consigne",
+  externalPasteStep: "2. Collez ici toute la réponse de l'IA.",
+  externalPasteLabel: "Réponse de l'IA",
+  externalPastePlaceholder: "Collez la réponse ici…",
+  externalApply: "Utiliser cette réponse",
+  externalInvalidHint:
+    "Collez toute la réponse. Si cela échoue encore, demandez à l'IA d'envoyer uniquement le JSON, sans rien autour.",
+  deliveryLabel: "Comment arrivent les étapes de l'IA",
+  deliveryNames: { all: "Tout d'un coup", review: "Vérifier d'abord", one: "Une par une" },
+  deliveryHelp: {
+    all: "Les étapes de l'IA sont enregistrées tout de suite.",
+    review: "Vous voyez d'abord les étapes et ne gardez que celles que vous approuvez.",
+    one: "L'IA donne une étape à la fois. Vous l'approuvez ou en demandez une autre.",
+  },
+  reviewTitle: "Vérifier les étapes",
+  reviewIntro:
+    "Décochez les étapes dont vous ne voulez pas. Seules les étapes cochées sont enregistrées.",
+  reviewSave: (count) => (count === 1 ? "Enregistrer 1 étape" : `Enregistrer ${count} étapes`),
+  reviewDiscard: "Tout abandonner",
+  oneStepHeading: (count) => `Étape ${count}`,
+  oneApprovedSoFar: (count) =>
+    count === 0
+      ? "Rien d'approuvé pour l'instant"
+      : count === 1
+        ? "1 étape approuvée"
+        : `${count} étapes approuvées`,
+  oneAskFirst: "Obtenir la première étape",
+  oneAskNext: "Obtenir l'étape suivante",
+  oneApprove: "Approuver",
+  oneReject: "Rejeter, en proposer une autre",
+  oneFinish: "Terminer",
+  oneAsking: "Question à l'IA…",
+  offTarget: (requested) => `Loin des ${requested} demandées`,
+  offTargetToast: (count, requested) =>
+    count === 1
+      ? `1 étape est loin des ${requested} demandées. L'IA a peut-être ignoré la demande.`
+      : `${count} étapes sont loin des ${requested} demandées. L'IA a peut-être ignoré la demande.`,
 };

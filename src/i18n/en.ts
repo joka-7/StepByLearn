@@ -79,7 +79,7 @@ export const en = {
   // Settings
   settings: "Settings",
   settingsIntro:
-    "Choose one or more providers, each with its own model and pooled API keys — they're tried in order, with automatic fallback if one runs out or fails. Keys are stored only in this browser (localStorage) and sent directly to the provider's API — never to any StepByLearn server, because there isn't one.",
+    "Keys are stored only in this browser (localStorage) and sent directly to the provider's API — never to any StepByLearn server, because there isn't one.",
   language: "Language",
   linkGithub: "GitHub",
   linkSite: "Site",
@@ -127,7 +127,6 @@ export const en = {
   generationFailedFallback: "Generation failed.",
   generationTip:
     '✨ Tip: You can immediately build custom offline courses using the "Manual Course Architect" tab on the sidebar without needing API keys!',
-  orAskDirectly: "Or ask directly:",
   workspaceStatus: "Workspace Status",
   myCourses: "My Courses",
   completedSteps: "Completed Steps",
@@ -147,11 +146,6 @@ export const en = {
     "Cross-checking links against well-known, stable sources...",
     "Structuring in-app study planner & calendar dates...",
   ],
-  // Sent with the question to an external AI app, so it follows the interface language.
-  syllabusQuestion: (topic: string, difficulty: string, stepDuration: string, background: string) =>
-    `Create a step-by-step learning path for "${topic}" at ${difficulty} level, with each step taking about ${stepDuration}. Include real videos, articles, or other resources for each step.${
-      background ? ` My current knowledge: ${background}.` : ""
-    }`,
   // Study desk
   exportSaved: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
   exportForAzKavanu: "Export for Az Kavanu",
@@ -309,6 +303,58 @@ export const en = {
   syncSessionExpired: "Your Google Drive session expired. Reconnect to keep syncing.",
   syncFailed: "Drive sync failed.",
   privacyHref: "/privacy.html",
+  // Free AI app (copy and paste) mode
+  aiModeLabel: "How to use AI",
+  aiModeApi: "My API key",
+  aiModeExternal: "Free AI app (copy & paste)",
+  aiModeExternalHelp:
+    "No key needed. StepByLearn writes a ready prompt, you ask any free AI app (ChatGPT, Claude, Gemini…) and paste its reply back here. Links in pasted replies are not verified.",
+  aiModeExternalBadge: "Free AI app",
+  externalPrepare: "Get the prompt for a free AI app",
+  externalPrepareSteps: "Get the prompt for new steps",
+  externalPrepareFix: "Get the prompt to fix this step",
+  externalTitle: "Ask a free AI app, then paste its reply",
+  externalAskStep: "1. Open an AI app. The prompt is copied for you; paste it there.",
+  externalOpen: "Open:",
+  externalCopyPrompt: "Copy prompt",
+  externalCopied: "Copied",
+  externalShowPrompt: "Show the prompt",
+  externalPasteStep: "2. Paste the AI's whole reply here.",
+  externalPasteLabel: "The AI's reply",
+  externalPastePlaceholder: "Paste the reply here…",
+  externalApply: "Use this reply",
+  externalInvalidHint:
+    "Paste the whole reply. If it still fails, ask the AI to send only the JSON, with nothing around it.",
+  // Step delivery: all at once / review / one at a time
+  deliveryLabel: "How AI steps arrive",
+  deliveryNames: { all: "All at once", review: "Review first", one: "One at a time" },
+  deliveryHelp: {
+    all: "The AI's steps are saved straight away.",
+    review: "You see the steps first and keep only the ones you approve.",
+    one: "The AI gives one step at a time. You approve it or ask for another.",
+  },
+  reviewTitle: "Review the steps",
+  reviewIntro: "Untick any step you don't want. Only ticked steps are saved.",
+  reviewSave: (count: number) => (count === 1 ? "Save 1 step" : `Save ${count} steps`),
+  reviewDiscard: "Discard all",
+  oneStepHeading: (count: number) => `Step ${count}`,
+  oneApprovedSoFar: (count: number) =>
+    count === 0
+      ? "Nothing approved yet"
+      : count === 1
+        ? "1 step approved"
+        : `${count} steps approved`,
+  oneAskFirst: "Get the first step",
+  oneAskNext: "Get the next step",
+  oneApprove: "Approve",
+  oneReject: "Reject, suggest another",
+  oneFinish: "Finish",
+  oneAsking: "Asking the AI…",
+  offTarget: (requested: string) => `Not close to the ${requested} you asked for`,
+  offTargetToast: (count: number, requested: string) =>
+    count === 1
+      ? `1 step is not close to the ${requested} you asked for. The AI may have ignored that.`
+      : `${count} steps are not close to the ${requested} you asked for. The AI may have ignored that.`,
 };
 
 export type Strings = typeof en;
