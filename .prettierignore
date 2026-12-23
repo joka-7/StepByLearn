@@ -4,7 +4,6 @@ coverage/
 android/
 node_modules/
 package-lock.json
-legacy-python/
 
 # Vendored ogen-ai config and everything ai-sync generates from it. Prettier
 # does not own these: .ai/ is upstream code this repo cannot fix from here, and
