@@ -233,3 +233,80 @@ describe("healAndValidateSteps", () => {
     expect(steps.map((s) => s.title)).toEqual(["Ownership", "Borrowing"]);
   });
 });
+
+// Copied from a rendered chat answer, the JSON arrives with markdown backslashes
+// and HTML entities mixed in (a real ChatGPT paste, shortened).
+const COPIED_FROM_RENDERED_CHAT = String.raw`{\
+&#x20; "title": "קורס SQL למתחילים",\
+&#x20; "topic": "לימוד SQL",\
+&#x20; "description": "מסלול הדרגתי & ברור.",\
+&#x20; "difficulty": "beginner",\
+&#x20; "estimatedHours": 8,\
+&#x20; "steps": [\
+&#x20;   {\
+&#x20;     "title": "שיעור 1: היכרות",\
+&#x20;     "duration": "15 minutes",\
+&#x20;     "type": "video",\
+&#x20;     "description": "נכיר את SQL.",\
+&#x20;     "keyConcepts": [\
+&#x20;       "מבנה טבלה: שורות ועמודות"\
+&#x20;     ],\
+&#x20;     "materialTitle": "SQL - Introduction",\
+&#x20;     "materialUrl": "https\://www\.youtube.com/watch?v=zpnHsWOy0RY",\
+&#x20;     "resources": [\
+&#x20;       {\
+&#x20;         "title": "SQLBolt",\
+&#x20;         "type": "text",\
+&#x20;         "description": "הסבר אינטראקטיבי.",\
+&#x20;         "duration": "10 minutes",\
+&#x20;         "url": "https\://sqlbolt.com/"\
+&#x20;       }\
+&#x20;     ]\
+&#x20;   }\
+&#x20; ]\
+}`;
+
+describe("an answer copied from a rendered chat window", () => {
+  it("is read as a course despite markdown backslashes and HTML entities", () => {
+    const draft = healAndValidate(COPIED_FROM_RENDERED_CHAT);
+
+    expect(draft.title).toBe("קורס SQL למתחילים");
+    expect(draft.description).toBe("מסלול הדרגתי & ברור.");
+    expect(draft.steps).toHaveLength(1);
+    expect(draft.steps[0]?.materialUrl).toBe("https://www.youtube.com/watch?v=zpnHsWOy0RY");
+    expect(draft.steps[0]?.resources[0]?.url).toBe("https://sqlbolt.com/");
+  });
+
+  it("is read as steps too", () => {
+    const steps = healAndValidateSteps(COPIED_FROM_RENDERED_CHAT);
+
+    expect(steps.map((s) => s.title)).toEqual(["שיעור 1: היכרות"]);
+  });
+
+  it("leaves a clean answer with real JSON escapes untouched", () => {
+    const clean = JSON.stringify({
+      title: 'Say "hi"\nand a back\\slash & more',
+      topic: "T",
+      description: "d",
+      difficulty: "beginner",
+      estimatedHours: 1,
+      steps: [
+        {
+          title: "S",
+          duration: "10 minutes",
+          type: "text",
+          description: "&amp; stays as the author wrote it",
+          keyConcepts: [],
+          materialTitle: "m",
+          materialUrl: "https://example.com/a_b",
+          resources: [],
+        },
+      ],
+    });
+
+    const draft = healAndValidate(clean);
+
+    expect(draft.title).toBe('Say "hi"\nand a back\\slash & more');
+    expect(draft.steps[0]?.description).toBe("&amp; stays as the author wrote it");
+  });
+});
