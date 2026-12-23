@@ -340,6 +340,7 @@ StepByLearn/
 │   ├── index.css
 │   ├── main.tsx
 │   └── vite-env.d.ts
+├── .ai                                           # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
 ├── .env.local.example
 ├── .gitignore
 ├── .gitmodules

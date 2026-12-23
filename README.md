@@ -114,6 +114,7 @@ StepByLearn/
 ├── legacy-python/         # Earlier FastAPI + SQLite implementation, kept for reference only — not part…
 ├── public/                # Static assets + PWA manifest
 ├── src/
+├── .ai                    # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
 ├── .env.local.example
 ├── .gitignore
 ├── .gitmodules
