@@ -355,6 +355,12 @@ export const en = {
     count === 1
       ? `1 step is not close to the ${requested} you asked for. The AI may have ignored that.`
       : `${count} steps are not close to the ${requested} you asked for. The AI may have ignored that.`,
+  // Install
+  installTitle: "Get the app",
+  installAndroid: "Download for Android (APK)",
+  installBrowser: "Install from this browser",
+  installHelp:
+    "The Android app can sign you in to Google without opening a page. Android asks once to allow installing from your browser.",
 };
 
 export type Strings = typeof en;

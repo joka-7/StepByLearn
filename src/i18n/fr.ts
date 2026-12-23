@@ -354,4 +354,9 @@ export const fr: Strings = {
     count === 1
       ? `1 étape est loin des ${requested} demandées. L'IA a peut-être ignoré la demande.`
       : `${count} étapes sont loin des ${requested} demandées. L'IA a peut-être ignoré la demande.`,
+  installTitle: "Obtenir l'application",
+  installAndroid: "Télécharger pour Android (APK)",
+  installBrowser: "Installer depuis ce navigateur",
+  installHelp:
+    "L'application Android peut vous connecter à Google sans ouvrir de page. Android demande une fois d'autoriser l'installation depuis votre navigateur.",
 };
