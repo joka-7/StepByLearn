@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractJsonSpan,
   healAndValidate,
+  healAndValidateExplanation,
   healAndValidateSteps,
   JsonHealingError,
 } from "./jsonHealer";
@@ -265,6 +266,26 @@ const COPIED_FROM_RENDERED_CHAT = String.raw`{\
 &#x20;   }\
 &#x20; ]\
 }`;
+
+describe("healAndValidateExplanation", () => {
+  it("reads an explanation inside a code fence", () => {
+    const raw =
+      '```json\n{"summary":"S","linkNotes":[{"url":"https://a.example","note":"N"}]}\n```';
+
+    const explanation = healAndValidateExplanation(raw);
+
+    expect(explanation.summary).toBe("S");
+    expect(explanation.linkNotes).toEqual([{ url: "https://a.example", note: "N" }]);
+    expect(explanation.extraLinks).toEqual([]);
+  });
+
+  it.each([
+    ["prose only", "Sure, here is an explanation."],
+    ["JSON without a summary", '{"linkNotes": []}'],
+  ])("rejects %s", (_name, raw) => {
+    expect(() => healAndValidateExplanation(raw)).toThrow(JsonHealingError);
+  });
+});
 
 describe("an answer copied from a rendered chat window", () => {
   it("is read as a course despite markdown backslashes and HTML entities", () => {

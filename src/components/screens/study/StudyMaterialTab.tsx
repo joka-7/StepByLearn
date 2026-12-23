@@ -60,6 +60,9 @@ export function StudyMaterialTab({ step }: Props) {
   const meta = TYPE_META[step.type];
   const thumbnail = step.materialUrl ? youtubeThumbnail(step.materialUrl) : null;
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const noteFor = (url: string) =>
+    step.explanation?.linkNotes.find((entry) => entry.url === url)?.note;
+  const primaryNote = noteFor(step.materialUrl);
 
   return (
     <div className="space-y-6" id="desk_material_tab">
@@ -102,6 +105,11 @@ export function StudyMaterialTab({ step }: Props) {
               <p className="text-sm font-bold text-white">{step.materialTitle || step.title}</p>
               {step.description && (
                 <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{step.description}</p>
+              )}
+              {primaryNote && (
+                <p className="text-xs text-blue-200/90 mt-2 leading-relaxed" dir="auto">
+                  {primaryNote}
+                </p>
               )}
               <a
                 href={step.materialUrl}
@@ -156,6 +164,11 @@ export function StudyMaterialTab({ step }: Props) {
                       {res.url && <ExternalLink className="h-3 w-3 text-slate-500 shrink-0" />}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-1">{res.description}</p>
+                    {noteFor(res.url) && (
+                      <p className="text-[11px] text-blue-200/90 mt-1.5" dir="auto">
+                        {noteFor(res.url)}
+                      </p>
+                    )}
                   </div>
                 </>
               );

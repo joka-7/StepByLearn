@@ -20,7 +20,7 @@ export function languageRequirement(language: Locale | undefined): string {
   );
 }
 
-export const SYSTEM_INSTRUCTION =
+const SYSTEM_BASE =
   "You are an elite instructional designer who curates step-by-step learning " +
   "paths from REAL material that already exists on the web, rather than " +
   "writing new content yourself. For every step you pick one primary resource " +
@@ -33,9 +33,31 @@ export const SYSTEM_INSTRUCTION =
   "video you are confident is real, use 'text' or 'podcast' instead. Prefer " +
   "well-known, stable, canonical sources — official documentation, " +
   "Wikipedia, MDN, established YouTube channels, major publications — over " +
-  "obscure ones, since a link that doesn't resolve is worse than no link. " +
+  "obscure ones, since a link that doesn't resolve is worse than no link. ";
+
+/** For API calls: the reply is parsed by machine, so it must be bare JSON. */
+export const SYSTEM_INSTRUCTION =
+  SYSTEM_BASE +
   "You ALWAYS respond with a single valid JSON object and no surrounding " +
   "prose, markdown, or code fences.";
+
+/**
+ * For a chat app the learner copies from: a code block has its own Copy button
+ * that copies the text exactly, whereas selecting rendered text adds markdown
+ * backslashes and HTML entities to the JSON.
+ */
+export const CHAT_SYSTEM_INSTRUCTION =
+  SYSTEM_BASE +
+  "You ALWAYS respond with a single valid JSON object placed inside ONE code block " +
+  "(```json ... ```) and nothing outside that block — no introduction, no closing remarks.";
+
+/** Requirements shared by every prompt that asks for steps with study material. */
+const MATERIAL_QUALITY =
+  "- A step's duration must be close to the target above (within about 20%). It is the total time " +
+  "for the primary material plus the supplementary resources, so choose materials that together fill " +
+  "it — do not give a 5-minute video a 45-minute step.\n" +
+  "- materialTitle must be the real title of the page or video at materialUrl. Never combine a " +
+  "title from one site with a URL on another.\n";
 
 const SCHEMA_HINT = `{
   "title": string,
@@ -134,6 +156,7 @@ export function buildAdditionalStepsPrompt(
     "a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
     "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    MATERIAL_QUALITY +
     pacingRequirements(options) +
     languageRequirement(options.language) +
     "\nReturn ONLY a JSON object matching exactly this shape:\n" +
@@ -189,6 +212,7 @@ export function buildFixStepPrompt(
     "a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
     "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    MATERIAL_QUALITY +
     languageRequirement(options.language) +
     "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     STEPS_ONLY_SCHEMA_HINT +
@@ -223,10 +247,67 @@ export function buildSyllabusPrompt(
     "invent a plausible-looking URL for a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
     "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    MATERIAL_QUALITY +
     pacingRequirements(options) +
     languageRequirement(language) +
     "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     SCHEMA_HINT +
+    "\n"
+  );
+}
+
+export interface StepToExplain {
+  title: string;
+  type: ContentType;
+  description: string;
+  keyConcepts: readonly string[];
+  materialTitle: string;
+  materialUrl: string;
+  resources: readonly { title: string; url: string; description: string }[];
+}
+
+const EXPLANATION_SCHEMA_HINT = `{
+  "summary": string (a clear explanation of the step for the learner),
+  "linkNotes": [ { "url": string (exactly as given below), "note": string } ],
+  "extraLinks": [ { "title": string, "url": string, "note": string } ]
+}`;
+
+/** Build the prompt asking the model to explain one step and the links it contains. */
+export function buildExplainStepPrompt(
+  courseTitle: string,
+  topic: string,
+  step: StepToExplain,
+  language: Locale | undefined,
+): string {
+  const languageName = language ? LANGUAGE_NAMES[language] : "English";
+  return (
+    `A learner is studying one step of a learning path titled ${JSON.stringify(courseTitle)} ` +
+    `(topic: ${JSON.stringify(topic)}) and wants it explained.\n` +
+    "Here is the step exactly as it is written in their course:\n" +
+    JSON.stringify(
+      {
+        title: step.title,
+        type: step.type,
+        description: step.description,
+        keyConcepts: step.keyConcepts,
+        primaryMaterial: { title: step.materialTitle, url: step.materialUrl },
+        supplementaryResources: step.resources,
+      },
+      null,
+      2,
+    ) +
+    "\n\nRequirements:\n" +
+    "- summary: explain what this step teaches and what the learner should understand by the end, " +
+    "based on what is written above and on what you actually know about the topic. Use short paragraphs.\n" +
+    "- linkNotes: one entry for the primary material and one for each supplementary resource, using " +
+    "its URL exactly as given. In one or two sentences say what to take from it.\n" +
+    "- If you can open a link, base its note on what is really there. If you cannot, say so in the note " +
+    "and describe only what its title and site suggest. Never invent quotes, chapters or timestamps.\n" +
+    "- extraLinks: optionally add up to 3 further links that would really help, each with a note on " +
+    "why. Only well-known, stable pages you are confident exist; leave the list empty if unsure.\n" +
+    `- Write the summary and every note in ${languageName}. Keep the JSON keys and URLs exactly as specified.\n\n` +
+    "Return ONLY a JSON object matching exactly this shape:\n" +
+    EXPLANATION_SCHEMA_HINT +
     "\n"
   );
 }

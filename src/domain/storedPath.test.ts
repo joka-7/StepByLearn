@@ -141,3 +141,30 @@ describe("parseStoredPath", () => {
     });
   });
 });
+
+describe("parseStoredPath explanations", () => {
+  it("keeps a valid saved explanation on its step", () => {
+    const explanation = {
+      summary: "What it teaches",
+      linkNotes: [{ url: "https://youtu.be/x", note: "Watch the first half" }],
+      extraLinks: [],
+    };
+
+    const parsed = parseStoredPath({
+      ...validPath,
+      steps: [{ ...validStep, explanation }],
+    });
+
+    expect(parsed?.steps[0]?.explanation).toEqual(explanation);
+  });
+
+  it("drops an explanation from a synced file that is not one, keeping the step", () => {
+    const parsed = parseStoredPath({
+      ...validPath,
+      steps: [{ ...validStep, explanation: { summary: 42 } }],
+    });
+
+    expect(parsed?.steps).toHaveLength(1);
+    expect(parsed?.steps[0]).not.toHaveProperty("explanation");
+  });
+});

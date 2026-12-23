@@ -13,6 +13,7 @@ import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_NAMES, isLocale } from "../i18n/locale";
 import type { AiMode } from "../repositories/aiModeRepository";
 import { STEP_DELIVERIES, type StepDelivery } from "../repositories/stepDeliveryRepository";
+import { APP_BUILD } from "../version";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import { closeViaHistoryBack, useBackClose } from "../hooks/useBackClose";
 import { loadAgentConfig, saveConfig } from "../repositories/settingsRepository";
@@ -188,6 +189,9 @@ export function SettingsModal({
 
       <div className="flex flex-col items-center gap-1.5 pt-1 border-t border-slate-800">
         <span className="text-[11px] text-slate-500">{t.builtBy}</span>
+        <span className="text-[11px] text-slate-500" dir="auto" id="app_version">
+          {t.versionLabel(APP_BUILD)}
+        </span>
         <div className="flex items-center justify-center gap-1">
           <a
             href="https://github.com/joka-7"

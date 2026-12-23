@@ -1,8 +1,28 @@
+import { execSync } from "node:child_process";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { buildCsp, parseExtraConnectSources } from "./src/csp";
+
+/** Short commit id of what is being built: the host's variable on Vercel/CI, else git, else "dev". */
+function commitId(): string {
+  const fromHost = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA;
+  if (fromHost) return fromHost.slice(0, 7);
+  try {
+    return execSync("git rev-parse --short=7 HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "dev";
+  }
+}
+
+/** Shown in Settings so a learner and a maintainer can tell which build is running. */
+function buildLabel(): string {
+  const date = new Date().toISOString().slice(0, 10);
+  return `${process.env.npm_package_version ?? "0"} · ${commitId()} · ${date}`;
+}
 
 /**
  * Injects the Content-Security-Policy (src/csp.ts) into the production HTML
@@ -30,6 +50,7 @@ export default defineConfig(({ mode }) => {
   // code) lets a self-hoster allow e.g. an Ollama server on their network.
   const env = loadEnv(mode, process.cwd(), "");
   return {
+    define: { __APP_BUILD__: JSON.stringify(buildLabel()) },
     base: "./",
     plugins: [
       react(),
