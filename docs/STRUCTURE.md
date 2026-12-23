@@ -242,16 +242,22 @@ StepByLearn/
 │   │   │   ├── study/                            # Sub-components used only within StudyView
 │   │   │   │   ├── AddStepModal.tsx              # Add a step manually
 │   │   │   │   ├── EditStepModal.tsx             # Edit an existing step
+│   │   │   │   ├── OneByOneSteps.tsx
 │   │   │   │   └── StudyMaterialTab.tsx          # A step's learning resources
 │   │   │   ├── AnalyticsView.tsx                 # Progress/streak stats, by content type
 │   │   │   ├── CalendarView.tsx                  # Scheduling a path's steps onto dates
 │   │   │   ├── DashboardView.tsx                 # Path list + new-path generation form
 │   │   │   ├── ManualBuilderView.tsx             # Build a path without AI
+│   │   │   ├── OneByOneCourse.tsx
 │   │   │   └── StudyView.tsx                     # Active step study desk
 │   │   ├── ui/
 │   │   │   ├── ConfirmDialog.tsx
 │   │   │   ├── ErrorBoundary.tsx
+│   │   │   ├── ExternalAiPanel.tsx
 │   │   │   ├── Modal.tsx
+│   │   │   ├── OneStepBuilder.tsx
+│   │   │   ├── StepDraftCard.tsx
+│   │   │   ├── StepReviewList.tsx
 │   │   │   ├── ToastProvider.tsx
 │   │   │   └── toast.ts
 │   │   ├── GithubIcon.tsx
@@ -262,6 +268,8 @@ StepByLearn/
 │   ├── domain/
 │   │   ├── dates.test.ts
 │   │   ├── dates.ts
+│   │   ├── durations.test.ts
+│   │   ├── durations.ts
 │   │   ├── ids.test.ts
 │   │   ├── ids.ts
 │   │   ├── stamp.test.ts
@@ -288,14 +296,19 @@ StepByLearn/
 │   │   ├── strings.test.ts
 │   │   └── strings.ts
 │   ├── repositories/
+│   │   ├── aiModeRepository.test.ts
+│   │   ├── aiModeRepository.ts
 │   │   ├── pathRepository.test.ts
 │   │   ├── pathRepository.ts
 │   │   ├── settingsRepository.test.ts
-│   │   └── settingsRepository.ts
+│   │   ├── settingsRepository.ts
+│   │   ├── stepDeliveryRepository.test.ts
+│   │   └── stepDeliveryRepository.ts
 │   ├── services/
 │   │   ├── calendar.test.ts
 │   │   ├── calendar.ts
 │   │   ├── download.ts
+│   │   ├── generation.test.ts
 │   │   ├── generation.ts
 │   │   ├── manualBuilder.test.ts
 │   │   ├── manualBuilder.ts

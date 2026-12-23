@@ -16,7 +16,14 @@ import {
 import { resolveStrategy } from "../ai/resolver";
 import { newId } from "../domain/ids";
 import type { Locale } from "../i18n/locale";
-import type { ContentType, Difficulty, LearningPath, PathStep } from "../domain/types";
+import type {
+  ContentType,
+  Difficulty,
+  LearningPath,
+  PathStep,
+  SyllabusDraft,
+  SyllabusStepDraft,
+} from "../domain/types";
 import { appendSteps, savePath, updateStep } from "../repositories/pathRepository";
 import { loadAgentConfig } from "../repositories/settingsRepository";
 
@@ -31,95 +38,21 @@ export interface GeneratePathOptions {
   language?: Locale;
 }
 
-/** Generate a learning path for a topic and persist it locally. */
-export async function generatePath(
-  topic: string,
-  difficulty: Difficulty,
-  options: GeneratePathOptions,
-): Promise<LearningPath> {
-  const config = loadAgentConfig();
-  // Display only, for the path's own record — with more than one provider
-  // configured, which one actually answers a given request depends on
-  // runtime fallback, not this.
-  const model = config.providers[0]?.model ?? "unknown";
-
-  const strategy = resolveStrategy(config);
-  const raw = await strategy.generateText(
-    buildSyllabusPrompt(topic, difficulty, options),
-    SYSTEM_INSTRUCTION,
-  );
-  const draft = healAndValidate(raw);
-
-  const now = new Date().toISOString();
-  const pathId = newId();
-
-  // orderIndex is assigned here (not trusted from the model) so ordering is
-  // always dense and zero-based.
-  const steps: PathStep[] = draft.steps.map((step, index) => ({
-    id: newId(),
-    orderIndex: index,
-    title: step.title,
-    duration: step.duration,
-    type: step.type,
-    description: step.description,
-    keyConcepts: step.keyConcepts,
-    materialTitle: step.materialTitle,
-    materialUrl: step.materialUrl,
-    resources: step.resources,
-    status: "not_started",
-    doneAt: null,
-    scheduledDate: null,
-    isMilestone: false,
-  }));
-
-  const path: LearningPath = {
-    id: pathId,
-    title: draft.title,
-    topic: draft.topic || topic,
-    description: draft.description,
-    difficulty: draft.difficulty,
-    estimatedHours: draft.estimatedHours,
-    modelName: model,
-    stepDuration: options.stepDuration,
-    contentType: options.contentType,
-    currentKnowledge: options.currentKnowledge,
-    steps,
-    createdAt: now,
-    updatedAt: now,
-    deletedAt: null,
-  };
-
-  await savePath(path);
-  return path;
-}
+/** Model name recorded on a course whose text came from a chat app the learner used by hand. */
+export const EXTERNAL_MODEL_NAME = "external chat app";
 
 /**
- * Ask the AI agent to draft one or more additional steps for an existing
- * path, matching its established tone/format, and append them.
+ * A chat app has no separate system-prompt slot, so the instruction that
+ * normally travels as the system prompt is put in front of the request.
  */
-export async function generateAdditionalSteps(
-  path: LearningPath,
-  instruction: string,
-): Promise<PathStep[]> {
-  const strategy = resolveStrategy(loadAgentConfig());
-  const raw = await strategy.generateText(
-    buildAdditionalStepsPrompt(
-      path.title,
-      path.topic,
-      path.steps.map((s) => s.title),
-      instruction,
-      {
-        stepDuration: path.stepDuration,
-        contentType: path.contentType,
-        currentKnowledge: path.currentKnowledge,
-      },
-    ),
-    SYSTEM_INSTRUCTION,
-  );
-  const drafts = healAndValidateSteps(raw);
+function forChatApp(prompt: string): string {
+  return `${SYSTEM_INSTRUCTION}\n\n${prompt}`;
+}
 
-  const startIndex = path.steps.length;
-  const steps: PathStep[] = drafts.map((step, index) => ({
+function toPathSteps(drafts: SyllabusStepDraft[], startIndex: number): PathStep[] {
+  // orderIndex is assigned here (not trusted from the model) so ordering is
+  // always dense and zero-based.
+  return drafts.map((step, index) => ({
     id: newId(),
     orderIndex: startIndex + index,
     title: step.title,
@@ -135,9 +68,164 @@ export async function generateAdditionalSteps(
     scheduledDate: null,
     isMilestone: false,
   }));
+}
 
+/** What the model is asked about the next step(s), beyond the learner's own request. */
+export interface StepRequestExtras {
+  /** Ask for exactly this many steps. */
+  stepCount?: number;
+  /** Titles the learner rejected. */
+  avoidTitles?: readonly string[];
+}
+
+function syllabusOptions(options: GeneratePathOptions, extras: StepRequestExtras) {
+  return { ...options, ...extras };
+}
+
+/** Ask the AI for a course (or just its first step) without saving anything. */
+export async function requestCourseDraft(
+  topic: string,
+  difficulty: Difficulty,
+  options: GeneratePathOptions,
+  extras: StepRequestExtras = {},
+): Promise<SyllabusDraft> {
+  const strategy = resolveStrategy(loadAgentConfig());
+  const raw = await strategy.generateText(
+    buildSyllabusPrompt(topic, difficulty, syllabusOptions(options, extras)),
+    SYSTEM_INSTRUCTION,
+  );
+  return parseCourseReply(raw);
+}
+
+/** The request to give a chat app for a new course; its reply goes to {@link parseCourseReply}. */
+export function syllabusPromptForChatApp(
+  topic: string,
+  difficulty: Difficulty,
+  options: GeneratePathOptions,
+  extras: StepRequestExtras = {},
+): string {
+  return forChatApp(buildSyllabusPrompt(topic, difficulty, syllabusOptions(options, extras)));
+}
+
+/** Read a model's raw reply (from the API or pasted from a chat app) as a course; throws if unusable. */
+export function parseCourseReply(raw: string): SyllabusDraft {
+  return healAndValidate(raw);
+}
+
+/** Save a drafted course. `draft.steps` is what gets saved, so a caller may pass only the approved ones. */
+export async function saveCourse(
+  draft: SyllabusDraft,
+  topic: string,
+  options: GeneratePathOptions,
+  modelName: string = EXTERNAL_MODEL_NAME,
+): Promise<LearningPath> {
+  const now = new Date().toISOString();
+  const path: LearningPath = {
+    id: newId(),
+    title: draft.title,
+    topic: draft.topic || topic,
+    description: draft.description,
+    difficulty: draft.difficulty,
+    estimatedHours: draft.estimatedHours,
+    modelName,
+    stepDuration: options.stepDuration,
+    contentType: options.contentType,
+    currentKnowledge: options.currentKnowledge,
+    steps: toPathSteps(draft.steps, 0),
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+
+  await savePath(path);
+  return path;
+}
+
+function additionalStepsPrompt(
+  path: LearningPath,
+  instruction: string,
+  language: Locale | undefined,
+  extras: StepRequestExtras,
+): string {
+  return buildAdditionalStepsPrompt(
+    path.title,
+    path.topic,
+    path.steps.map((s) => s.title),
+    instruction,
+    {
+      stepDuration: path.stepDuration,
+      contentType: path.contentType,
+      currentKnowledge: path.currentKnowledge,
+      ...(language ? { language } : {}),
+      ...extras,
+    },
+  );
+}
+
+/** Ask the AI for more steps for a course without saving anything. */
+export async function requestStepDrafts(
+  path: LearningPath,
+  instruction: string,
+  language?: Locale,
+  extras: StepRequestExtras = {},
+): Promise<SyllabusStepDraft[]> {
+  const strategy = resolveStrategy(loadAgentConfig());
+  const raw = await strategy.generateText(
+    additionalStepsPrompt(path, instruction, language, extras),
+    SYSTEM_INSTRUCTION,
+  );
+  return parseStepsReply(raw);
+}
+
+/** The request to give a chat app for extra steps; its reply goes to {@link parseStepsReply}. */
+export function additionalStepsPromptForChatApp(
+  path: LearningPath,
+  instruction: string,
+  language?: Locale,
+  extras: StepRequestExtras = {},
+): string {
+  return forChatApp(additionalStepsPrompt(path, instruction, language, extras));
+}
+
+/** Read a raw reply as a list of steps; throws if unusable. */
+export function parseStepsReply(raw: string): SyllabusStepDraft[] {
+  return healAndValidateSteps(raw);
+}
+
+/** Add drafted steps at the end of the course and save them. */
+export async function appendDrafts(
+  path: LearningPath,
+  drafts: SyllabusStepDraft[],
+): Promise<PathStep[]> {
+  const steps = toPathSteps(drafts, path.steps.length);
   await appendSteps(path.id, steps);
   return steps;
+}
+
+function fixStepPrompt(
+  path: LearningPath,
+  step: PathStep,
+  instruction: string,
+  language: Locale | undefined,
+): string {
+  return buildFixStepPrompt(
+    path.title,
+    path.topic,
+    {
+      title: step.title,
+      type: step.type,
+      description: step.description,
+      materialTitle: step.materialTitle,
+      materialUrl: step.materialUrl,
+    },
+    instruction,
+    {
+      stepDuration: path.stepDuration,
+      contentType: path.contentType,
+      currentKnowledge: path.currentKnowledge,
+      ...(language ? { language } : {}),
+    },
+  );
 }
 
 /**
@@ -150,28 +238,32 @@ export async function regenerateStep(
   path: LearningPath,
   step: PathStep,
   instruction: string,
+  language?: Locale,
 ): Promise<LearningPath | undefined> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
-    buildFixStepPrompt(
-      path.title,
-      path.topic,
-      {
-        title: step.title,
-        type: step.type,
-        description: step.description,
-        materialTitle: step.materialTitle,
-        materialUrl: step.materialUrl,
-      },
-      instruction,
-      {
-        stepDuration: path.stepDuration,
-        contentType: path.contentType,
-        currentKnowledge: path.currentKnowledge,
-      },
-    ),
+    fixStepPrompt(path, step, instruction, language),
     SYSTEM_INSTRUCTION,
   );
+  return replaceStepFromReply(path, step, raw);
+}
+
+/** The request to give a chat app to fix one step; its reply goes to {@link replaceStepFromReply}. */
+export function fixStepPromptForChatApp(
+  path: LearningPath,
+  step: PathStep,
+  instruction: string,
+  language?: Locale,
+): string {
+  return forChatApp(fixStepPrompt(path, step, instruction, language));
+}
+
+/** Swap a raw reply's corrected step into the course, keeping the step's id, order and progress. */
+export async function replaceStepFromReply(
+  path: LearningPath,
+  step: PathStep,
+  raw: string,
+): Promise<LearningPath | undefined> {
   const [drafted] = healAndValidateSteps(raw);
 
   return updateStep(path.id, step.id, (existing) => ({
