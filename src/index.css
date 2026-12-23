@@ -24,7 +24,8 @@ body {
 
 /* The provider picker ships a light theme; its own variables restyle it for this dark app. */
 [role="dialog"] .md-picker,
-[role="dialog"] .md-ask-externally {
+[role="dialog"] .md-ask-externally,
+.md-paste-reply {
   --md-accent: #3b82f6;
   --md-accent-ink: #ffffff;
   --md-accent-soft: rgb(59 130 246 / 0.18);

@@ -32,13 +32,6 @@ describe("strings", () => {
     expect(t.deletedCourse("Python")).toContain("Python");
     expect(t.stepNumber(3)).toContain("3");
     expect(t.perStep("45m")).toContain("45m");
-    expect(t.syllabusQuestion("Rust", "lvl", "45m", "know C")).toEqual(
-      expect.stringContaining("Rust"),
-    );
-    expect(t.syllabusQuestion("Rust", "lvl", "45m", "know C")).toEqual(
-      expect.stringContaining("know C"),
-    );
-    expect(t.syllabusQuestion("Rust", "lvl", "45m", "")).not.toContain("know C");
   });
 
   it.each([

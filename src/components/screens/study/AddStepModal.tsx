@@ -4,13 +4,20 @@ import { useI18n } from "../../../i18n/context";
 import { describeError } from "../../../i18n/errors";
 import type { ContentType, LearningPath } from "../../../domain/types";
 import { closeViaHistoryBack, useBackClose } from "../../../hooks/useBackClose";
-import { generateAdditionalSteps } from "../../../services/generation";
+import type { AiMode } from "../../../repositories/aiModeRepository";
+import {
+  additionalStepsPromptForChatApp,
+  appendStepsFromReply,
+  generateAdditionalSteps,
+} from "../../../services/generation";
 import { addManualStep } from "../../../services/manualBuilder";
+import { ExternalAiPanel } from "../../ui/ExternalAiPanel";
 import { Modal } from "../../ui/Modal";
 
 interface Props {
   path: LearningPath;
   hasKey: boolean;
+  aiMode: AiMode;
   onNeedKey: () => void;
   onClose: () => void;
 }
@@ -18,8 +25,8 @@ interface Props {
 type Mode = "manual" | "ai";
 
 /** Add one or more new steps to an existing course — by hand or via the AI agent. */
-export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
-  const { t } = useI18n();
+export function AddStepModal({ path, hasKey, aiMode, onNeedKey, onClose }: Props) {
+  const { t, locale } = useI18n();
   useBackClose(true, onClose);
   const [mode, setMode] = useState<Mode>("manual");
 
@@ -35,6 +42,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
   const [instruction, setInstruction] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
+  const [showExternal, setShowExternal] = useState(false);
 
   async function handleManualSubmit(e: FormEvent) {
     e.preventDefault();
@@ -48,8 +56,17 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
     }
   }
 
+  async function handleExternalReply(raw: string) {
+    await appendStepsFromReply(path, raw);
+    closeViaHistoryBack();
+  }
+
   async function handleAiSubmit(e: FormEvent) {
     e.preventDefault();
+    if (aiMode === "external") {
+      setShowExternal(true);
+      return;
+    }
     if (!hasKey) {
       onNeedKey();
       return;
@@ -57,7 +74,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
     setIsGenerating(true);
     setGenerationError(null);
     try {
-      await generateAdditionalSteps(path, instruction.trim());
+      await generateAdditionalSteps(path, instruction.trim(), locale);
       closeViaHistoryBack();
     } catch (err) {
       setGenerationError(describeError(err, t));
@@ -209,7 +226,7 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                <span>{t.generateSteps}</span>
+                <span>{aiMode === "external" ? t.externalPrepareSteps : t.generateSteps}</span>
               </>
             )}
           </button>
@@ -224,6 +241,13 @@ export function AddStepModal({ path, hasKey, onNeedKey, onClose }: Props) {
             </div>
           )}
         </form>
+      )}
+
+      {mode === "ai" && (aiMode === "external" ? showExternal : generationError !== null) && (
+        <ExternalAiPanel
+          prompt={additionalStepsPromptForChatApp(path, instruction.trim(), locale)}
+          onReply={handleExternalReply}
+        />
       )}
     </Modal>
   );

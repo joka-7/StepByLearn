@@ -127,7 +127,6 @@ export const en = {
   generationFailedFallback: "Generation failed.",
   generationTip:
     '✨ Tip: You can immediately build custom offline courses using the "Manual Course Architect" tab on the sidebar without needing API keys!',
-  orAskDirectly: "Or ask directly:",
   workspaceStatus: "Workspace Status",
   myCourses: "My Courses",
   completedSteps: "Completed Steps",
@@ -147,11 +146,6 @@ export const en = {
     "Cross-checking links against well-known, stable sources...",
     "Structuring in-app study planner & calendar dates...",
   ],
-  // Sent with the question to an external AI app, so it follows the interface language.
-  syllabusQuestion: (topic: string, difficulty: string, stepDuration: string, background: string) =>
-    `Create a step-by-step learning path for "${topic}" at ${difficulty} level, with each step taking about ${stepDuration}. Include real videos, articles, or other resources for each step.${
-      background ? ` My current knowledge: ${background}.` : ""
-    }`,
   // Study desk
   exportSaved: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
   exportForAzKavanu: "Export for Az Kavanu",
@@ -309,6 +303,28 @@ export const en = {
   syncSessionExpired: "Your Google Drive session expired. Reconnect to keep syncing.",
   syncFailed: "Drive sync failed.",
   privacyHref: "/privacy.html",
+  // Free AI app (copy and paste) mode
+  aiModeLabel: "How to use AI",
+  aiModeApi: "My API key",
+  aiModeExternal: "Free AI app (copy & paste)",
+  aiModeExternalHelp:
+    "No key needed. StepByLearn writes a ready prompt, you ask any free AI app (ChatGPT, Claude, Gemini…) and paste its reply back here. Links in pasted replies are not verified.",
+  aiModeExternalBadge: "Free AI app",
+  externalPrepare: "Get the prompt for a free AI app",
+  externalPrepareSteps: "Get the prompt for new steps",
+  externalPrepareFix: "Get the prompt to fix this step",
+  externalTitle: "Ask a free AI app, then paste its reply",
+  externalAskStep: "1. Open an AI app. The prompt is copied for you; paste it there.",
+  externalOpen: "Open:",
+  externalCopyPrompt: "Copy prompt",
+  externalCopied: "Copied",
+  externalShowPrompt: "Show the prompt",
+  externalPasteStep: "2. Paste the AI's whole reply here.",
+  externalPasteLabel: "The AI's reply",
+  externalPastePlaceholder: "Paste the reply here…",
+  externalApply: "Use this reply",
+  externalInvalidHint:
+    "Paste the whole reply. If it still fails, ask the AI to send only the JSON, with nothing around it.",
 };
 
 export type Strings = typeof en;

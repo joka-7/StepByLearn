@@ -9,22 +9,24 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { EXTERNAL_CHAT_PROVIDERS } from "modeldispatcher-browser-agent";
 import { tomorrowLocalISODate } from "../../domain/dates";
 import type { ContentType, Difficulty, LearningPath } from "../../domain/types";
 import { schedulePath } from "../../services/calendar";
 import { useI18n } from "../../i18n/context";
 import { describeError } from "../../i18n/errors";
-import { generatePath } from "../../services/generation";
-
-/** Best-effort clipboard copy — never throws (permissions/non-secure context). */
-function copyToClipboard(text: string): void {
-  navigator.clipboard?.writeText(text).catch(() => {});
-}
+import type { AiMode } from "../../repositories/aiModeRepository";
+import {
+  createPathFromReply,
+  generatePath,
+  syllabusPromptForChatApp,
+} from "../../services/generation";
+import { ExternalAiPanel } from "../ui/ExternalAiPanel";
 
 interface Props {
   paths: LearningPath[];
   hasKey: boolean;
+  /** Whether requests use the learner's own key or go by hand through a free AI chat app. */
+  aiMode: AiMode;
   onNeedKey: () => void;
   onGenerated: (path: LearningPath) => void;
   onSelectPath: (id: string) => void;
@@ -46,6 +48,7 @@ async function autoSchedule(path: LearningPath): Promise<void> {
 export function DashboardView({
   paths,
   hasKey,
+  aiMode,
   onNeedKey,
   onGenerated,
   onSelectPath,
@@ -62,6 +65,7 @@ export function DashboardView({
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationStep, setGenerationStep] = useState(0);
   const [generationError, setGenerationError] = useState<string | null>(null);
+  const [showExternal, setShowExternal] = useState(false);
 
   useEffect(() => {
     if (!isGenerating) return;
@@ -71,9 +75,33 @@ export function DashboardView({
     return () => clearInterval(interval);
   }, [isGenerating, t.loadingSteps.length]);
 
+  const generationOptions = {
+    stepDuration,
+    contentType,
+    currentKnowledge,
+    language: locale,
+  } as const;
+
+  async function finishCreated(path: LearningPath) {
+    if (useCalendar) await autoSchedule(path);
+    setTopic("");
+    setCurrentKnowledge("");
+    setShowExternal(false);
+    setGenerationError(null);
+    onGenerated(path);
+  }
+
+  async function handleExternalReply(raw: string) {
+    await finishCreated(await createPathFromReply(raw, topic.trim(), generationOptions));
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!topic.trim()) return;
+    if (aiMode === "external") {
+      setShowExternal(true);
+      return;
+    }
     if (!hasKey) {
       onNeedKey();
       return;
@@ -83,17 +111,7 @@ export function DashboardView({
     setGenerationStep(0);
     setGenerationError(null);
     try {
-      const path = await generatePath(topic.trim(), difficulty, {
-        stepDuration,
-        contentType,
-        currentKnowledge,
-        language: locale,
-      });
-      if (useCalendar) await autoSchedule(path);
-
-      setTopic("");
-      setCurrentKnowledge("");
-      onGenerated(path);
+      await finishCreated(await generatePath(topic.trim(), difficulty, generationOptions));
     } catch (err) {
       setGenerationError(describeError(err, t));
     } finally {
@@ -255,7 +273,7 @@ export function DashboardView({
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  <span>{t.generate}</span>
+                  <span>{aiMode === "external" ? t.externalPrepare : t.generate}</span>
                 </>
               )}
             </button>
@@ -267,38 +285,17 @@ export function DashboardView({
                   <p className="font-semibold">{t.generationFailedTitle}</p>
                   <p className="text-[10px] text-rose-400/90 mt-0.5">{generationError}</p>
                   <p className="text-[10px] text-slate-300 mt-2 font-medium">{t.generationTip}</p>
-                  {topic.trim() && (
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[10px] text-slate-400">
-                      <span>{t.orAskDirectly}</span>
-                      {Object.values(EXTERNAL_CHAT_PROVIDERS).map((provider) => {
-                        const question = t.syllabusQuestion(
-                          topic,
-                          t[difficulty],
-                          t.durations[stepDuration] ?? stepDuration,
-                          currentKnowledge.trim(),
-                        );
-                        const url = provider.buildUrl
-                          ? provider.buildUrl(question)
-                          : provider.homeUrl;
-                        return (
-                          <a
-                            key={provider.id}
-                            href={url}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={() => copyToClipboard(question)}
-                            className="font-semibold text-blue-400 hover:text-blue-300 underline"
-                          >
-                            {provider.name}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
               </div>
             )}
           </form>
+
+          {topic.trim() && (aiMode === "external" ? showExternal : generationError !== null) && (
+            <ExternalAiPanel
+              prompt={syllabusPromptForChatApp(topic.trim(), difficulty, generationOptions)}
+              onReply={handleExternalReply}
+            />
+          )}
         </div>
 
         <div className="lg:col-span-5 flex flex-col gap-6">

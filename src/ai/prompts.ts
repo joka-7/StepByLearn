@@ -117,8 +117,9 @@ export function buildAdditionalStepsPrompt(
     "Wikipedia, MDN, established publishers/channels). Do not invent a plausible-looking URL for " +
     "a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
-    "or another known video platform) — not a channel, playlist, or an article about a video.\n\n" +
-    "Return ONLY a JSON object matching exactly this shape:\n" +
+    "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    languageRequirement(options.language) +
+    "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     STEPS_ONLY_SCHEMA_HINT +
     "\n"
   );
@@ -170,8 +171,9 @@ export function buildFixStepPrompt(
     "Wikipedia, MDN, established publishers/channels). Do not invent a plausible-looking URL for " +
     "a page you are not confident is real.\n" +
     "- Any 'video' type must link to one specific video (a youtube.com/watch or youtu.be URL, " +
-    "or another known video platform) — not a channel, playlist, or an article about a video.\n\n" +
-    "Return ONLY a JSON object matching exactly this shape:\n" +
+    "or another known video platform) — not a channel, playlist, or an article about a video.\n" +
+    languageRequirement(options.language) +
+    "\nReturn ONLY a JSON object matching exactly this shape:\n" +
     STEPS_ONLY_SCHEMA_HINT +
     "\n"
   );

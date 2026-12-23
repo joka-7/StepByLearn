@@ -16,7 +16,13 @@ import {
 import { resolveStrategy } from "../ai/resolver";
 import { newId } from "../domain/ids";
 import type { Locale } from "../i18n/locale";
-import type { ContentType, Difficulty, LearningPath, PathStep } from "../domain/types";
+import type {
+  ContentType,
+  Difficulty,
+  LearningPath,
+  PathStep,
+  SyllabusStepDraft,
+} from "../domain/types";
 import { appendSteps, savePath, updateStep } from "../repositories/pathRepository";
 import { loadAgentConfig } from "../repositories/settingsRepository";
 
@@ -29,6 +35,38 @@ export interface GeneratePathOptions {
   currentKnowledge: string;
   /** App language; the generated course text is written in it. */
   language?: Locale;
+}
+
+/** Model name recorded on a course whose text came from a chat app the learner used by hand. */
+export const EXTERNAL_MODEL_NAME = "external chat app";
+
+/**
+ * A chat app has no separate system-prompt slot, so the instruction that
+ * normally travels as the system prompt is put in front of the request.
+ */
+function forChatApp(prompt: string): string {
+  return `${SYSTEM_INSTRUCTION}\n\n${prompt}`;
+}
+
+function toPathSteps(drafts: SyllabusStepDraft[], startIndex: number): PathStep[] {
+  // orderIndex is assigned here (not trusted from the model) so ordering is
+  // always dense and zero-based.
+  return drafts.map((step, index) => ({
+    id: newId(),
+    orderIndex: startIndex + index,
+    title: step.title,
+    duration: step.duration,
+    type: step.type,
+    description: step.description,
+    keyConcepts: step.keyConcepts,
+    materialTitle: step.materialTitle,
+    materialUrl: step.materialUrl,
+    resources: step.resources,
+    status: "not_started",
+    doneAt: null,
+    scheduledDate: null,
+    isMilestone: false,
+  }));
 }
 
 /** Generate a learning path for a topic and persist it locally. */
@@ -48,42 +86,40 @@ export async function generatePath(
     buildSyllabusPrompt(topic, difficulty, options),
     SYSTEM_INSTRUCTION,
   );
+  return createPathFromReply(raw, topic, options, model);
+}
+
+/** The request to give a chat app for a new course; its reply goes to {@link createPathFromReply}. */
+export function syllabusPromptForChatApp(
+  topic: string,
+  difficulty: Difficulty,
+  options: GeneratePathOptions,
+): string {
+  return forChatApp(buildSyllabusPrompt(topic, difficulty, options));
+}
+
+/** Turn a model's raw reply (from the API or pasted from a chat app) into a saved course. */
+export async function createPathFromReply(
+  raw: string,
+  topic: string,
+  options: GeneratePathOptions,
+  modelName: string = EXTERNAL_MODEL_NAME,
+): Promise<LearningPath> {
   const draft = healAndValidate(raw);
 
   const now = new Date().toISOString();
-  const pathId = newId();
-
-  // orderIndex is assigned here (not trusted from the model) so ordering is
-  // always dense and zero-based.
-  const steps: PathStep[] = draft.steps.map((step, index) => ({
-    id: newId(),
-    orderIndex: index,
-    title: step.title,
-    duration: step.duration,
-    type: step.type,
-    description: step.description,
-    keyConcepts: step.keyConcepts,
-    materialTitle: step.materialTitle,
-    materialUrl: step.materialUrl,
-    resources: step.resources,
-    status: "not_started",
-    doneAt: null,
-    scheduledDate: null,
-    isMilestone: false,
-  }));
-
   const path: LearningPath = {
-    id: pathId,
+    id: newId(),
     title: draft.title,
     topic: draft.topic || topic,
     description: draft.description,
     difficulty: draft.difficulty,
     estimatedHours: draft.estimatedHours,
-    modelName: model,
+    modelName,
     stepDuration: options.stepDuration,
     contentType: options.contentType,
     currentKnowledge: options.currentKnowledge,
-    steps,
+    steps: toPathSteps(draft.steps, 0),
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
@@ -93,6 +129,25 @@ export async function generatePath(
   return path;
 }
 
+function additionalStepsPrompt(
+  path: LearningPath,
+  instruction: string,
+  language: Locale | undefined,
+): string {
+  return buildAdditionalStepsPrompt(
+    path.title,
+    path.topic,
+    path.steps.map((s) => s.title),
+    instruction,
+    {
+      stepDuration: path.stepDuration,
+      contentType: path.contentType,
+      currentKnowledge: path.currentKnowledge,
+      ...(language ? { language } : {}),
+    },
+  );
+}
+
 /**
  * Ask the AI agent to draft one or more additional steps for an existing
  * path, matching its established tone/format, and append them.
@@ -100,44 +155,56 @@ export async function generatePath(
 export async function generateAdditionalSteps(
   path: LearningPath,
   instruction: string,
+  language?: Locale,
 ): Promise<PathStep[]> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
-    buildAdditionalStepsPrompt(
-      path.title,
-      path.topic,
-      path.steps.map((s) => s.title),
-      instruction,
-      {
-        stepDuration: path.stepDuration,
-        contentType: path.contentType,
-        currentKnowledge: path.currentKnowledge,
-      },
-    ),
+    additionalStepsPrompt(path, instruction, language),
     SYSTEM_INSTRUCTION,
   );
-  const drafts = healAndValidateSteps(raw);
+  return appendStepsFromReply(path, raw);
+}
 
-  const startIndex = path.steps.length;
-  const steps: PathStep[] = drafts.map((step, index) => ({
-    id: newId(),
-    orderIndex: startIndex + index,
-    title: step.title,
-    duration: step.duration,
-    type: step.type,
-    description: step.description,
-    keyConcepts: step.keyConcepts,
-    materialTitle: step.materialTitle,
-    materialUrl: step.materialUrl,
-    resources: step.resources,
-    status: "not_started",
-    doneAt: null,
-    scheduledDate: null,
-    isMilestone: false,
-  }));
+/** The request to give a chat app for extra steps; its reply goes to {@link appendStepsFromReply}. */
+export function additionalStepsPromptForChatApp(
+  path: LearningPath,
+  instruction: string,
+  language?: Locale,
+): string {
+  return forChatApp(additionalStepsPrompt(path, instruction, language));
+}
 
+/** Turn a raw reply into new steps at the end of the course and save them. */
+export async function appendStepsFromReply(path: LearningPath, raw: string): Promise<PathStep[]> {
+  const steps = toPathSteps(healAndValidateSteps(raw), path.steps.length);
   await appendSteps(path.id, steps);
   return steps;
+}
+
+function fixStepPrompt(
+  path: LearningPath,
+  step: PathStep,
+  instruction: string,
+  language: Locale | undefined,
+): string {
+  return buildFixStepPrompt(
+    path.title,
+    path.topic,
+    {
+      title: step.title,
+      type: step.type,
+      description: step.description,
+      materialTitle: step.materialTitle,
+      materialUrl: step.materialUrl,
+    },
+    instruction,
+    {
+      stepDuration: path.stepDuration,
+      contentType: path.contentType,
+      currentKnowledge: path.currentKnowledge,
+      ...(language ? { language } : {}),
+    },
+  );
 }
 
 /**
@@ -150,28 +217,32 @@ export async function regenerateStep(
   path: LearningPath,
   step: PathStep,
   instruction: string,
+  language?: Locale,
 ): Promise<LearningPath | undefined> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
-    buildFixStepPrompt(
-      path.title,
-      path.topic,
-      {
-        title: step.title,
-        type: step.type,
-        description: step.description,
-        materialTitle: step.materialTitle,
-        materialUrl: step.materialUrl,
-      },
-      instruction,
-      {
-        stepDuration: path.stepDuration,
-        contentType: path.contentType,
-        currentKnowledge: path.currentKnowledge,
-      },
-    ),
+    fixStepPrompt(path, step, instruction, language),
     SYSTEM_INSTRUCTION,
   );
+  return replaceStepFromReply(path, step, raw);
+}
+
+/** The request to give a chat app to fix one step; its reply goes to {@link replaceStepFromReply}. */
+export function fixStepPromptForChatApp(
+  path: LearningPath,
+  step: PathStep,
+  instruction: string,
+  language?: Locale,
+): string {
+  return forChatApp(fixStepPrompt(path, step, instruction, language));
+}
+
+/** Swap a raw reply's corrected step into the course, keeping the step's id, order and progress. */
+export async function replaceStepFromReply(
+  path: LearningPath,
+  step: PathStep,
+  raw: string,
+): Promise<LearningPath | undefined> {
   const [drafted] = healAndValidateSteps(raw);
 
   return updateStep(path.id, step.id, (existing) => ({

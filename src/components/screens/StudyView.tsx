@@ -15,6 +15,7 @@ import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
 import { describeError } from "../../i18n/errors";
+import type { AiMode } from "../../repositories/aiModeRepository";
 import { saveTextFile } from "../../services/download";
 import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
 import { setStepStatus } from "../../services/progress";
@@ -29,6 +30,7 @@ interface Props {
   onSelectStep: (id: string) => void;
   onGoToPlanner: () => void;
   hasKey: boolean;
+  aiMode: AiMode;
   onNeedKey: () => void;
 }
 
@@ -51,6 +53,7 @@ export function StudyView({
   onSelectStep,
   onGoToPlanner,
   hasKey,
+  aiMode,
   onNeedKey,
 }: Props) {
   const activeStep = path.steps.find((s) => s.id === selectedStepId) ?? null;
@@ -182,6 +185,7 @@ export function StudyView({
         <AddStepModal
           path={path}
           hasKey={hasKey}
+          aiMode={aiMode}
           onNeedKey={onNeedKey}
           onClose={() => setShowAddStep(false)}
         />
@@ -192,6 +196,7 @@ export function StudyView({
           path={path}
           step={activeStep}
           hasKey={hasKey}
+          aiMode={aiMode}
           onNeedKey={onNeedKey}
           onClose={() => setShowEditStep(false)}
         />
