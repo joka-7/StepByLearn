@@ -195,7 +195,8 @@ StepByLearn/
 │   ├── hooks/
 │   │   ├── useAuthUser.ts
 │   │   ├── useBackClose.ts
-│   │   └── useCloudSync.ts
+│   │   ├── useCloudSync.ts
+│   │   └── useInstallPrompt.ts
 │   ├── i18n/
 │   │   ├── I18nProvider.tsx
 │   │   ├── context.ts

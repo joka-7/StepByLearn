@@ -265,6 +265,15 @@ test("one-at-a-time mode: approve one, reject one (the next prompt names it), ap
   await expect(page.getByText("Lifetimes")).toHaveCount(0);
 });
 
+test("Settings offers the Android app download", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#nav_btn_settings").click();
+  await expect(page.locator("#install_apk_link")).toHaveAttribute(
+    "href",
+    "https://github.com/joka-7/StepByLearn/releases/latest/download/StepByLearn.apk",
+  );
+});
+
 test("without a Google client ID there is no connect button and the app stays local-only", async ({
   page,
 }) => {
