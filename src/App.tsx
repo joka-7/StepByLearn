@@ -22,6 +22,7 @@ import {
   purgeExpiredTombstones,
   restorePath,
 } from "./repositories/pathRepository";
+import { loadAiMode, saveAiMode, type AiMode } from "./repositories/aiModeRepository";
 import {
   isConfigReady,
   loadAgentConfig,
@@ -80,6 +81,12 @@ export function App() {
   // Provider config lives in modeldispatcher-browser-agent's localStorage
   // blob, which isn't reactive — re-read explicitly on every save.
   const [config, setConfig] = useState<AgentConfig>(loadAgentConfig);
+  const [aiMode, setAiModeState] = useState<AiMode>(loadAiMode);
+
+  function changeAiMode(next: AiMode) {
+    saveAiMode(next);
+    setAiModeState(next);
+  }
 
   useEffect(() => {
     // One-time migration from the pre-0.6.7 Dexie-backed single-provider
@@ -140,11 +147,15 @@ export function App() {
       ? selectedStepId
       : (selectedPath?.steps[0]?.id ?? null);
 
-  const keyPresent = isConfigReady(config);
+  const apiReady = isConfigReady(config);
+  const keyPresent = aiMode === "external" || apiReady;
   // Display only, for the sidebar badge — with more than one provider
   // configured, which one actually answers a request depends on runtime
   // fallback, not this.
-  const providerLabel = PROVIDERS[config.providers[0]?.provider ?? "anthropic"].name;
+  const providerLabel =
+    aiMode === "external"
+      ? t.aiModeExternalBadge
+      : PROVIDERS[config.providers[0]?.provider ?? "anthropic"].name;
 
   function handleCreated(path: LearningPath) {
     setSelectedPathId(path.id);
@@ -243,7 +254,8 @@ export function App() {
             {activeView === "dashboard" && (
               <DashboardView
                 paths={paths}
-                hasKey={keyPresent}
+                hasKey={apiReady}
+                aiMode={aiMode}
                 onNeedKey={() => setShowSettings(true)}
                 onGenerated={handleCreated}
                 onSelectPath={setSelectedPathId}
@@ -259,7 +271,8 @@ export function App() {
                   selectedStepId={effectiveSelectedStepId}
                   onSelectStep={setSelectedStepId}
                   onGoToPlanner={() => navigateToView("dashboard")}
-                  hasKey={keyPresent}
+                  hasKey={apiReady}
+                  aiMode={aiMode}
                   onNeedKey={() => setShowSettings(true)}
                 />
               ) : (
@@ -292,6 +305,8 @@ export function App() {
       {showSettings && (
         <SettingsModal
           onClose={() => setShowSettings(false)}
+          aiMode={aiMode}
+          onAiModeChange={changeAiMode}
           onSaved={() => setConfig(loadAgentConfig())}
         />
       )}

@@ -124,7 +124,6 @@ export const fr: Strings = {
   generationFailedFallback: "La génération a échoué.",
   generationTip:
     "✨ Astuce : vous pouvez créer un cours hors ligne, sans clé d'API, avec l'onglet « Création manuelle de cours » du menu latéral.",
-  orAskDirectly: "Ou demandez directement :",
   workspaceStatus: "État de l'espace de travail",
   myCourses: "Mes cours",
   completedSteps: "Étapes terminées",
@@ -144,10 +143,6 @@ export const fr: Strings = {
     "Vérification des liens auprès de sources connues et stables...",
     "Mise en place du planning et des dates du calendrier...",
   ],
-  syllabusQuestion: (topic, difficulty, stepDuration, background) =>
-    `Crée un parcours d'apprentissage étape par étape sur « ${topic} » au niveau ${difficulty}, chaque étape durant environ ${stepDuration}. Inclus pour chaque étape de vraies vidéos, de vrais articles ou d'autres ressources.${
-      background ? ` Mes connaissances actuelles : ${background}.` : ""
-    }`,
   exportSaved:
     "Enregistré. Ouvrez Az Kavanu, puis Réglages, puis « Importer un parcours StepByLearn ».",
   exportForAzKavanu: "Exporter pour Az Kavanu",
@@ -308,4 +303,25 @@ export const fr: Strings = {
     "Votre session Google Drive a expiré. Reconnectez-vous pour continuer à synchroniser.",
   syncFailed: "La synchronisation avec Drive a échoué.",
   privacyHref: "/privacy.fr.html",
+  aiModeLabel: "Comment utiliser l'IA",
+  aiModeApi: "Ma clé d'API",
+  aiModeExternal: "Appli d'IA gratuite (copier-coller)",
+  aiModeExternalHelp:
+    "Aucune clé nécessaire. StepByLearn écrit une consigne prête à l'emploi, vous la posez à une appli d'IA gratuite (ChatGPT, Claude, Gemini…) et collez sa réponse ici. Les liens des réponses collées ne sont pas vérifiés.",
+  aiModeExternalBadge: "Appli d'IA gratuite",
+  externalPrepare: "Obtenir la consigne pour une appli d'IA gratuite",
+  externalPrepareSteps: "Obtenir la consigne pour de nouvelles étapes",
+  externalPrepareFix: "Obtenir la consigne pour corriger cette étape",
+  externalTitle: "Demandez à une appli d'IA gratuite, puis collez sa réponse",
+  externalAskStep: "1. Ouvrez une appli d'IA. La consigne est copiée pour vous ; collez-la là-bas.",
+  externalOpen: "Ouvrir :",
+  externalCopyPrompt: "Copier la consigne",
+  externalCopied: "Copié",
+  externalShowPrompt: "Afficher la consigne",
+  externalPasteStep: "2. Collez ici toute la réponse de l'IA.",
+  externalPasteLabel: "Réponse de l'IA",
+  externalPastePlaceholder: "Collez la réponse ici…",
+  externalApply: "Utiliser cette réponse",
+  externalInvalidHint:
+    "Collez toute la réponse. Si cela échoue encore, demandez à l'IA d'envoyer uniquement le JSON, sans rien autour.",
 };

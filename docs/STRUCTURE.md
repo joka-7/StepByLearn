@@ -251,6 +251,7 @@ StepByLearn/
 │   │   ├── ui/
 │   │   │   ├── ConfirmDialog.tsx
 │   │   │   ├── ErrorBoundary.tsx
+│   │   │   ├── ExternalAiPanel.tsx
 │   │   │   ├── Modal.tsx
 │   │   │   ├── ToastProvider.tsx
 │   │   │   └── toast.ts
@@ -288,6 +289,8 @@ StepByLearn/
 │   │   ├── strings.test.ts
 │   │   └── strings.ts
 │   ├── repositories/
+│   │   ├── aiModeRepository.test.ts
+│   │   ├── aiModeRepository.ts
 │   │   ├── pathRepository.test.ts
 │   │   ├── pathRepository.ts
 │   │   ├── settingsRepository.test.ts
@@ -296,6 +299,7 @@ StepByLearn/
 │   │   ├── calendar.test.ts
 │   │   ├── calendar.ts
 │   │   ├── download.ts
+│   │   ├── generation.test.ts
 │   │   ├── generation.ts
 │   │   ├── manualBuilder.test.ts
 │   │   ├── manualBuilder.ts
@@ -327,7 +331,6 @@ StepByLearn/
 │   ├── index.css
 │   ├── main.tsx
 │   └── vite-env.d.ts
-├── .ai                                           # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
 ├── .env.local.example
 ├── .gitignore
 ├── .gitmodules

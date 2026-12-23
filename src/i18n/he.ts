@@ -120,7 +120,6 @@ export const he: Strings = {
   generationFailedFallback: "היצירה נכשלה.",
   generationTip:
     "✨ טיפ: אפשר לבנות קורס ידנית, בלי מפתחות API, בלשונית ״בניית קורס ידנית״ בתפריט הצד.",
-  orAskDirectly: "או לשאול ישירות:",
   workspaceStatus: "מצב סביבת העבודה",
   myCourses: "הקורסים שלי",
   completedSteps: "שלבים שהושלמו",
@@ -140,10 +139,6 @@ export const he: Strings = {
     "בודקים שהקישורים מובילים למקורות מוכרים ויציבים...",
     "מסדרים את תכנית הלימוד ותאריכי הלוח...",
   ],
-  syllabusQuestion: (topic, difficulty, stepDuration, background) =>
-    `צור לי מסלול לימוד שלב אחר שלב בנושא "${topic}" ברמה ${difficulty}, כשכל שלב אורך בערך ${stepDuration}. כלול לכל שלב סרטונים, מאמרים או משאבים אחרים אמיתיים.${
-      background ? ` הידע שלי כרגע: ${background}.` : ""
-    }`,
   exportSaved: "נשמר. פתחו את Az Kavanu, ואז הגדרות, ואז ״ייבוא מסלול StepByLearn״.",
   exportForAzKavanu: "ייצוא ל-Az Kavanu",
   curriculumProgression: "מהלך הלימודים",
@@ -285,4 +280,25 @@ export const he: Strings = {
   syncSessionExpired: "ההתחברות ל-Google Drive פגה. התחברו מחדש כדי להמשיך לסנכרן.",
   syncFailed: "הסנכרון ל-Drive נכשל.",
   privacyHref: "/privacy.he.html",
+  aiModeLabel: "איך להשתמש בבינה מלאכותית",
+  aiModeApi: "מפתח API שלי",
+  aiModeExternal: "אפליקציית AI חינמית (העתקה והדבקה)",
+  aiModeExternalHelp:
+    "אין צורך במפתח. StepByLearn כותבת הנחיה מוכנה, אתם שואלים כל אפליקציית AI חינמית (ChatGPT, Claude, Gemini…) ומדביקים כאן את התשובה. קישורים בתשובות שהודבקו לא נבדקו.",
+  aiModeExternalBadge: "אפליקציית AI חינמית",
+  externalPrepare: "קבלת ההנחיה לאפליקציית AI חינמית",
+  externalPrepareSteps: "קבלת ההנחיה לשלבים חדשים",
+  externalPrepareFix: "קבלת ההנחיה לתיקון השלב",
+  externalTitle: "שאלו אפליקציית AI חינמית, ואז הדביקו את התשובה",
+  externalAskStep: "1. פתחו אפליקציית AI. ההנחיה מועתקת בשבילכם; הדביקו אותה שם.",
+  externalOpen: "פתיחה:",
+  externalCopyPrompt: "העתקת ההנחיה",
+  externalCopied: "הועתק",
+  externalShowPrompt: "הצגת ההנחיה",
+  externalPasteStep: "2. הדביקו כאן את כל התשובה של ה-AI.",
+  externalPasteLabel: "התשובה של ה-AI",
+  externalPastePlaceholder: "הדביקו כאן את התשובה…",
+  externalApply: "שימוש בתשובה הזו",
+  externalInvalidHint:
+    "הדביקו את כל התשובה. אם זה עדיין נכשל, בקשו מה-AI לשלוח רק את ה-JSON, בלי שום דבר מסביב.",
 };
