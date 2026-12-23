@@ -324,4 +324,34 @@ export const fr: Strings = {
   externalApply: "Utiliser cette réponse",
   externalInvalidHint:
     "Collez toute la réponse. Si cela échoue encore, demandez à l'IA d'envoyer uniquement le JSON, sans rien autour.",
+  deliveryLabel: "Comment arrivent les étapes de l'IA",
+  deliveryNames: { all: "Tout d'un coup", review: "Vérifier d'abord", one: "Une par une" },
+  deliveryHelp: {
+    all: "Les étapes de l'IA sont enregistrées tout de suite.",
+    review: "Vous voyez d'abord les étapes et ne gardez que celles que vous approuvez.",
+    one: "L'IA donne une étape à la fois. Vous l'approuvez ou en demandez une autre.",
+  },
+  reviewTitle: "Vérifier les étapes",
+  reviewIntro:
+    "Décochez les étapes dont vous ne voulez pas. Seules les étapes cochées sont enregistrées.",
+  reviewSave: (count) => (count === 1 ? "Enregistrer 1 étape" : `Enregistrer ${count} étapes`),
+  reviewDiscard: "Tout abandonner",
+  oneStepHeading: (count) => `Étape ${count}`,
+  oneApprovedSoFar: (count) =>
+    count === 0
+      ? "Rien d'approuvé pour l'instant"
+      : count === 1
+        ? "1 étape approuvée"
+        : `${count} étapes approuvées`,
+  oneAskFirst: "Obtenir la première étape",
+  oneAskNext: "Obtenir l'étape suivante",
+  oneApprove: "Approuver",
+  oneReject: "Rejeter, en proposer une autre",
+  oneFinish: "Terminer",
+  oneAsking: "Question à l'IA…",
+  offTarget: (requested) => `Loin des ${requested} demandées`,
+  offTargetToast: (count, requested) =>
+    count === 1
+      ? `1 étape est loin des ${requested} demandées. L'IA a peut-être ignoré la demande.`
+      : `${count} étapes sont loin des ${requested} demandées. L'IA a peut-être ignoré la demande.`,
 };

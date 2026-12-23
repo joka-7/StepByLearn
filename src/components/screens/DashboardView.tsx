@@ -10,23 +10,32 @@ import {
   Sparkles,
 } from "lucide-react";
 import { tomorrowLocalISODate } from "../../domain/dates";
-import type { ContentType, Difficulty, LearningPath } from "../../domain/types";
+import type { ContentType, Difficulty, LearningPath, SyllabusDraft } from "../../domain/types";
 import { schedulePath } from "../../services/calendar";
 import { useI18n } from "../../i18n/context";
 import { describeError } from "../../i18n/errors";
+import { isDurationOffTarget } from "../../domain/durations";
 import type { AiMode } from "../../repositories/aiModeRepository";
+import type { StepDelivery } from "../../repositories/stepDeliveryRepository";
+import { loadAgentConfig } from "../../repositories/settingsRepository";
 import {
-  createPathFromReply,
-  generatePath,
+  EXTERNAL_MODEL_NAME,
+  parseCourseReply,
+  requestCourseDraft,
+  saveCourse,
   syllabusPromptForChatApp,
 } from "../../services/generation";
 import { ExternalAiPanel } from "../ui/ExternalAiPanel";
+import { StepReviewList } from "../ui/StepReviewList";
+import { useToast } from "../ui/toast";
+import { OneByOneCourse } from "./OneByOneCourse";
 
 interface Props {
   paths: LearningPath[];
   hasKey: boolean;
   /** Whether requests use the learner's own key or go by hand through a free AI chat app. */
   aiMode: AiMode;
+  delivery: StepDelivery;
   onNeedKey: () => void;
   onGenerated: (path: LearningPath) => void;
   onSelectPath: (id: string) => void;
@@ -49,6 +58,7 @@ export function DashboardView({
   paths,
   hasKey,
   aiMode,
+  delivery,
   onNeedKey,
   onGenerated,
   onSelectPath,
@@ -65,7 +75,14 @@ export function DashboardView({
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationStep, setGenerationStep] = useState(0);
   const [generationError, setGenerationError] = useState<string | null>(null);
-  const [showExternal, setShowExternal] = useState(false);
+  /** What sits under the form: nothing, the paste box, a checklist of steps, or the one-by-one builder. */
+  const [flow, setFlow] = useState<
+    | { kind: "paste" }
+    | { kind: "review"; draft: SyllabusDraft; modelName: string }
+    | { kind: "one" }
+    | null
+  >(null);
+  const showToast = useToast();
 
   useEffect(() => {
     if (!isGenerating) return;
@@ -86,24 +103,46 @@ export function DashboardView({
     if (useCalendar) await autoSchedule(path);
     setTopic("");
     setCurrentKnowledge("");
-    setShowExternal(false);
+    setFlow(null);
     setGenerationError(null);
     onGenerated(path);
   }
 
+  /** A drafted course is saved at once, or shown for review first, as the learner chose. */
+  async function handleDraft(draft: SyllabusDraft, modelName: string) {
+    if (delivery === "review") {
+      setFlow({ kind: "review", draft, modelName });
+      return;
+    }
+    const offTarget = draft.steps.filter((s) =>
+      isDurationOffTarget(s.duration, stepDuration),
+    ).length;
+    await finishCreated(await saveCourse(draft, topic.trim(), generationOptions, modelName));
+    if (offTarget > 0) {
+      showToast({
+        message: t.offTargetToast(offTarget, t.durations[stepDuration] ?? stepDuration),
+        tone: "info",
+      });
+    }
+  }
+
   async function handleExternalReply(raw: string) {
-    await finishCreated(await createPathFromReply(raw, topic.trim(), generationOptions));
+    await handleDraft(parseCourseReply(raw), EXTERNAL_MODEL_NAME);
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!topic.trim()) return;
-    if (aiMode === "external") {
-      setShowExternal(true);
+    if (aiMode === "api" && !hasKey) {
+      onNeedKey();
       return;
     }
-    if (!hasKey) {
-      onNeedKey();
+    if (delivery === "one") {
+      setFlow({ kind: "one" });
+      return;
+    }
+    if (aiMode === "external") {
+      setFlow({ kind: "paste" });
       return;
     }
 
@@ -111,7 +150,8 @@ export function DashboardView({
     setGenerationStep(0);
     setGenerationError(null);
     try {
-      await finishCreated(await generatePath(topic.trim(), difficulty, generationOptions));
+      const draft = await requestCourseDraft(topic.trim(), difficulty, generationOptions);
+      await handleDraft(draft, loadAgentConfig().providers[0]?.model ?? "unknown");
     } catch (err) {
       setGenerationError(describeError(err, t));
     } finally {
@@ -290,12 +330,43 @@ export function DashboardView({
             )}
           </form>
 
-          {topic.trim() && (aiMode === "external" ? showExternal : generationError !== null) && (
-            <ExternalAiPanel
-              prompt={syllabusPromptForChatApp(topic.trim(), difficulty, generationOptions)}
-              onReply={handleExternalReply}
+          {topic.trim() && flow?.kind === "one" && (
+            <OneByOneCourse
+              topic={topic.trim()}
+              difficulty={difficulty}
+              options={generationOptions}
+              viaApi={aiMode === "api"}
+              onFinished={(path) => void finishCreated(path)}
             />
           )}
+
+          {flow?.kind === "review" && (
+            <StepReviewList
+              drafts={flow.draft.steps}
+              requestedDuration={stepDuration}
+              onSave={async (approved) =>
+                finishCreated(
+                  await saveCourse(
+                    { ...flow.draft, steps: approved },
+                    topic.trim(),
+                    generationOptions,
+                    flow.modelName,
+                  ),
+                )
+              }
+              onDiscard={() => setFlow(null)}
+            />
+          )}
+
+          {topic.trim() &&
+            flow?.kind !== "one" &&
+            flow?.kind !== "review" &&
+            (flow?.kind === "paste" || generationError !== null) && (
+              <ExternalAiPanel
+                prompt={syllabusPromptForChatApp(topic.trim(), difficulty, generationOptions)}
+                onReply={handleExternalReply}
+              />
+            )}
         </div>
 
         <div className="lg:col-span-5 flex flex-col gap-6">

@@ -24,6 +24,11 @@ import {
 } from "./repositories/pathRepository";
 import { loadAiMode, saveAiMode, type AiMode } from "./repositories/aiModeRepository";
 import {
+  loadStepDelivery,
+  saveStepDelivery,
+  type StepDelivery,
+} from "./repositories/stepDeliveryRepository";
+import {
   isConfigReady,
   loadAgentConfig,
   migrateLegacySettings,
@@ -82,6 +87,13 @@ export function App() {
   // blob, which isn't reactive — re-read explicitly on every save.
   const [config, setConfig] = useState<AgentConfig>(loadAgentConfig);
   const [aiMode, setAiModeState] = useState<AiMode>(loadAiMode);
+
+  const [delivery, setDeliveryState] = useState<StepDelivery>(loadStepDelivery);
+
+  function changeDelivery(next: StepDelivery) {
+    saveStepDelivery(next);
+    setDeliveryState(next);
+  }
 
   function changeAiMode(next: AiMode) {
     saveAiMode(next);
@@ -256,6 +268,7 @@ export function App() {
                 paths={paths}
                 hasKey={apiReady}
                 aiMode={aiMode}
+                delivery={delivery}
                 onNeedKey={() => setShowSettings(true)}
                 onGenerated={handleCreated}
                 onSelectPath={setSelectedPathId}
@@ -273,6 +286,7 @@ export function App() {
                   onGoToPlanner={() => navigateToView("dashboard")}
                   hasKey={apiReady}
                   aiMode={aiMode}
+                  delivery={delivery}
                   onNeedKey={() => setShowSettings(true)}
                 />
               ) : (
@@ -307,6 +321,8 @@ export function App() {
           onClose={() => setShowSettings(false)}
           aiMode={aiMode}
           onAiModeChange={changeAiMode}
+          delivery={delivery}
+          onDeliveryChange={changeDelivery}
           onSaved={() => setConfig(loadAgentConfig())}
         />
       )}

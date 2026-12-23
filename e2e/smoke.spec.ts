@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // A functional smoke test of the real app in a real browser: it catches the
 // class of failure unit tests can't see (a provider that was never mounted, a
@@ -159,6 +159,110 @@ test("with no API key, a course can be made by asking a free AI app and pasting 
   await page.reload();
   await page.locator("#nav_btn_settings").click();
   await expect(page.locator("#ai_mode_external_btn")).toHaveAttribute("aria-checked", "true");
+});
+
+function chatStep(title: string, duration = "45 minutes") {
+  return {
+    title,
+    duration,
+    type: "text",
+    description: `About ${title}`,
+    keyConcepts: ["a"],
+    materialTitle: `${title} docs`,
+    materialUrl: "https://doc.rust-lang.org/book/",
+    resources: [],
+  };
+}
+
+function chatCourse(...steps: ReturnType<typeof chatStep>[]) {
+  return JSON.stringify({
+    title: "Rust by chat",
+    topic: "Rust",
+    description: "d",
+    difficulty: "beginner",
+    estimatedHours: 2,
+    steps,
+  });
+}
+
+async function chooseFreeAppWith(page: Page, delivery: "all" | "review" | "one") {
+  await page.goto("/");
+  await page.locator("#nav_btn_settings").click();
+  await page.locator("#ai_mode_external_btn").click();
+  await page.locator(`#delivery_${delivery}_btn`).click();
+  await page.keyboard.press("Escape");
+  await page.locator("#ai_form_topic_input").fill("Rust");
+  await page.locator("#ai_form_submit_btn").click();
+}
+
+test("review mode: steps are shown first, off-length ones are flagged, only ticked ones are saved", async ({
+  page,
+}) => {
+  await chooseFreeAppWith(page, "review");
+  const panel = page.getByTestId("external_ai_panel");
+  await panel
+    .locator("#md-paste-reply-input")
+    .fill(
+      chatCourse(chatStep("Ownership"), chatStep("Marathon", "3 hours"), chatStep("Borrowing")),
+    );
+  await panel.getByRole("button", { name: "Use this reply" }).click();
+
+  const review = page.getByTestId("step_review_list");
+  await expect(review).toBeVisible();
+  await expect(review.getByText("Not close to the 45 minutes you asked for")).toHaveCount(1);
+  await review.getByRole("checkbox", { name: "Marathon" }).uncheck();
+  await review.getByRole("button", { name: "Save 2 steps" }).click();
+
+  await expect(page.locator("#header_course_selector")).toContainText("Rust by chat");
+  await expect(page.getByText("Marathon")).toHaveCount(0);
+  await expect(page.getByText("Borrowing").first()).toBeVisible();
+});
+
+test("all-at-once mode still saves everything and warns about off-length steps", async ({
+  page,
+}) => {
+  await chooseFreeAppWith(page, "all");
+  const panel = page.getByTestId("external_ai_panel");
+  await panel
+    .locator("#md-paste-reply-input")
+    .fill(chatCourse(chatStep("Ownership"), chatStep("Marathon", "3 hours")));
+  await panel.getByRole("button", { name: "Use this reply" }).click();
+
+  await expect(page.locator("#header_course_selector")).toContainText("Rust by chat");
+  await expect(
+    page.getByText("1 step is not close to the 45 minutes you asked for."),
+  ).toBeVisible();
+});
+
+test("one-at-a-time mode: approve one, reject one (the next prompt names it), approve another", async ({
+  page,
+}) => {
+  await chooseFreeAppWith(page, "one");
+  const builder = page.getByTestId("one_step_builder");
+  const paste = builder.locator("#md-paste-reply-input");
+  const use = builder.getByRole("button", { name: "Use this reply" });
+  await expect(builder.locator("textarea[readonly]")).toHaveValue(/exactly 1 step/);
+
+  await paste.fill(chatCourse(chatStep("Ownership")));
+  await use.click();
+  await builder.locator("#one_step_approve_btn").click();
+  await expect(builder.getByTestId("one_step_approved")).toHaveText("1 step approved");
+
+  await paste.fill(JSON.stringify({ steps: [chatStep("Lifetimes")] }));
+  await use.click();
+  await builder.locator("#one_step_reject_btn").click();
+  await expect(builder.locator("textarea[readonly]")).toHaveValue(
+    /rejected these steps.*Lifetimes/,
+  );
+
+  await paste.fill(JSON.stringify({ steps: [chatStep("Borrowing")] }));
+  await use.click();
+  await builder.locator("#one_step_approve_btn").click();
+  await expect(builder.getByTestId("one_step_approved")).toHaveText("2 steps approved");
+
+  await builder.locator("#one_step_finish_btn").click();
+  await expect(page.locator("#header_course_selector")).toContainText("Rust by chat");
+  await expect(page.getByText("Lifetimes")).toHaveCount(0);
 });
 
 test("without a Google client ID there is no connect button and the app stays local-only", async ({

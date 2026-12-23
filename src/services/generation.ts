@@ -21,6 +21,7 @@ import type {
   Difficulty,
   LearningPath,
   PathStep,
+  SyllabusDraft,
   SyllabusStepDraft,
 } from "../domain/types";
 import { appendSteps, savePath, updateStep } from "../repositories/pathRepository";
@@ -69,44 +70,55 @@ function toPathSteps(drafts: SyllabusStepDraft[], startIndex: number): PathStep[
   }));
 }
 
-/** Generate a learning path for a topic and persist it locally. */
-export async function generatePath(
+/** What the model is asked about the next step(s), beyond the learner's own request. */
+export interface StepRequestExtras {
+  /** Ask for exactly this many steps. */
+  stepCount?: number;
+  /** Titles the learner rejected. */
+  avoidTitles?: readonly string[];
+}
+
+function syllabusOptions(options: GeneratePathOptions, extras: StepRequestExtras) {
+  return { ...options, ...extras };
+}
+
+/** Ask the AI for a course (or just its first step) without saving anything. */
+export async function requestCourseDraft(
   topic: string,
   difficulty: Difficulty,
   options: GeneratePathOptions,
-): Promise<LearningPath> {
-  const config = loadAgentConfig();
-  // Display only, for the path's own record — with more than one provider
-  // configured, which one actually answers a given request depends on
-  // runtime fallback, not this.
-  const model = config.providers[0]?.model ?? "unknown";
-
-  const strategy = resolveStrategy(config);
+  extras: StepRequestExtras = {},
+): Promise<SyllabusDraft> {
+  const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
-    buildSyllabusPrompt(topic, difficulty, options),
+    buildSyllabusPrompt(topic, difficulty, syllabusOptions(options, extras)),
     SYSTEM_INSTRUCTION,
   );
-  return createPathFromReply(raw, topic, options, model);
+  return parseCourseReply(raw);
 }
 
-/** The request to give a chat app for a new course; its reply goes to {@link createPathFromReply}. */
+/** The request to give a chat app for a new course; its reply goes to {@link parseCourseReply}. */
 export function syllabusPromptForChatApp(
   topic: string,
   difficulty: Difficulty,
   options: GeneratePathOptions,
+  extras: StepRequestExtras = {},
 ): string {
-  return forChatApp(buildSyllabusPrompt(topic, difficulty, options));
+  return forChatApp(buildSyllabusPrompt(topic, difficulty, syllabusOptions(options, extras)));
 }
 
-/** Turn a model's raw reply (from the API or pasted from a chat app) into a saved course. */
-export async function createPathFromReply(
-  raw: string,
+/** Read a model's raw reply (from the API or pasted from a chat app) as a course; throws if unusable. */
+export function parseCourseReply(raw: string): SyllabusDraft {
+  return healAndValidate(raw);
+}
+
+/** Save a drafted course. `draft.steps` is what gets saved, so a caller may pass only the approved ones. */
+export async function saveCourse(
+  draft: SyllabusDraft,
   topic: string,
   options: GeneratePathOptions,
   modelName: string = EXTERNAL_MODEL_NAME,
 ): Promise<LearningPath> {
-  const draft = healAndValidate(raw);
-
   const now = new Date().toISOString();
   const path: LearningPath = {
     id: newId(),
@@ -133,6 +145,7 @@ function additionalStepsPrompt(
   path: LearningPath,
   instruction: string,
   language: Locale | undefined,
+  extras: StepRequestExtras,
 ): string {
   return buildAdditionalStepsPrompt(
     path.title,
@@ -144,39 +157,47 @@ function additionalStepsPrompt(
       contentType: path.contentType,
       currentKnowledge: path.currentKnowledge,
       ...(language ? { language } : {}),
+      ...extras,
     },
   );
 }
 
-/**
- * Ask the AI agent to draft one or more additional steps for an existing
- * path, matching its established tone/format, and append them.
- */
-export async function generateAdditionalSteps(
+/** Ask the AI for more steps for a course without saving anything. */
+export async function requestStepDrafts(
   path: LearningPath,
   instruction: string,
   language?: Locale,
-): Promise<PathStep[]> {
+  extras: StepRequestExtras = {},
+): Promise<SyllabusStepDraft[]> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
-    additionalStepsPrompt(path, instruction, language),
+    additionalStepsPrompt(path, instruction, language, extras),
     SYSTEM_INSTRUCTION,
   );
-  return appendStepsFromReply(path, raw);
+  return parseStepsReply(raw);
 }
 
-/** The request to give a chat app for extra steps; its reply goes to {@link appendStepsFromReply}. */
+/** The request to give a chat app for extra steps; its reply goes to {@link parseStepsReply}. */
 export function additionalStepsPromptForChatApp(
   path: LearningPath,
   instruction: string,
   language?: Locale,
+  extras: StepRequestExtras = {},
 ): string {
-  return forChatApp(additionalStepsPrompt(path, instruction, language));
+  return forChatApp(additionalStepsPrompt(path, instruction, language, extras));
 }
 
-/** Turn a raw reply into new steps at the end of the course and save them. */
-export async function appendStepsFromReply(path: LearningPath, raw: string): Promise<PathStep[]> {
-  const steps = toPathSteps(healAndValidateSteps(raw), path.steps.length);
+/** Read a raw reply as a list of steps; throws if unusable. */
+export function parseStepsReply(raw: string): SyllabusStepDraft[] {
+  return healAndValidateSteps(raw);
+}
+
+/** Add drafted steps at the end of the course and save them. */
+export async function appendDrafts(
+  path: LearningPath,
+  drafts: SyllabusStepDraft[],
+): Promise<PathStep[]> {
+  const steps = toPathSteps(drafts, path.steps.length);
   await appendSteps(path.id, steps);
   return steps;
 }

@@ -12,6 +12,7 @@ import { GithubIcon } from "./GithubIcon";
 import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_NAMES, isLocale } from "../i18n/locale";
 import type { AiMode } from "../repositories/aiModeRepository";
+import { STEP_DELIVERIES, type StepDelivery } from "../repositories/stepDeliveryRepository";
 import { closeViaHistoryBack, useBackClose } from "../hooks/useBackClose";
 import { loadAgentConfig, saveConfig } from "../repositories/settingsRepository";
 import { Modal } from "./ui/Modal";
@@ -20,6 +21,8 @@ interface Props {
   onClose: () => void;
   aiMode: AiMode;
   onAiModeChange: (mode: AiMode) => void;
+  delivery: StepDelivery;
+  onDeliveryChange: (delivery: StepDelivery) => void;
   /** Notifies the parent so it can refresh the provider/key badge. Called on
    * every change — ModelPicker live-saves, matching its own convention. */
   onSaved: () => void;
@@ -28,7 +31,14 @@ interface Props {
 /** Modal to configure the AI provider fallback list via the shared
  * `<ModelPicker>` — add one or more providers, each with a model and pooled
  * keys, plus saving a favorite free AI app. */
-export function SettingsModal({ onClose, aiMode, onAiModeChange, onSaved }: Props) {
+export function SettingsModal({
+  onClose,
+  aiMode,
+  onAiModeChange,
+  delivery,
+  onDeliveryChange,
+  onSaved,
+}: Props) {
   const { t, locale, setLocale } = useI18n();
   useBackClose(true, onClose);
   const [config, setConfig] = useState<AgentConfig>(loadAgentConfig);
@@ -97,6 +107,33 @@ export function SettingsModal({ onClose, aiMode, onAiModeChange, onSaved }: Prop
             </button>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="text-xs font-semibold text-slate-300 mb-1.5">{t.deliveryLabel}</legend>
+        <div
+          className="flex gap-2 p-1 bg-slate-950 border border-slate-800 rounded-xl"
+          role="radiogroup"
+        >
+          {STEP_DELIVERIES.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              id={`delivery_${choice}_btn`}
+              role="radio"
+              aria-checked={delivery === choice}
+              onClick={() => onDeliveryChange(choice)}
+              className={`flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition-colors ${
+                delivery === choice
+                  ? "bg-blue-600 text-white"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {t.deliveryNames[choice]}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-slate-400">{t.deliveryHelp[delivery]}</p>
       </fieldset>
 
       {aiMode === "api" ? (

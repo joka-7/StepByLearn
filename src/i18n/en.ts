@@ -325,6 +325,36 @@ export const en = {
   externalApply: "Use this reply",
   externalInvalidHint:
     "Paste the whole reply. If it still fails, ask the AI to send only the JSON, with nothing around it.",
+  // Step delivery: all at once / review / one at a time
+  deliveryLabel: "How AI steps arrive",
+  deliveryNames: { all: "All at once", review: "Review first", one: "One at a time" },
+  deliveryHelp: {
+    all: "The AI's steps are saved straight away.",
+    review: "You see the steps first and keep only the ones you approve.",
+    one: "The AI gives one step at a time. You approve it or ask for another.",
+  },
+  reviewTitle: "Review the steps",
+  reviewIntro: "Untick any step you don't want. Only ticked steps are saved.",
+  reviewSave: (count: number) => (count === 1 ? "Save 1 step" : `Save ${count} steps`),
+  reviewDiscard: "Discard all",
+  oneStepHeading: (count: number) => `Step ${count}`,
+  oneApprovedSoFar: (count: number) =>
+    count === 0
+      ? "Nothing approved yet"
+      : count === 1
+        ? "1 step approved"
+        : `${count} steps approved`,
+  oneAskFirst: "Get the first step",
+  oneAskNext: "Get the next step",
+  oneApprove: "Approve",
+  oneReject: "Reject, suggest another",
+  oneFinish: "Finish",
+  oneAsking: "Asking the AI…",
+  offTarget: (requested: string) => `Not close to the ${requested} you asked for`,
+  offTargetToast: (count: number, requested: string) =>
+    count === 1
+      ? `1 step is not close to the ${requested} you asked for. The AI may have ignored that.`
+      : `${count} steps are not close to the ${requested} you asked for. The AI may have ignored that.`,
 };
 
 export type Strings = typeof en;
