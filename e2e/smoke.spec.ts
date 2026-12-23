@@ -116,6 +116,51 @@ test("the language follows the browser, can be changed in settings, and mirrors 
   await expect(page.locator("#nav_btn_dashboard")).toContainText("Planificateur");
 });
 
+test("with no API key, a course can be made by asking a free AI app and pasting its reply", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#nav_btn_settings").click();
+  await page.locator("#ai_mode_external_btn").click();
+  await page.keyboard.press("Escape");
+
+  await page.locator("#ai_form_topic_input").fill("Rust");
+  await page.locator("#ai_form_submit_btn").click();
+  const panel = page.getByTestId("external_ai_panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("textarea[readonly]")).toHaveValue(/Return ONLY a JSON object/);
+
+  await panel.locator("#md-paste-reply-input").fill("not a course");
+  await panel.getByRole("button", { name: "Use this reply" }).click();
+  await expect(panel.getByRole("alert")).toBeVisible();
+
+  const step = {
+    title: "Ownership",
+    duration: "30 minutes",
+    type: "text",
+    description: "Who owns what",
+    keyConcepts: ["move"],
+    materialTitle: "The Book",
+    materialUrl: "https://doc.rust-lang.org/book/",
+    resources: [],
+  };
+  const reply = JSON.stringify({
+    title: "Rust from a chat app",
+    topic: "Rust",
+    description: "d",
+    difficulty: "beginner",
+    estimatedHours: 2,
+    steps: [step],
+  });
+  await panel.locator("#md-paste-reply-input").fill("Here you go:\n```json\n" + reply + "\n```");
+  await panel.getByRole("button", { name: "Use this reply" }).click();
+
+  await expect(page.locator("#header_course_selector")).toContainText("Rust from a chat app");
+  await page.reload();
+  await page.locator("#nav_btn_settings").click();
+  await expect(page.locator("#ai_mode_external_btn")).toHaveAttribute("aria-checked", "true");
+});
+
 test("without a Google client ID there is no connect button and the app stays local-only", async ({
   page,
 }) => {
