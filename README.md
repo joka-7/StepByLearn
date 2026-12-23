@@ -111,7 +111,6 @@ StepByLearn/
 ├── android/               # Android app: the Capacitor native project (template plus a few deliberate…
 ├── docs/
 ├── e2e/
-├── legacy-python/         # Earlier FastAPI + SQLite implementation, kept for reference only — not part…
 ├── public/                # Static assets + PWA manifest
 ├── src/
 ├── .ai                    # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
@@ -129,7 +128,6 @@ StepByLearn/
 ├── ai-config.toml         # Which rule fragments and target tools ai-sync compiles for this repo
 ├── capacitor.config.json  # Capacitor app id, name and the web build folder to wrap
 ├── eslint.config.js
-├── firestore.rules
 ├── index.html
 ├── package-lock.json
 ├── package.json
@@ -251,12 +249,6 @@ chose, under that provider's terms.
 | `npm test`             | Run the unit test suite (Vitest) |
 | `npm run test:watch`   | Run tests in watch mode          |
 | `npm run test:e2e`     | Build, then run the end-to-end tests (Playwright) |
-
-## Legacy Python implementation
-
-An earlier Python (FastAPI + SQLite) implementation of the same concepts lives in
-[`legacy-python/`](./legacy-python) and in git history. It's kept for reference
-and can be deleted if you don't need it.
 
 ## License
 

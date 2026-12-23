@@ -20,10 +20,6 @@
 "src/components/screens/study/EditStepModal.tsx" = "Edit an existing step"
 "src/components/screens/study/StudyMaterialTab.tsx" = "A step's learning resources"
 
-"legacy-python" = "Earlier FastAPI + SQLite implementation, kept for reference only — not part of the running app"
-"legacy-python/src" = "The old backend's source"
-"legacy-python/tests" = "The old backend's tests"
-
 "public" = "Static assets + PWA manifest"
 
 "android" = "Android app: the Capacitor native project (template plus a few deliberate changes, see docs/LLD.md); the web build is copied in by `cap sync` and not committed"
