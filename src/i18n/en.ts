@@ -79,7 +79,7 @@ export const en = {
   // Settings
   settings: "Settings",
   settingsIntro:
-    "Choose one or more providers, each with its own model and pooled API keys — they're tried in order, with automatic fallback if one runs out or fails. Keys are stored only in this browser (localStorage) and sent directly to the provider's API — never to any StepByLearn server, because there isn't one.",
+    "Keys are stored only in this browser (localStorage) and sent directly to the provider's API — never to any StepByLearn server, because there isn't one.",
   language: "Language",
   linkGithub: "GitHub",
   linkSite: "Site",

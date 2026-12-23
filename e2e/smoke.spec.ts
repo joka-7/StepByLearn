@@ -83,6 +83,13 @@ test("settings opens as an accessible dialog that Escape closes", async ({ page 
   await page.locator("#nav_btn_settings").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  // The provider picker ships a light theme; its text must stay readable on this dark dialog.
+  const labelColor = await page
+    .locator(".md-favorite-option")
+    .first()
+    .evaluate((el) => getComputedStyle(el).color);
+  const [red = 0, green = 0, blue = 0] = labelColor.match(/\d+/g)?.map(Number) ?? [];
+  expect(red + green + blue).toBeGreaterThan(450);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });

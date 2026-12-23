@@ -77,7 +77,7 @@ export const fr: Strings = {
 
   settings: "Réglages",
   settingsIntro:
-    "Choisissez un ou plusieurs fournisseurs, chacun avec son modèle et ses clés d'API groupées. Ils sont essayés dans l'ordre, avec passage automatique au suivant si l'un est épuisé ou échoue. Les clés restent uniquement dans ce navigateur (localStorage) et sont envoyées directement à l'API du fournisseur, jamais à un serveur StepByLearn, car il n'y en a pas.",
+    "Les clés restent uniquement dans ce navigateur (localStorage) et sont envoyées directement à l'API du fournisseur, jamais à un serveur StepByLearn, car il n'y en a pas.",
   language: "Langue",
   linkGithub: "GitHub",
   linkSite: "Site",
