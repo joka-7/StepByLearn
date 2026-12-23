@@ -165,8 +165,8 @@ export function ManualBuilderView({ onCreated }: Props) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="sm:col-span-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                    <div className="sm:col-span-3">
                       <label className="block text-[11px] font-semibold text-slate-400 mb-1">
                         {t.stepTitleLabel}
                       </label>
@@ -180,7 +180,7 @@ export function ManualBuilderView({ onCreated }: Props) {
                       />
                     </div>
 
-                    <div>
+                    <div className="sm:col-span-2">
                       <label className="block text-[11px] font-semibold text-slate-400 mb-1">
                         {t.contentTypeField}
                       </label>

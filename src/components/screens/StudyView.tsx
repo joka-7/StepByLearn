@@ -245,7 +245,7 @@ export function StudyView({
                     key={i}
                     className="text-[10px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800/80"
                   >
-                    #{concept}
+                    <bdi>#{concept}</bdi>
                   </span>
                 ))}
               </div>
