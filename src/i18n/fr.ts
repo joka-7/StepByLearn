@@ -203,6 +203,8 @@ export const fr: Strings = {
   removeResource: "Retirer la ressource",
   stepSaveFailed:
     "Impossible d'enregistrer l'étape. Vérifiez l'espace libre sur cet appareil et réessayez.",
+  saveFailed: "L'enregistrement a échoué. Vérifiez l'espace libre sur cet appareil et réessayez.",
+  useFix: "Utiliser cette étape",
   saving: "Enregistrement…",
   saveChanges: "Enregistrer les modifications",
   stepNotFound: "Étape à mettre à jour introuvable ; elle a peut-être été supprimée.",
@@ -262,27 +264,24 @@ export const fr: Strings = {
   proTipBody:
     "Cliquez sur un jour du calendrier pour ouvrir l'éditeur d'affectation et planifier vos jalons à la main.",
   autoScheduled: (title) =>
-    `Les étapes de « ${title} » sont planifiées à la suite, à partir de demain !`,
+    `« ${title} » est dans votre calendrier, une étape par jour à partir de demain.`,
+  replaceDatesTitle: "Remplacer les dates déjà fixées ?",
+  replaceDatesBody:
+    "Des étapes non terminées de ce cours ont déjà une date. La planification automatique leur en donne une nouvelle, une étape par jour à partir de demain. Les étapes terminées gardent la leur.",
+  replaceDatesConfirm: "Remplacer les dates",
+  onThisDay: "Ce jour-là :",
+  takeOffCalendar: "Retirer du calendrier",
+  openStep: "Ouvrir cette étape",
   insightsTitle: "Mes statistiques d'apprentissage",
   insightsIntro: "Visualisez vos habitudes d'étude et les types de contenu consultés.",
   totalRoadmaps: "Total des parcours",
   completedCourses: (n) => `${n} terminé${n > 1 ? "s" : ""}`,
   lessonsCompleted: "Leçons terminées",
-  scheduledTotal: (n) => `${n} au total`,
+  scheduledTotal: (n) => `${n} au calendrier`,
   workspaceCompletion: "Avancement de l'espace de travail",
   completedMediums: "Types de contenu terminés",
   mediumNames: { text: "Tutoriels écrits", podcast: "Podcasts audio", video: "Cours en vidéo" },
   lessonsCount: (n) => `${n} leçon${n > 1 ? "s" : ""}`,
-  habitGuidelines: "Conseils pour étudier régulièrement",
-  habitConsistencyTitle: "Restez régulier",
-  habitConsistencyBody:
-    "Ouvrez votre calendrier d'étude chaque jour pour relire et cocher les points prévus.",
-  habitEngageTitle: "Impliquez-vous vraiment",
-  habitEngageBody:
-    "Suivez le lien de chaque étape vers la vraie vidéo, le podcast ou l'article avant de la marquer comme terminée.",
-  habitIterateTitle: "Adaptez en chemin",
-  habitIterateBody:
-    "Utilisez la création manuelle de cours pour étudier hors ligne avec vos propres tâches.",
   streakActive: "Série d'étude en cours !",
   streakStart: "Commencez votre série aujourd'hui",
   streakDays: (n) => `Vous avez progressé ${n} jour${n > 1 ? "s" : ""} de suite.`,
