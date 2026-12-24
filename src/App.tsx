@@ -302,7 +302,16 @@ export function App() {
                 <StudyViewEmptyState onGoToPlanner={() => navigateToView("dashboard")} />
               ))}
 
-            {activeView === "calendar" && <CalendarView paths={paths} />}
+            {activeView === "calendar" && (
+              <CalendarView
+                paths={paths}
+                onOpenStep={(pathId, stepId) => {
+                  setSelectedPathId(pathId);
+                  setSelectedStepId(stepId);
+                  navigateToView("study");
+                }}
+              />
+            )}
 
             {activeView === "manual" && <ManualBuilderView onCreated={handleCreated} />}
 

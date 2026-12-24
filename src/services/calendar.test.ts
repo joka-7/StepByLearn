@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { PathStep } from "../domain/types";
-import { assignDates, InvalidScheduleError, type ScheduleOptions } from "./calendar";
+import {
+  assignDates,
+  assignMissingDates,
+  hasDatesToReplace,
+  InvalidScheduleError,
+  type ScheduleOptions,
+} from "./calendar";
 
-function step(id: string): PathStep {
+function step(id: string, overrides: Partial<PathStep> = {}): PathStep {
   return {
     id,
     orderIndex: 0,
@@ -18,6 +24,7 @@ function step(id: string): PathStep {
     doneAt: null,
     scheduledDate: null,
     isMilestone: false,
+    ...overrides,
   };
 }
 
@@ -52,6 +59,14 @@ describe("assignDates", () => {
     expect(result.map((s) => s.scheduledDate)).toEqual(expected);
   });
 
+  it("leaves a finished step's date alone and gives its day to the next step", () => {
+    const done = step("a", { status: "done", scheduledDate: "2026-09-01" });
+
+    const result = assignDates([done, step("b"), step("c")], base);
+
+    expect(result.map((s) => s.scheduledDate)).toEqual(["2026-09-01", "2026-10-09", "2026-10-10"]);
+  });
+
   it.each([
     ["0 disables milestones", 0, [false, false, false, false]],
     ["every 2nd step", 2, [false, true, false, true]],
@@ -73,5 +88,33 @@ describe("assignDates", () => {
     ["a negative milestone interval", { ...base, milestoneEvery: -1 }],
   ])("rejects %s", (_name, options) => {
     expect(() => assignDates([step("a")], options)).toThrow(InvalidScheduleError);
+  });
+});
+
+describe("hasDatesToReplace", () => {
+  it.each([
+    ["no dates", [step("a")], false],
+    [
+      "only a finished step has one",
+      [step("a", { status: "done", scheduledDate: "2026-10-01" })],
+      false,
+    ],
+    ["an unfinished step has one", [step("a", { scheduledDate: "2026-10-01" })], true],
+  ])("%s", (_name, steps, expected) => {
+    expect(hasDatesToReplace(steps)).toBe(expected);
+  });
+});
+
+describe("assignMissingDates", () => {
+  it.each([
+    ["nothing scheduled yet", [null, null], ["2026-10-09", "2026-10-10"]],
+    ["after the last date", ["2026-10-31", null], ["2026-10-31", "2026-11-01"]],
+    ["a past date does not count", ["2026-09-01", null], ["2026-09-01", "2026-10-09"]],
+  ])("%s", (_name, dates, expected) => {
+    const steps = dates.map((scheduledDate, i) => step(String(i), { scheduledDate }));
+
+    const result = assignMissingDates(steps, "2026-10-09");
+
+    expect(result.map((s) => s.scheduledDate)).toEqual(expected);
   });
 });

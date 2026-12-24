@@ -203,6 +203,8 @@ export const en = {
   resourceUrlPlaceholder: "Resource URL",
   removeResource: "Remove resource",
   stepSaveFailed: "Could not save the step. Check the free space on this device and try again.",
+  saveFailed: "Could not save. Check the free space on this device and try again.",
+  useFix: "Use this step",
   saving: "Saving…",
   saveChanges: "Save Changes",
   stepNotFound: "Could not find the step to update — it may have been deleted.",
@@ -261,29 +263,25 @@ export const en = {
   proTip: "💡 Pro Tip",
   proTipBody:
     "Click on any calendar day block to open the assignment editor and plan custom milestones manually.",
-  autoScheduled: (title: string) =>
-    `Successfully auto-scheduled steps for "${title}" sequentially starting tomorrow!`,
+  autoScheduled: (title: string) => `"${title}" is on your calendar, one step a day from tomorrow.`,
   // Analytics
+  replaceDatesTitle: "Replace the dates already set?",
+  replaceDatesBody:
+    "Unfinished steps of this course already have dates. Auto-scheduling gives them new ones, one step a day from tomorrow. Finished steps keep theirs.",
+  replaceDatesConfirm: "Replace dates",
+  onThisDay: "On this day:",
+  takeOffCalendar: "Take off the calendar",
+  openStep: "Open this step",
   insightsTitle: "My Learning Insights",
   insightsIntro: "Visualize your study behaviors and content medium logs.",
   totalRoadmaps: "Total Roadmaps",
   completedCourses: (n: number) => `${n} Completed`,
   lessonsCompleted: "Lessons Completed",
-  scheduledTotal: (n: number) => `${n} scheduled total`,
+  scheduledTotal: (n: number) => `${n} on the calendar`,
   workspaceCompletion: "Workspace Completion",
   completedMediums: "Completed Content Mediums",
   mediumNames: { text: "Text Tutorials", podcast: "Audio Podcasts", video: "Video Lectures" },
   lessonsCount: (n: number) => `${n} lessons`,
-  habitGuidelines: "Study Habit Guidelines",
-  habitConsistencyTitle: "Maintain consistency",
-  habitConsistencyBody:
-    "Access your Study Calendar daily to review and tick off assigned checkpoints.",
-  habitEngageTitle: "Engage fully",
-  habitEngageBody:
-    "Follow each step's material link out to the real video, podcast, or article before marking it done.",
-  habitIterateTitle: "Iterate dynamically",
-  habitIterateBody:
-    "Use the Manual Course Architect when you wish to study offline with customized tasks.",
   streakActive: "Study Streak Active!",
   streakStart: "Start your streak today",
   streakDays: (n: number) => `You've logged study progress ${n} day${n === 1 ? "" : "s"} in a row.`,

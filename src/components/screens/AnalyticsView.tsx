@@ -17,12 +17,14 @@ export function AnalyticsView({ paths }: Props) {
   ).length;
 
   let totalStepsCount = 0;
+  let scheduledStepsCount = 0;
   let completedStepsCount = 0;
   const studyFormatCounts = { text: 0, video: 0, podcast: 0 };
 
   paths.forEach((path) => {
     path.steps.forEach((step) => {
       totalStepsCount++;
+      if (step.scheduledDate) scheduledStepsCount++;
       if (step.status === "done") {
         completedStepsCount++;
         studyFormatCounts[step.type]++;
@@ -51,25 +53,25 @@ export function AnalyticsView({ paths }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
-          <span className="text-[10px] text-slate-400 font-mono uppercase">{t.totalRoadmaps}</span>
+          <span className="text-[11px] text-slate-400 font-mono uppercase">{t.totalRoadmaps}</span>
           <p className="text-2xl font-bold text-white">{totalCourses}</p>
-          <span className="text-[10px] text-emerald-400 block font-mono">
+          <span className="text-[11px] text-emerald-400 block font-mono">
             {t.completedCourses(completedCoursesCount)}
           </span>
         </div>
 
         <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
-          <span className="text-[10px] text-slate-400 font-mono uppercase">
+          <span className="text-[11px] text-slate-400 font-mono uppercase">
             {t.lessonsCompleted}
           </span>
           <p className="text-2xl font-bold text-blue-400">{completedStepsCount}</p>
-          <span className="text-[10px] text-slate-500 block font-mono">
-            {t.scheduledTotal(totalStepsCount)}
+          <span className="text-[11px] text-slate-500 block font-mono">
+            {t.scheduledTotal(scheduledStepsCount)}
           </span>
         </div>
 
         <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
-          <span className="text-[10px] text-slate-400 font-mono uppercase">
+          <span className="text-[11px] text-slate-400 font-mono uppercase">
             {t.workspaceCompletion}
           </span>
           <p className="text-2xl font-bold text-white">{overallCompletionRate}%</p>
@@ -151,43 +153,8 @@ export function AnalyticsView({ paths }: Props) {
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-          <div className="space-y-4">
-            <h3 className="font-bold text-xs text-slate-200 uppercase tracking-wider font-mono">
-              {t.habitGuidelines}
-            </h3>
-
-            <div className="space-y-3.5 text-xs text-slate-400">
-              <div className="flex gap-3 items-start">
-                <div className="h-5 w-5 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold font-mono shrink-0">
-                  1
-                </div>
-                <p>
-                  <strong>{t.habitConsistencyTitle}</strong>: {t.habitConsistencyBody}
-                </p>
-              </div>
-
-              <div className="flex gap-3 items-start">
-                <div className="h-5 w-5 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold font-mono shrink-0">
-                  2
-                </div>
-                <p>
-                  <strong>{t.habitEngageTitle}</strong>: {t.habitEngageBody}
-                </p>
-              </div>
-
-              <div className="flex gap-3 items-start">
-                <div className="h-5 w-5 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold font-mono shrink-0">
-                  3
-                </div>
-                <p>
-                  <strong>{t.habitIterateTitle}</strong>: {t.habitIterateBody}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 bg-blue-950/20 border border-blue-500/20 rounded-xl flex items-center gap-4 mt-6">
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="p-4 bg-blue-950/20 border border-blue-500/20 rounded-xl flex items-center gap-4">
             <Award className="h-10 w-10 text-blue-400 shrink-0" />
             <div>
               <p className="text-xs font-bold text-slate-200">

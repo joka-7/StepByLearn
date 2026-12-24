@@ -100,8 +100,12 @@ export function DashboardView({
     language: locale,
   } as const;
 
-  async function finishCreated(path: LearningPath) {
+  async function scheduleAndFinish(path: LearningPath) {
     if (useCalendar) await autoSchedule(path);
+    finishCreated(path);
+  }
+
+  function finishCreated(path: LearningPath) {
     setTopic("");
     setCurrentKnowledge("");
     setFlow(null);
@@ -119,7 +123,7 @@ export function DashboardView({
     const offTarget = draft.steps.filter((s) =>
       isDurationOffTarget(s.duration, stepDuration),
     ).length;
-    await finishCreated(await saveCourse(draft, topic.trim(), generationOptions, modelName));
+    await scheduleAndFinish(await saveCourse(draft, topic.trim(), generationOptions, modelName));
     if (offTarget > 0) {
       showToast({
         message: t.offTargetToast(offTarget, t.durations[stepDuration] ?? stepDuration),
@@ -338,7 +342,8 @@ export function DashboardView({
               difficulty={difficulty}
               options={generationOptions}
               viaApi={aiMode === "api"}
-              onFinished={(path) => void finishCreated(path)}
+              useCalendar={useCalendar}
+              onFinished={finishCreated}
             />
           )}
 
@@ -347,7 +352,7 @@ export function DashboardView({
               drafts={flow.draft.steps}
               requestedDuration={stepDuration}
               onSave={async (approved) =>
-                finishCreated(
+                scheduleAndFinish(
                   await saveCourse(
                     { ...flow.draft, steps: approved },
                     topic.trim(),
