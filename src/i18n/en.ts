@@ -231,6 +231,10 @@ export const en = {
     `Courses restored: ${restored}.` +
     (kept > 0 ? ` Already up to date here: ${kept}.` : "") +
     (unreadable > 0 ? ` Could not be read: ${unreadable}.` : ""),
+  today: "Today",
+  continueStudying: "Continue",
+  lateSince: (date: string) => `planned for ${date}`,
+  alsoDue: "Also due",
   saveFailed: "Could not save. Check the free space on this device and try again.",
   useFix: "Use this step",
   saving: "Saving…",

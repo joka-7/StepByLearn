@@ -189,6 +189,7 @@ source tree; scenarios for one function are table-driven in its group:
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
 - `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (days off, finished steps keep their date,
   steps without one can be filled in) and streaks (a day not studied _yet_ does not end one).
+- `src/services/today.test.ts` — which step to continue with, and what else is due.
 - `src/services/backup.test.ts` — saving and restoring all courses, and refusing other files.
 - `src/services/pathEditing.test.ts` — renaming a course and deleting, restoring and moving steps.
 - `src/sync/unsyncedChanges.test.ts` — when sign-out has to warn: every state but `synced`.
@@ -208,7 +209,7 @@ source tree; scenarios for one function are table-driven in its group:
   in the test process so a reload can't erase them); and inline script, `eval` from a loaded
   script, a request to an unlisted host and an image from one are all blocked while an allowed
   AI host is not. Not covered: the Google sign-in flow, which needs a real OAuth client.
-- `e2e/ai.spec.ts`, `calendar.spec.ts`, `study.spec.ts`, `accessibility.spec.ts` (Playwright) — one
+- `e2e/ai.spec.ts`, `calendar.spec.ts`, `today.spec.ts`, `study.spec.ts`, `accessibility.spec.ts` (Playwright) — one
   test per fixed bug in those screens. Courses are written straight into IndexedDB and the AI
   provider is faked (`e2e/support.ts`).
 - `e2e/backup.spec.ts` (Playwright) — a backup saved and restored through Settings.
