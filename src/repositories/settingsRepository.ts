@@ -65,5 +65,11 @@ export function loadAgentConfig(): AgentConfig {
   return withCurrentGeminiModels(loadConfig());
 }
 
+/** Forget every AI provider and its keys on this device. */
+export function removeSavedProviders(): void {
+  saveConfig({ ...loadConfig(), providers: [] });
+  removeLegacyApiKeys();
+}
+
 export { saveConfig, isConfigReady };
 export type { AgentConfig };

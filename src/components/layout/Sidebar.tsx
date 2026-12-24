@@ -15,6 +15,7 @@ import { closeViaHistoryBack } from "../../hooks/useBackClose";
 import type { CloudSyncState } from "../../hooks/useCloudSync";
 import { useI18n } from "../../i18n/context";
 import type { DriveUser } from "../../sync/driveSync";
+import { mayHaveUnsyncedChanges } from "../../sync/unsyncedChanges";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import type { ViewId } from "../viewTypes";
 
@@ -24,13 +25,15 @@ interface Props {
   activePath: LearningPath | null;
   onOpenSettings: () => void;
   keyPresent: boolean;
+  /** Whether an AI provider key is saved on this device, so sign-out can offer to remove it. */
+  aiKeysSaved: boolean;
   providerLabel: string;
   user: DriveUser | null;
   cloud: CloudSyncState;
   /** Called straight from the button's click handler, so Google's popup isn't blocked. */
   onSignIn: () => void;
   /** Sign out and remove the account's courses from this device (already confirmed). */
-  onSignOut: () => void;
+  onSignOut: (options: { removeAiKeys: boolean }) => void;
   /** Delete everything synced to Drive and revoke access (already confirmed). */
   onDeleteSyncedData: () => void;
   /** Mobile only: whether the drawer is open. Ignored at the md+ breakpoint, where the sidebar is always shown inline. */
@@ -103,6 +106,7 @@ export function Sidebar({
   activePath,
   onOpenSettings,
   keyPresent,
+  aiKeysSaved,
   providerLabel,
   user,
   cloud,
@@ -114,11 +118,18 @@ export function Sidebar({
 }: Props) {
   const { t } = useI18n();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+  const [removeAiKeys, setRemoveAiKeys] = useState(false);
   const [confirmingCloudDelete, setConfirmingCloudDelete] = useState(false);
   const doneSteps = activePath?.steps.filter((s) => s.status === "done").length ?? 0;
 
+  const sessionLapsed = cloud.kind === "signed-out" && cloud.needsReconnect;
   const unsynced =
-    cloud.kind === "active" && (cloud.status.state === "syncing" || cloud.status.state === "error");
+    sessionLapsed || (cloud.kind === "active" && mayHaveUnsyncedChanges(cloud.status));
+
+  function askToSignOut() {
+    setRemoveAiKeys(aiKeysSaved);
+    setConfirmingSignOut(true);
+  }
 
   function selectView(view: ViewId) {
     onChangeView(view);
@@ -240,7 +251,7 @@ export function Sidebar({
               </div>
               <button
                 id="google_sign_out_btn"
-                onClick={() => setConfirmingSignOut(true)}
+                onClick={askToSignOut}
                 title={t.signOut}
                 aria-label={t.signOut}
                 className="text-slate-400 hover:text-rose-400 transition-colors shrink-0 p-1"
@@ -256,13 +267,20 @@ export function Sidebar({
                 className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-all"
               >
                 <GoogleGlyph className="h-3.5 w-3.5" />
-                <span>
-                  {cloud.kind === "signed-out" && cloud.needsReconnect
-                    ? t.reconnectDrive
-                    : t.connectDrive}
-                </span>
+                <span>{sessionLapsed ? t.reconnectDrive : t.connectDrive}</span>
               </button>
             )
+          )}
+
+          {sessionLapsed && (
+            <button
+              id="sign_out_lapsed_btn"
+              onClick={askToSignOut}
+              className="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-all"
+            >
+              <LogOut className="h-4 w-4" aria-hidden />
+              <span>{t.signOutRemoveCourses}</span>
+            </button>
           )}
 
           {user && (
@@ -307,11 +325,27 @@ export function Sidebar({
           onCancel={() => setConfirmingSignOut(false)}
           onConfirm={() => {
             setConfirmingSignOut(false);
-            onSignOut();
+            onSignOut({ removeAiKeys });
           }}
         >
           {t.signOutBody}
-          {unsynced && t.signOutUnsynced}
+          {unsynced && (
+            <p role="alert" className="mt-3 font-semibold text-amber-300">
+              {t.signOutUnsynced}
+            </p>
+          )}
+          {aiKeysSaved && (
+            <label className="mt-3 flex items-center gap-2">
+              <input
+                id="sign_out_remove_keys_checkbox"
+                type="checkbox"
+                checked={removeAiKeys}
+                onChange={(e) => setRemoveAiKeys(e.target.checked)}
+                className="h-4 w-4 accent-blue-500"
+              />
+              <span>{t.signOutRemoveKeys}</span>
+            </label>
+          )}
         </ConfirmDialog>
       )}
 

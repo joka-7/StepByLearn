@@ -70,7 +70,9 @@ export const en = {
   signOutBody:
     "Your courses are removed from this device so the next person to use it can't see them. They stay safe in your Google Drive, and signing in again brings them back.",
   signOutUnsynced:
-    " Some recent changes haven't reached Drive yet and would be lost; wait for the top bar to show Synced first.",
+    "Some recent changes may not have reached Drive and would be lost. Wait for the top bar to show Synced first.",
+  signOutRemoveCourses: "Sign out and remove courses",
+  signOutRemoveKeys: "Also remove my AI keys from this device",
   deleteSyncedTitle: "Delete your synced data?",
   deleteSyncedConfirm: "Delete synced data",
   deleteSyncedBody:

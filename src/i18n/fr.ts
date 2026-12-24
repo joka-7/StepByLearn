@@ -69,7 +69,9 @@ export const fr: Strings = {
   signOutBody:
     "Vos cours sont retirés de cet appareil pour que la prochaine personne qui l'utilise ne les voie pas. Ils restent en sécurité dans votre Google Drive, et se reconnecter les rétablit.",
   signOutUnsynced:
-    " Certaines modifications récentes ne sont pas encore arrivées sur Drive et seraient perdues ; attendez d'abord que la barre du haut affiche « Synchronisé ».",
+    "Certaines modifications récentes ne sont peut-être pas arrivées sur Drive et seraient perdues. Attendez d'abord que la barre du haut affiche « Synchronisé ».",
+  signOutRemoveCourses: "Se déconnecter et retirer les cours",
+  signOutRemoveKeys: "Retirer aussi mes clés d'IA de cet appareil",
   deleteSyncedTitle: "Supprimer vos données synchronisées ?",
   deleteSyncedConfirm: "Supprimer les données synchronisées",
   deleteSyncedBody:

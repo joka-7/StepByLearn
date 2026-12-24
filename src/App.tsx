@@ -33,6 +33,7 @@ import {
   isConfigReady,
   loadAgentConfig,
   migrateLegacySettings,
+  removeSavedProviders,
 } from "./repositories/settingsRepository";
 
 // The default view loads eagerly; the rest are split out of the first bundle.
@@ -196,9 +197,13 @@ export function App() {
     });
   }
 
-  async function handleSignOut() {
+  async function handleSignOut({ removeAiKeys }: { removeAiKeys: boolean }) {
     try {
       await cloudSync.signOut();
+      if (removeAiKeys) {
+        removeSavedProviders();
+        setConfig(loadAgentConfig());
+      }
     } catch {
       showToast({ tone: "error", message: t.signOutFailed });
     }
@@ -244,11 +249,12 @@ export function App() {
         activePath={selectedPath}
         onOpenSettings={() => setShowSettings(true)}
         keyPresent={keyPresent}
+        aiKeysSaved={config.providers.some((p) => p.apiKeys.some((key) => key !== ""))}
         providerLabel={providerLabel}
         user={user}
         cloud={cloudSync.state}
         onSignIn={handleSignIn}
-        onSignOut={() => void handleSignOut()}
+        onSignOut={(options) => void handleSignOut(options)}
         onDeleteSyncedData={() => void handleDeleteSyncedData()}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
