@@ -11,8 +11,8 @@ describe("newId", () => {
   it("sets the version nibble to 7 and a valid RFC 4122 variant nibble", () => {
     const id = newId();
     const [, , third, fourth] = id.split("-");
-    expect(third[0]).toBe("7");
-    expect(["8", "9", "a", "b"]).toContain(fourth[0]);
+    expect(third?.[0]).toBe("7");
+    expect(["8", "9", "a", "b"]).toContain(fourth?.[0]);
   });
 
   it("is unique across calls", () => {
