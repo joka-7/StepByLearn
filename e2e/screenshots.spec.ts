@@ -198,7 +198,7 @@ test.describe("capture README screenshots", () => {
 
   test("manual course architect", async ({ page }) => {
     await seedPath(page);
-    await page.getByRole("button", { name: "Manual Course Architect" }).click();
+    await page.getByRole("button", { name: "Build a Course Yourself" }).click();
     await page.getByText("Course Basics").waitFor();
 
     await snap(page, "manual-builder.png");

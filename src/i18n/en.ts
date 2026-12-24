@@ -1,10 +1,10 @@
 /** English UI text: the source of truth for the shape every other language must match. */
 export const en = {
   // App shell
-  viewDashboard: "Workspace Planner",
-  viewStudy: "Active Study Desk",
+  viewDashboard: "Home",
+  viewStudy: "Study Desk",
   viewCalendar: "Study Calendar",
-  viewManual: "Manual Course Architect",
+  viewManual: "Build a Course Yourself",
   viewAnalytics: "My Analytics",
   loading: "Loading…",
   builtBy: "Built by joka-7",
@@ -23,9 +23,8 @@ export const en = {
   accountConflictBody:
     "This device has courses that were synced with a different Google account. To keep the two accounts separate, remove them from this device before loading yours. They stay safe in the other account's cloud copy.",
   noCourseSelected: "No Course Selected",
-  noCourseSelectedBody:
-    "Select an existing course or create a new AI-generated or manual roadmap to launch your workspace.",
-  goToPlanner: "Go to Planner",
+  noCourseSelectedBody: "Choose a course, or make a new one with AI or by hand.",
+  goToPlanner: "Go to Home",
 
   // Shared controls
   cancel: "Cancel",
@@ -53,7 +52,7 @@ export const en = {
   syncError: "Sync error",
 
   // Sidebar
-  workspace: "WORKSPACE",
+  workspace: "LEARN STEP BY STEP",
   currentCourse: "Current Course",
   perStep: (duration: string) => `${duration} / step`,
   stepsProgress: (done: number, total: number) => `${done}/${total} Steps`,
@@ -94,10 +93,9 @@ export const en = {
   reportIssue: "Report an issue",
 
   // Planner
-  heroBadge: "Dynamic Knowledge Generator",
   heroTitle: "What do you want to learn today?",
   heroBody:
-    "Instantly build custom learning roadmaps. Use our AI agent to curate real videos, podcasts, and articles for each step, or define your milestones completely offline.",
+    "Get a course made for you: AI suggests videos, podcasts and articles for each step. You can also build one yourself, offline.",
   planWithAi: "Plan with AI Agent",
   planWithAiHint: "Generate structured curriculums instantly",
   topicLabel: "What topic do you want to master?",
@@ -122,24 +120,24 @@ export const en = {
   backgroundLabel: "Your Current Knowledge / Background",
   backgroundPlaceholder:
     "e.g. I am a Python developer and know classes, functions, and dynamic typing",
-  autoSchedule: "Auto-schedule in workspace calendar",
+  autoSchedule: "Put the steps on my calendar",
   drafting: "AI Agent is drafting course...",
   generate: "Generate Custom Learning Plan",
   generationFailedTitle: "AI Generation Failed",
   generationFailedFallback: "Generation failed.",
   generationTip:
-    '✨ Tip: You can immediately build custom offline courses using the "Manual Course Architect" tab on the sidebar without needing API keys!',
-  workspaceStatus: "Workspace Status",
+    '✨ Tip: You can immediately build custom offline courses using the "Build a Course Yourself" tab on the sidebar without needing API keys!',
+  workspaceStatus: "Your Progress",
   myCourses: "My Courses",
   completedSteps: "Completed Steps",
   courseLibrary: "Course Library",
   loadedCount: (n: number) => `${n} loaded`,
-  emptyDeck: "Your study deck is empty.",
+  emptyDeck: "You have no courses yet.",
   emptyDeckHint: "Generate an AI course above, or create one manually offline!",
   stepsCount: (n: number) => (n === 1 ? "1 step" : `${n} steps`),
   perLesson: (duration: string) => `${duration} per lesson`,
-  openStudyDesk: "Open Active Study Desk",
-  generatingTitle: "Generating Personalized Roadmap",
+  openStudyDesk: "Open Study Desk",
+  generatingTitle: "Building Your Course",
   generatingHint: "Our AI agent is curating real study material for each step.",
   loadingSteps: [
     "Analyzing your target topic & previous knowledge...",
@@ -151,6 +149,7 @@ export const en = {
   exportSaved: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
   exportNeedsBrowser:
     "The Android app cannot save files yet. Open StepByLearn in a browser with the same Google Drive sync, and save the file there.",
+  exportMenu: "Export",
   exportForAzKavanu: "Export for Az Kavanu",
   curriculumProgression: "Curriculum Progression",
   typeNames: { text: "Text", video: "Video", podcast: "Podcast" },
@@ -162,8 +161,7 @@ export const en = {
   completed: "Completed",
   markCompleted: "Mark as Completed",
   noStepLoaded: "No Step Loaded",
-  noStepLoadedBody:
-    "Select an existing course or create a new AI-generated or manual roadmap to launch your workspace.",
+  noStepLoadedBody: "Choose a course, or make a new one with AI or by hand.",
   materialAction: {
     video: "Watch the video",
     podcast: "Listen to the podcast",
@@ -271,7 +269,7 @@ export const en = {
   finalizeCourse: "Finalize Course",
   constructCourse: "Construct and Load Offline Course",
   firstStepTitle: "Introduction & Setup",
-  firstStepDescription: "Getting acquainted with the core concepts and launching our workspace.",
+  firstStepDescription: "Getting to know the main ideas and setting up.",
   // Calendar
   calendarTitle: "In-App Study Calendar",
   calendarIntro: "Schedule your course milestones, view study targets, and stay on track offline.",
@@ -292,8 +290,7 @@ export const en = {
   schedule: "Schedule",
   noCoursesShort: "No active courses yet.",
   proTip: "💡 Pro Tip",
-  proTipBody:
-    "Click on any calendar day block to open the assignment editor and plan custom milestones manually.",
+  proTipBody: "Click any day in the calendar to choose which step to study then.",
   autoScheduled: (title: string) => `"${title}" is on your calendar.`,
   // Analytics
   replaceDatesBody:
@@ -304,11 +301,11 @@ export const en = {
   openStep: "Open this step",
   insightsTitle: "My Learning Insights",
   insightsIntro: "Visualize your study behaviors and content medium logs.",
-  totalRoadmaps: "Total Roadmaps",
+  totalRoadmaps: "Total Courses",
   completedCourses: (n: number) => `${n} Completed`,
   lessonsCompleted: "Lessons Completed",
   scheduledTotal: (n: number) => `${n} on the calendar`,
-  workspaceCompletion: "Workspace Completion",
+  workspaceCompletion: "Overall Completion",
   completedMediums: "Completed Content Mediums",
   mediumNames: { text: "Text Tutorials", podcast: "Audio Podcasts", video: "Video Lectures" },
   lessonsCount: (n: number) => `${n} lessons`,

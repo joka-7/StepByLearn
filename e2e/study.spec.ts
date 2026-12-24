@@ -139,6 +139,7 @@ test("in the Android app, export says it needs a browser instead of claiming it 
   await openWith(page, [storedCourse("c", [storedStep("a")])]);
   await page.locator("#nav_btn_study").click();
 
+  await page.locator("#export_menu").click();
   await page.locator("#export_az_kavanu_btn").click();
 
   await expect(page.getByRole("alert")).toContainText("cannot save files yet");

@@ -1,10 +1,10 @@
 import type { Strings } from "./en";
 
 export const fr: Strings = {
-  viewDashboard: "Planificateur",
+  viewDashboard: "Accueil",
   viewStudy: "Bureau d'étude",
   viewCalendar: "Calendrier d'étude",
-  viewManual: "Création manuelle de cours",
+  viewManual: "Créer un cours soi-même",
   viewAnalytics: "Mes statistiques",
   loading: "Chargement…",
   builtBy: "Créé par joka-7",
@@ -26,7 +26,7 @@ export const fr: Strings = {
   noCourseSelected: "Aucun cours sélectionné",
   noCourseSelectedBody:
     "Choisissez un cours existant ou créez un nouveau parcours, généré par l'IA ou manuel, pour commencer.",
-  goToPlanner: "Aller au planificateur",
+  goToPlanner: "Aller à l'accueil",
 
   cancel: "Annuler",
   close: "Fermer",
@@ -52,7 +52,7 @@ export const fr: Strings = {
   syncOfflineHint: "Les modifications seront synchronisées au retour de la connexion.",
   syncError: "Erreur de synchronisation",
 
-  workspace: "ESPACE DE TRAVAIL",
+  workspace: "APPRENDRE PAS À PAS",
   currentCourse: "Cours actuel",
   perStep: (duration) => `${duration} / étape`,
   stepsProgress: (done, total) => `${done}/${total} étapes`,
@@ -91,10 +91,9 @@ export const fr: Strings = {
   sendFeedbackEmail: "Envoyer un avis par e-mail",
   reportIssue: "Signaler un problème",
 
-  heroBadge: "Générateur de savoir dynamique",
   heroTitle: "Que voulez-vous apprendre aujourd'hui ?",
   heroBody:
-    "Créez des parcours d'apprentissage sur mesure en un instant. Notre agent IA sélectionne de vraies vidéos, de vrais podcasts et articles pour chaque étape, ou vous définissez vos jalons vous-même, entièrement hors ligne.",
+    "Obtenez un cours fait pour vous : l'IA propose des vidéos, des podcasts et des articles pour chaque étape. Vous pouvez aussi en créer un vous-même, hors ligne.",
   planWithAi: "Planifier avec l'agent IA",
   planWithAiHint: "Générez un programme structuré en un instant",
   topicLabel: "Quel sujet voulez-vous maîtriser ?",
@@ -119,19 +118,19 @@ export const fr: Strings = {
   backgroundLabel: "Vos connaissances actuelles / votre parcours",
   backgroundPlaceholder:
     "p. ex. je suis développeur Python et je connais les classes, les fonctions et le typage dynamique",
-  autoSchedule: "Planifier automatiquement dans le calendrier",
+  autoSchedule: "Mettre les étapes dans mon calendrier",
   drafting: "L'agent IA rédige le cours...",
   generate: "Générer un plan d'apprentissage",
   generationFailedTitle: "Échec de la génération par l'IA",
   generationFailedFallback: "La génération a échoué.",
   generationTip:
-    "✨ Astuce : vous pouvez créer un cours hors ligne, sans clé d'API, avec l'onglet « Création manuelle de cours » du menu latéral.",
-  workspaceStatus: "État de l'espace de travail",
+    "✨ Astuce : vous pouvez créer un cours hors ligne, sans clé d'API, avec l'onglet « Créer un cours soi-même » du menu latéral.",
+  workspaceStatus: "Votre progression",
   myCourses: "Mes cours",
   completedSteps: "Étapes terminées",
   courseLibrary: "Bibliothèque de cours",
   loadedCount: (n) => `${n} chargé${n > 1 ? "s" : ""}`,
-  emptyDeck: "Votre bibliothèque d'étude est vide.",
+  emptyDeck: "Vous n'avez pas encore de cours.",
   emptyDeckHint: "Générez un cours avec l'IA ci-dessus, ou créez-en un manuellement hors ligne !",
   stepsCount: (n) => `${n} étape${n > 1 ? "s" : ""}`,
   perLesson: (duration) => `${duration} par leçon`,
@@ -148,6 +147,7 @@ export const fr: Strings = {
     "Enregistré. Ouvrez Az Kavanu, puis Réglages, puis « Importer un parcours StepByLearn ».",
   exportNeedsBrowser:
     "L'application Android ne peut pas encore enregistrer de fichiers. Ouvrez StepByLearn dans un navigateur avec la même synchronisation Google Drive, et enregistrez le fichier là.",
+  exportMenu: "Exporter",
   exportForAzKavanu: "Exporter pour Az Kavanu",
   curriculumProgression: "Progression du programme",
   typeNames: { text: "Texte", video: "Vidéo", podcast: "Podcast" },
@@ -270,7 +270,7 @@ export const fr: Strings = {
   finalizeCourse: "Terminer le cours",
   constructCourse: "Créer et charger le cours hors ligne",
   firstStepTitle: "Introduction et mise en place",
-  firstStepDescription: "Se familiariser avec les notions de base et préparer l'espace de travail.",
+  firstStepDescription: "Découvrir les idées principales et se préparer.",
   calendarTitle: "Calendrier d'étude intégré",
   calendarIntro:
     "Planifiez les jalons de vos cours, suivez vos objectifs d'étude et restez régulier, même hors ligne.",
@@ -291,8 +291,7 @@ export const fr: Strings = {
   schedule: "Planifier",
   noCoursesShort: "Aucun cours actif pour l'instant.",
   proTip: "💡 Astuce",
-  proTipBody:
-    "Cliquez sur un jour du calendrier pour ouvrir l'éditeur d'affectation et planifier vos jalons à la main.",
+  proTipBody: "Cliquez sur un jour du calendrier pour choisir l'étape à étudier ce jour-là.",
   autoScheduled: (title) => `« ${title} » est dans votre calendrier.`,
   replaceDatesBody:
     "Des étapes non terminées de ce cours ont déjà une date, qui sera remplacée. Les étapes terminées gardent la leur.",
@@ -302,11 +301,11 @@ export const fr: Strings = {
   openStep: "Ouvrir cette étape",
   insightsTitle: "Mes statistiques d'apprentissage",
   insightsIntro: "Visualisez vos habitudes d'étude et les types de contenu consultés.",
-  totalRoadmaps: "Total des parcours",
+  totalRoadmaps: "Total des cours",
   completedCourses: (n) => `${n} terminé${n > 1 ? "s" : ""}`,
   lessonsCompleted: "Leçons terminées",
   scheduledTotal: (n) => `${n} au calendrier`,
-  workspaceCompletion: "Avancement de l'espace de travail",
+  workspaceCompletion: "Avancement global",
   completedMediums: "Types de contenu terminés",
   mediumNames: { text: "Tutoriels écrits", podcast: "Podcasts audio", video: "Cours en vidéo" },
   lessonsCount: (n) => `${n} leçon${n > 1 ? "s" : ""}`,

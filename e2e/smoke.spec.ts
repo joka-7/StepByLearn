@@ -45,6 +45,7 @@ test("a course exports as a file Az Kavanu can import", async ({ page }) => {
   await expect(page.locator("#view_study")).toBeVisible();
 
   const download = page.waitForEvent("download");
+  await page.locator("#export_menu").click();
   await page.locator("#export_az_kavanu_btn").click();
   const file = await download;
 
@@ -108,12 +109,12 @@ test("the language follows the browser, can be changed in settings, and mirrors 
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
-  await expect(page.locator("#nav_btn_dashboard")).toContainText("מתכנן העבודה");
+  await expect(page.locator("#nav_btn_dashboard")).toContainText("דף הבית");
 
   await page.locator("#nav_btn_settings").click();
   await page.locator("#language_select").selectOption("fr");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.locator("#nav_btn_dashboard")).toContainText("Planificateur");
+  await expect(page.locator("#nav_btn_dashboard")).toContainText("Accueil");
 });
 
 test("with no API key, a course can be made by asking a free AI app and pasting its reply", async ({

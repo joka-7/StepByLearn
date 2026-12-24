@@ -1,10 +1,10 @@
 import type { Strings } from "./en";
 
 export const he: Strings = {
-  viewDashboard: "מתכנן העבודה",
+  viewDashboard: "דף הבית",
   viewStudy: "שולחן הלימוד",
   viewCalendar: "לוח לימודים",
-  viewManual: "בניית קורס ידנית",
+  viewManual: "בניית קורס בעצמכם",
   viewAnalytics: "הנתונים שלי",
   loading: "טוען…",
   builtBy: "נבנה על ידי joka-7",
@@ -24,7 +24,7 @@ export const he: Strings = {
   noCourseSelected: "לא נבחר קורס",
   noCourseSelectedBody:
     "בחרו קורס קיים, או צרו מסלול חדש בעזרת בינה מלאכותית או ידנית, כדי להתחיל לעבוד.",
-  goToPlanner: "למתכנן",
+  goToPlanner: "לדף הבית",
 
   cancel: "ביטול",
   close: "סגירה",
@@ -49,7 +49,7 @@ export const he: Strings = {
   syncOfflineHint: "השינויים יסונכרנו כשתחזרו לרשת.",
   syncError: "שגיאת סנכרון",
 
-  workspace: "סביבת עבודה",
+  workspace: "לומדים צעד אחר צעד",
   currentCourse: "הקורס הנוכחי",
   perStep: (duration) => `${duration} / שלב`,
   stepsProgress: (done, total) => `${done}/${total} שלבים`,
@@ -88,10 +88,9 @@ export const he: Strings = {
   sendFeedbackEmail: "שליחת משוב באימייל",
   reportIssue: "דיווח על בעיה",
 
-  heroBadge: "מחולל ידע דינמי",
   heroTitle: "מה תרצו ללמוד היום?",
   heroBody:
-    "בנו מסלולי לימוד מותאמים בן רגע. הסוכן החכם שלנו אוסף סרטונים, פודקאסטים ומאמרים אמיתיים לכל שלב, או שאפשר להגדיר את אבני הדרך לבד, בלי חיבור לאינטרנט.",
+    "קבלו קורס שמותאם לכם: הבינה המלאכותית מציעה סרטונים, פודקאסטים ומאמרים לכל שלב. אפשר גם לבנות קורס בעצמכם, בלי אינטרנט.",
   planWithAi: "תכנון עם סוכן בינה מלאכותית",
   planWithAiHint: "יצירת תכנית לימודים מסודרת בשניות",
   topicLabel: "איזה נושא תרצו לשלוט בו?",
@@ -115,19 +114,19 @@ export const he: Strings = {
   typeVideoOnly: "סרטונים בלבד",
   backgroundLabel: "הידע והרקע שלכם",
   backgroundPlaceholder: "למשל: אני מפתח Python ומכיר מחלקות, פונקציות והקלדה דינמית",
-  autoSchedule: "תזמון אוטומטי בלוח השנה",
+  autoSchedule: "להכניס את השלבים ללוח השנה",
   drafting: "הסוכן מנסח את הקורס...",
   generate: "יצירת תכנית לימוד מותאמת",
   generationFailedTitle: "היצירה באמצעות בינה מלאכותית נכשלה",
   generationFailedFallback: "היצירה נכשלה.",
   generationTip:
-    "✨ טיפ: אפשר לבנות קורס ידנית, בלי מפתחות API, בלשונית ״בניית קורס ידנית״ בתפריט הצד.",
-  workspaceStatus: "מצב סביבת העבודה",
+    "✨ טיפ: אפשר לבנות קורס ידנית, בלי מפתחות API, בלשונית ״בניית קורס בעצמכם״ בתפריט הצד.",
+  workspaceStatus: "ההתקדמות שלכם",
   myCourses: "הקורסים שלי",
   completedSteps: "שלבים שהושלמו",
   courseLibrary: "ספריית קורסים",
   loadedCount: (n) => `${n} נטענו`,
-  emptyDeck: "ספריית הלימוד שלך ריקה.",
+  emptyDeck: "עוד אין לכם קורסים.",
   emptyDeckHint: "צרו קורס בעזרת בינה מלאכותית למעלה, או בנו אחד ידנית בלי אינטרנט!",
   stepsCount: (n) => (n === 1 ? "שלב אחד" : `${n} שלבים`),
   perLesson: (duration) => `${duration} לשיעור`,
@@ -143,6 +142,7 @@ export const he: Strings = {
   exportSaved: "נשמר. פתחו את Az Kavanu, ואז הגדרות, ואז ״ייבוא מסלול StepByLearn״.",
   exportNeedsBrowser:
     "אפליקציית האנדרואיד עוד לא יכולה לשמור קבצים. פתחו את StepByLearn בדפדפן עם אותו סנכרון ל-Google Drive, ושמרו את הקובץ שם.",
+  exportMenu: "ייצוא",
   exportForAzKavanu: "ייצוא ל-Az Kavanu",
   curriculumProgression: "מהלך הלימודים",
   typeNames: { text: "טקסט", video: "סרטון", podcast: "פודקאסט" },
@@ -254,7 +254,7 @@ export const he: Strings = {
   finalizeCourse: "סיום יצירת הקורס",
   constructCourse: "יצירת הקורס וטעינתו (עובד גם בלי אינטרנט)",
   firstStepTitle: "היכרות והכנה",
-  firstStepDescription: "היכרות עם המושגים המרכזיים והכנת סביבת העבודה.",
+  firstStepDescription: "היכרות עם הרעיונות המרכזיים והכנות.",
   calendarTitle: "לוח לימודים באפליקציה",
   calendarIntro:
     "תזמנו את אבני הדרך של הקורסים, עקבו אחרי יעדי הלימוד, והישארו בקצב גם בלי חיבור לרשת.",
@@ -275,7 +275,7 @@ export const he: Strings = {
   schedule: "תזמון",
   noCoursesShort: "אין קורסים פעילים עדיין.",
   proTip: "💡 טיפ",
-  proTipBody: "לחצו על כל יום בלוח כדי לפתוח את עורך השיבוץ ולתכנן אבני דרך בעצמכם.",
+  proTipBody: "לחצו על יום בלוח כדי לבחור איזה שלב ללמוד בו.",
   autoScheduled: (title) => `״${title}״ נמצא בלוח שלכם.`,
   replaceDatesBody:
     "לשלבים שעוד לא הושלמו בקורס הזה כבר יש תאריכים, והם יוחלפו. שלבים שהושלמו שומרים על התאריך שלהם.",
@@ -285,11 +285,11 @@ export const he: Strings = {
   openStep: "פתיחת השלב",
   insightsTitle: "תובנות הלמידה שלי",
   insightsIntro: "תמונה ברורה של הרגלי הלימוד שלכם ושל סוגי התוכן שלמדתם.",
-  totalRoadmaps: "סך המסלולים",
+  totalRoadmaps: "סך הקורסים",
   completedCourses: (n) => `${n} הושלמו`,
   lessonsCompleted: "שיעורים שהושלמו",
   scheduledTotal: (n) => `${n} בלוח השנה`,
-  workspaceCompletion: "השלמת סביבת העבודה",
+  workspaceCompletion: "כמה כבר הושלם",
   completedMediums: "סוגי תוכן שהושלמו",
   mediumNames: { text: "מדריכים כתובים", podcast: "פודקאסטים", video: "הרצאות בווידאו" },
   lessonsCount: (n) => (n === 1 ? "שיעור אחד" : `${n} שיעורים`),

@@ -58,7 +58,7 @@ const TYPE_PILL_CLASS: Record<ContentType, string> = {
 const ICON_BUTTON_CLASS =
   "p-2 rounded-lg transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-40";
 
-/** The Active Study Desk: step list on the left, tabbed workspace on the right. */
+/** The Study Desk: step list on the left, tabbed workspace on the right. */
 export function StudyView({
   path,
   selectedStepId,
@@ -163,14 +163,6 @@ export function StudyView({
           {path.description && (
             <p className="text-[11px] text-slate-400 leading-relaxed">{path.description}</p>
           )}
-          <button
-            id="export_az_kavanu_btn"
-            onClick={exportForAzKavanu}
-            className="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
-          >
-            <Download className="h-3 w-3" />
-            <span>{t.exportForAzKavanu}</span>
-          </button>
         </div>
 
         <h3 className="font-bold text-xs text-slate-400 uppercase tracking-wider font-mono">
@@ -248,6 +240,20 @@ export function StudyView({
           <Plus className="h-3.5 w-3.5" />
           <span>{t.addStudyStep}</span>
         </button>
+
+        <details className="mt-3 text-xs text-slate-400">
+          <summary id="export_menu" className="cursor-pointer py-1 hover:text-slate-200">
+            {t.exportMenu}
+          </summary>
+          <button
+            id="export_az_kavanu_btn"
+            onClick={exportForAzKavanu}
+            className="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+          >
+            <Download className="h-3 w-3" />
+            <span>{t.exportForAzKavanu}</span>
+          </button>
+        </details>
       </div>
 
       {showAddStep && (

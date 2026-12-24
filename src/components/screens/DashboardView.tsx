@@ -56,7 +56,7 @@ async function autoSchedule(path: LearningPath): Promise<void> {
   });
 }
 
-/** The Workspace Planner: AI generation form plus the course library. */
+/** The home screen: what to study today, the AI generation form plus the course library. */
 export function DashboardView({
   paths,
   hasKey,
@@ -198,9 +198,6 @@ export function DashboardView({
           <Sparkles className="h-40 w-40 text-blue-500" />
         </div>
         <div className="max-w-xl space-y-3 relative z-10">
-          <span className="text-[11px] font-mono tracking-widest bg-blue-500/20 border border-blue-500/30 text-blue-300 px-3 py-1 rounded-full uppercase">
-            {t.heroBadge}
-          </span>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             {t.heroTitle}
           </h2>
