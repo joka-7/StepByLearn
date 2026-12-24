@@ -208,12 +208,11 @@ export const fr: Strings = {
   saving: "Enregistrement…",
   saveChanges: "Enregistrer les modifications",
   stepNotFound: "Étape à mettre à jour introuvable ; elle a peut-être été supprimée.",
-  agentCameBack: "Voici ce que l'agent a renvoyé",
+  agentCameBack: "Voici ce que l'agent propose. Rien n'est encore enregistré.",
   noLinkCameBack: "Aucun lien de support n'a été renvoyé.",
   verifyLinkHint:
     "Ouvrez le lien ci-dessus pour vérifier qu'il est correct avant de lui faire confiance : les liens proposés par l'IA ne sont pas vérifiés. S'il est encore faux, réessayez avec une consigne plus précise (par exemple, nommez la source voulue).",
   tryAgain: "Réessayer",
-  done: "Terminé",
   whatsWrong: "Qu'est-ce qui ne va pas dans cette étape ?",
   whatsWrongPlaceholder:
     "p. ex. Le lien de la vidéo est mort ; trouve une vraie vidéo YouTube qui traite vraiment du sujet",

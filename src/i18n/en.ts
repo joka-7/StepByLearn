@@ -208,12 +208,11 @@ export const en = {
   saving: "Saving…",
   saveChanges: "Save Changes",
   stepNotFound: "Could not find the step to update — it may have been deleted.",
-  agentCameBack: "Here's what the agent came back with",
+  agentCameBack: "Here's what the agent suggests. Nothing is saved yet.",
   noLinkCameBack: "No material link came back.",
   verifyLinkHint:
     "Open the link above to confirm it's actually right before trusting it — AI-suggested links aren't verified to be live. If it's still wrong, try again with a more specific instruction (e.g. name the exact source you want).",
   tryAgain: "Try Again",
-  done: "Done",
   whatsWrong: "What's wrong with this step?",
   whatsWrongPlaceholder:
     "e.g. The video link is dead — find a real YouTube video that actually covers this",

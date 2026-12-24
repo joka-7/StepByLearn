@@ -16,7 +16,8 @@ import {
   parseStepsReply,
   saveCourse,
   fixStepPromptForChatApp,
-  replaceStepFromReply,
+  applyStepFix,
+  parseStepFix,
   syllabusPromptForChatApp,
 } from "./generation";
 
@@ -118,22 +119,25 @@ describe("appending a pasted steps reply", () => {
   });
 });
 
-describe("replaceStepFromReply", () => {
-  it("swaps in the corrected content but keeps the step's identity and progress", async () => {
+describe("applyStepFix", () => {
+  it("swaps in the corrected content but keeps the step's identity and progress, not its old explanation", async () => {
     const path = await savedCourse();
     const original = path.steps[0];
     if (!original) throw new Error("fixture has a step");
 
-    const updated = await replaceStepFromReply(
+    await saveExplanation(path, original, { summary: "old", linkNotes: [], extraLinks: [] });
+
+    const updated = await applyStepFix(
       path,
       original,
-      JSON.stringify({ steps: [step("Fixed")] }),
+      parseStepFix(JSON.stringify({ steps: [step("Fixed")] })),
     );
 
     const fixed = updated?.steps[0];
     expect(fixed?.id).toBe(original.id);
     expect(fixed?.title).toBe("Fixed");
     expect(fixed?.status).toBe(original.status);
+    expect(fixed?.explanation).toBeUndefined();
   });
 });
 
@@ -150,6 +154,10 @@ describe("saveCourse with only the approved steps", () => {
 });
 
 describe("prompts for a chat app", () => {
+  it("does not pass off a hand-built course's placeholder as the learner's background", async () => {
+    expect(additionalStepsPromptForChatApp(await savedCourse(), "")).not.toContain("background:");
+  });
+
   it("put the system instruction first and ask for the app language", async () => {
     const path = await savedCourse();
     const first = path.steps[0];
