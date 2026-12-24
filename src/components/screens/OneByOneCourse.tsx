@@ -64,7 +64,7 @@ export function OneByOneCourse({ topic, difficulty, options, viaApi, onFinished 
   }
 
   function candidateFromReply(raw: string): StepCandidate {
-    return built ? nextCandidate(built, parseStepsReply(raw)) : firstCandidate(raw);
+    return built ? nextCandidate(built, parseStepsReply(raw).steps) : firstCandidate(raw);
   }
 
   async function candidateFromApi(avoidTitles: readonly string[]): Promise<StepCandidate> {
@@ -78,7 +78,7 @@ export function OneByOneCourse({ topic, difficulty, options, viaApi, onFinished 
           setBuilt(await saveCourse({ ...draft, steps: [step] }, topic, options, modelName)),
       };
     }
-    return nextCandidate(built, await requestStepDrafts(built, "", locale, extras));
+    return nextCandidate(built, (await requestStepDrafts(built, "", locale, extras)).steps);
   }
 
   return (

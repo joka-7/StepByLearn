@@ -88,13 +88,28 @@ describe("saving a pasted course reply", () => {
   });
 });
 
+describe("a reply that stops early", () => {
+  it("keeps the steps that arrived and says that more may be missing", () => {
+    const course = parseCourseReply(COURSE_REPLY.slice(0, -60));
+    const steps = parseStepsReply(
+      JSON.stringify({ steps: [step("One"), step("Two")] }).slice(0, -60),
+    );
+
+    expect(course.steps[0]?.title).toBe("Ownership");
+    expect(course.cutOff).toBe(true);
+    expect(steps.steps[0]?.title).toBe("One");
+    expect(steps.cutOff).toBe(true);
+    expect(parseCourseReply(COURSE_REPLY).cutOff).toBe(false);
+  });
+});
+
 describe("appending a pasted steps reply", () => {
   it("appends the replied steps after the existing ones", async () => {
     const path = await savedCourse();
 
     const added = await appendDrafts(
       path,
-      parseStepsReply(JSON.stringify({ steps: [step("Two")] })),
+      parseStepsReply(JSON.stringify({ steps: [step("Two")] })).steps,
     );
 
     expect(added.map((s) => s.orderIndex)).toEqual([1]);

@@ -10,6 +10,7 @@ import {
   healAndValidate,
   healAndValidateExplanation,
   healAndValidateSteps,
+  isCutOff,
 } from "../ai/jsonHealer";
 import {
   CHAT_SYSTEM_INSTRUCTION,
@@ -85,6 +86,17 @@ export interface StepRequestExtras {
   avoidTitles?: readonly string[];
 }
 
+/** A drafted course, and whether the reply stopped early so that later steps may be missing. */
+export interface CourseReply extends SyllabusDraft {
+  cutOff: boolean;
+}
+
+/** Drafted steps, and whether the reply stopped early so that later ones may be missing. */
+export interface StepsReply {
+  steps: SyllabusStepDraft[];
+  cutOff: boolean;
+}
+
 function syllabusOptions(options: GeneratePathOptions, extras: StepRequestExtras) {
   return { ...options, ...extras };
 }
@@ -95,11 +107,13 @@ export async function requestCourseDraft(
   difficulty: Difficulty,
   options: GeneratePathOptions,
   extras: StepRequestExtras = {},
-): Promise<SyllabusDraft> {
+  signal?: AbortSignal,
+): Promise<CourseReply> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
     buildSyllabusPrompt(topic, difficulty, syllabusOptions(options, extras)),
     SYSTEM_INSTRUCTION,
+    signal,
   );
   return parseCourseReply(raw);
 }
@@ -115,8 +129,8 @@ export function syllabusPromptForChatApp(
 }
 
 /** Read a model's raw reply (from the API or pasted from a chat app) as a course; throws if unusable. */
-export function parseCourseReply(raw: string): SyllabusDraft {
-  return healAndValidate(raw);
+export function parseCourseReply(raw: string): CourseReply {
+  return { ...healAndValidate(raw), cutOff: isCutOff(raw) };
 }
 
 /** Save a drafted course. `draft.steps` is what gets saved, so a caller may pass only the approved ones. */
@@ -175,7 +189,7 @@ export async function requestStepDrafts(
   instruction: string,
   language?: Locale,
   extras: StepRequestExtras = {},
-): Promise<SyllabusStepDraft[]> {
+): Promise<StepsReply> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
     additionalStepsPrompt(path, instruction, language, extras),
@@ -195,8 +209,8 @@ export function additionalStepsPromptForChatApp(
 }
 
 /** Read a raw reply as a list of steps; throws if unusable. */
-export function parseStepsReply(raw: string): SyllabusStepDraft[] {
-  return healAndValidateSteps(raw);
+export function parseStepsReply(raw: string): StepsReply {
+  return { steps: healAndValidateSteps(raw), cutOff: isCutOff(raw) };
 }
 
 /** Add drafted steps at the end of the course and save them. */

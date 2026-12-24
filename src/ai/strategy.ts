@@ -7,8 +7,8 @@
  */
 
 export interface AIStrategy {
-  /** Send a prompt (with a system instruction) and return the raw text reply. */
-  generateText(prompt: string, system: string): Promise<string>;
+  /** Send a prompt (with a system instruction) and return the raw text reply; `signal` cancels it. */
+  generateText(prompt: string, system: string, signal?: AbortSignal): Promise<string>;
 }
 
 export class MissingApiKeyError extends Error {

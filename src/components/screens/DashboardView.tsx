@@ -24,6 +24,7 @@ import {
   requestCourseDraft,
   saveCourse,
   syllabusPromptForChatApp,
+  type CourseReply,
 } from "../../services/generation";
 import { ExternalAiPanel } from "../ui/ExternalAiPanel";
 import { StepReviewList } from "../ui/StepReviewList";
@@ -109,7 +110,8 @@ export function DashboardView({
   }
 
   /** A drafted course is saved at once, or shown for review first, as the learner chose. */
-  async function handleDraft(draft: SyllabusDraft, modelName: string) {
+  async function handleDraft(draft: CourseReply, modelName: string) {
+    if (draft.cutOff) showToast({ message: t.replyCutOff, tone: "error" });
     if (delivery === "review") {
       setFlow({ kind: "review", draft, modelName });
       return;
