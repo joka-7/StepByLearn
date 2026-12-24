@@ -117,7 +117,7 @@ export function StepExplanationPanel({ path, step, hasKey, aiMode, onNeedKey }: 
               </ul>
             </div>
           )}
-          <p className="text-[10px] text-slate-500">{t.explainDisclaimer}</p>
+          <p className="text-[11px] text-slate-500">{t.explainDisclaimer}</p>
         </div>
       )}
 

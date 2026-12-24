@@ -135,9 +135,11 @@ export function StudyView({
             const done = step.status === "done";
 
             return (
-              <div
+              <button
+                type="button"
                 key={step.id}
-                className={`relative flex items-start gap-3 p-3 cursor-pointer transition-all rounded-xl ${
+                aria-current={isActive ? "step" : undefined}
+                className={`w-full text-start relative flex items-start gap-3 p-3 cursor-pointer transition-all rounded-xl ${
                   isActive ? "bg-slate-800/60" : ""
                 }`}
                 onClick={() => {
@@ -145,7 +147,7 @@ export function StudyView({
                   setShowListOnMobile(false);
                 }}
               >
-                <div
+                <span
                   className={`relative z-10 h-8 w-8 rounded-full flex items-center justify-center shrink-0 border-2 ${
                     done
                       ? "bg-blue-600 border-blue-600 text-white"
@@ -161,28 +163,28 @@ export function StudyView({
                   ) : (
                     TYPE_ICONS[step.type]
                   )}
-                </div>
+                </span>
 
-                <div className="space-y-1 min-w-0 flex-1 pt-1">
-                  <p
+                <span className="flex flex-col items-start gap-1 min-w-0 flex-1 pt-1">
+                  <span
                     className={`text-xs font-bold leading-snug ${isActive ? "text-white" : "text-slate-300"}`}
                   >
                     {idx + 1}. {step.title}
-                  </p>
+                  </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full capitalize ${TYPE_PILL_CLASS[step.type]}`}
+                    className={`inline-flex items-center gap-1 text-[11px] font-mono uppercase px-1.5 py-0.5 rounded-full capitalize ${TYPE_PILL_CLASS[step.type]}`}
                   >
                     {TYPE_ICONS[step.type]}
                     {t.typeNames[step.type]}
                   </span>
                   {step.scheduledDate && (
-                    <div className="flex items-center gap-1 text-[9px] text-slate-500 font-mono">
+                    <span className="flex items-center gap-1 text-[11px] text-slate-500 font-mono">
                       <CalendarIcon className="h-2.5 w-2.5" />
                       <span>{t.scheduledOn(step.scheduledDate)}</span>
-                    </div>
+                    </span>
                   )}
-                </div>
-              </div>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -266,7 +268,7 @@ export function StudyView({
                 {activeStep.keyConcepts.map((concept, i) => (
                   <span
                     key={i}
-                    className="text-[10px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800/80"
+                    className="text-[11px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800/80"
                   >
                     <bdi>#{concept}</bdi>
                   </span>
