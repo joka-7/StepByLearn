@@ -15,6 +15,9 @@ interface Props {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** The open dialogs, bottom first. Only the top one reacts to the keyboard. */
+const openPanels: (HTMLElement | null)[] = [];
+
 /**
  * Accessible modal shell: dialog semantics, Escape to close, focus moved in on
  * open, Tab kept inside, and focus returned to the opener on close.
@@ -33,8 +36,10 @@ export function Modal({ title, onRequestClose, children, widthClass = "max-w-lg"
     const panel = panelRef.current;
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? panel)?.focus();
+    openPanels.push(panel);
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (openPanels.at(-1) !== panel) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onRequestCloseRef.current();
@@ -57,6 +62,7 @@ export function Modal({ title, onRequestClose, children, widthClass = "max-w-lg"
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      openPanels.splice(openPanels.indexOf(panel), 1);
       opener?.focus();
     };
   }, []);
