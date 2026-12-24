@@ -204,6 +204,15 @@ export const en = {
   resourceUrlPlaceholder: "Resource URL",
   removeResource: "Remove resource",
   stepSaveFailed: "Could not save the step. Check the free space on this device and try again.",
+  scheduleTitle: (title: string) => `Schedule "${title}"`,
+  scheduleStart: "First step on",
+  scheduleInterval: "Days from one step to the next",
+  scheduleDaysOff: "Days off",
+  weekendNames: {
+    none: "None, every day counts",
+    "fri-sat": "Friday and Saturday",
+    "sat-sun": "Saturday and Sunday",
+  },
   saveFailed: "Could not save. Check the free space on this device and try again.",
   useFix: "Use this step",
   saving: "Saving…",
@@ -255,18 +264,18 @@ export const en = {
   noActiveCourses: "No active courses loaded to assign milestones.",
   closeScheduler: "Close Scheduler",
   autoScheduleCourse: "Auto-Schedule Course",
-  autoScheduleHint: "Want to auto-schedule study dates sequentially starting from tomorrow?",
+  autoScheduleHint:
+    "Give every unfinished step of a course a date. You choose the start, the pace and the days off.",
   selectCourseToSchedule: "Select Course to Auto-Schedule:",
   schedule: "Schedule",
   noCoursesShort: "No active courses yet.",
   proTip: "💡 Pro Tip",
   proTipBody:
     "Click on any calendar day block to open the assignment editor and plan custom milestones manually.",
-  autoScheduled: (title: string) => `"${title}" is on your calendar, one step a day from tomorrow.`,
+  autoScheduled: (title: string) => `"${title}" is on your calendar.`,
   // Analytics
-  replaceDatesTitle: "Replace the dates already set?",
   replaceDatesBody:
-    "Unfinished steps of this course already have dates. Auto-scheduling gives them new ones, one step a day from tomorrow. Finished steps keep theirs.",
+    "Unfinished steps of this course already have dates. They will get new ones. Finished steps keep theirs.",
   replaceDatesConfirm: "Replace dates",
   onThisDay: "On this day:",
   takeOffCalendar: "Take off the calendar",

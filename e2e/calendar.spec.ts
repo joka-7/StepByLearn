@@ -24,6 +24,7 @@ test("auto-scheduling asks before replacing dates and never moves a finished ste
 
   await schedule.click();
   await page.getByRole("dialog").getByRole("button", { name: "Replace dates" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: "on your calendar" })).toBeVisible();
   expect(datesOf(await storedRows(page))).toEqual(["2026-01-05", tomorrowLocalISODate()]);
 });
@@ -87,4 +88,20 @@ test("a course built one step at a time is on the calendar even if it is never f
   await page.reload();
 
   expect(datesOf(await storedRows(page))).toEqual([tomorrowLocalISODate()]);
+});
+
+test("a course can be scheduled from a chosen day, at a chosen pace, with Friday and Saturday off", async ({
+  page,
+}) => {
+  await openWith(page, [storedCourse("c", [storedStep("a"), storedStep("b"), storedStep("d")])]);
+  await page.locator("#nav_btn_calendar").click();
+  await page.getByRole("button", { name: /Course c.*Schedule/ }).click();
+
+  await page.locator("#schedule_start_input").fill("2027-01-06");
+  await page.locator("#schedule_interval_input").fill("2");
+  await page.locator("#schedule_weekend_select").selectOption("fri-sat");
+  await page.getByRole("dialog").getByRole("button", { name: "Schedule" }).click();
+
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(datesOf(await storedRows(page))).toEqual(["2027-01-06", "2027-01-10", "2027-01-12"]);
 });

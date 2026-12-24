@@ -1,12 +1,12 @@
 import { BookOpen, CalendarIcon, CalendarRange, CalendarX, Info, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
-import { firstOfMonthOffset, tomorrowLocalISODate } from "../../domain/dates";
+import { firstOfMonthOffset } from "../../domain/dates";
 import type { LearningPath, PathStep } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
-import { hasDatesToReplace, schedulePath, scheduleStep } from "../../services/calendar";
-import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { schedulePath, scheduleStep, type ScheduleOptions } from "../../services/calendar";
 import { useToast } from "../ui/toast";
+import { ScheduleDialog } from "./ScheduleDialog";
 
 interface Props {
   paths: LearningPath[];
@@ -32,7 +32,7 @@ export function CalendarView({ paths, onOpenStep }: Props) {
   const { t, locale } = useI18n();
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [pathToReschedule, setPathToReschedule] = useState<LearningPath | null>(null);
+  const [pathToSchedule, setPathToSchedule] = useState<LearningPath | null>(null);
   const showToast = useToast();
 
   function changeMonth(direction: number) {
@@ -72,23 +72,16 @@ export function CalendarView({ paths, onOpenStep }: Props) {
     );
   }
 
-  async function autoSchedule(path: LearningPath) {
-    setPathToReschedule(null);
+  async function autoSchedule(path: LearningPath, options: ScheduleOptions): Promise<boolean> {
+    let saved = false;
     await saveOrTell(
-      () =>
-        schedulePath(path.id, {
-          startDate: tomorrowLocalISODate(),
-          daysBetween: 1,
-          skipWeekends: false,
-          milestoneEvery: 0,
-        }),
-      () => showToast({ message: t.autoScheduled(path.title) }),
+      () => schedulePath(path.id, options),
+      () => {
+        saved = true;
+        showToast({ message: t.autoScheduled(path.title) });
+      },
     );
-  }
-
-  function handleAutoSchedule(path: LearningPath) {
-    if (hasDatesToReplace(path.steps)) setPathToReschedule(path);
-    else void autoSchedule(path);
+    return saved;
   }
 
   const itemsOnSelectedDay = selectedDay ? (scheduleMap[selectedDay] ?? []) : [];
@@ -335,7 +328,7 @@ export function CalendarView({ paths, onOpenStep }: Props) {
                     {paths.map((path) => (
                       <button
                         key={path.id}
-                        onClick={() => handleAutoSchedule(path)}
+                        onClick={() => setPathToSchedule(path)}
                         className="w-full p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-[11px] font-mono text-slate-300 text-start truncate flex justify-between items-center"
                       >
                         <span className="truncate">{path.title}</span>
@@ -361,15 +354,12 @@ export function CalendarView({ paths, onOpenStep }: Props) {
         </div>
       </div>
 
-      {pathToReschedule && (
-        <ConfirmDialog
-          title={t.replaceDatesTitle}
-          confirmLabel={t.replaceDatesConfirm}
-          onConfirm={() => void autoSchedule(pathToReschedule)}
-          onCancel={() => setPathToReschedule(null)}
-        >
-          {t.replaceDatesBody}
-        </ConfirmDialog>
+      {pathToSchedule && (
+        <ScheduleDialog
+          path={pathToSchedule}
+          onSchedule={(options) => autoSchedule(pathToSchedule, options)}
+          onClose={() => setPathToSchedule(null)}
+        />
       )}
     </motion.div>
   );

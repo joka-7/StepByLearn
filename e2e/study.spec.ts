@@ -160,7 +160,9 @@ test("deleting, scheduling and approving steps also report a failed save", async
 
   await page.locator("#nav_btn_calendar").click();
   await page.getByRole("button", { name: /Course c.*Schedule/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Schedule" }).click();
   await expect(alert).toBeVisible();
+  await page.keyboard.press("Escape");
   await dismiss.click();
 
   await page.locator("#nav_btn_dashboard").click();

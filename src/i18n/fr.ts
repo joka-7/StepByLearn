@@ -204,6 +204,15 @@ export const fr: Strings = {
   removeResource: "Retirer la ressource",
   stepSaveFailed:
     "Impossible d'enregistrer l'étape. Vérifiez l'espace libre sur cet appareil et réessayez.",
+  scheduleTitle: (title) => `Planifier « ${title} »`,
+  scheduleStart: "Première étape le",
+  scheduleInterval: "Jours entre deux étapes",
+  scheduleDaysOff: "Jours de repos",
+  weekendNames: {
+    none: "Aucun, tous les jours comptent",
+    "fri-sat": "Vendredi et samedi",
+    "sat-sun": "Samedi et dimanche",
+  },
   saveFailed: "L'enregistrement a échoué. Vérifiez l'espace libre sur cet appareil et réessayez.",
   useFix: "Utiliser cette étape",
   saving: "Enregistrement…",
@@ -255,18 +264,16 @@ export const fr: Strings = {
   closeScheduler: "Fermer le planificateur",
   autoScheduleCourse: "Planifier un cours automatiquement",
   autoScheduleHint:
-    "Voulez-vous planifier automatiquement des dates d'étude à la suite, à partir de demain ?",
+    "Donnez une date à chaque étape non terminée d'un cours. Vous choisissez le début, le rythme et les jours de repos.",
   selectCourseToSchedule: "Choisissez le cours à planifier :",
   schedule: "Planifier",
   noCoursesShort: "Aucun cours actif pour l'instant.",
   proTip: "💡 Astuce",
   proTipBody:
     "Cliquez sur un jour du calendrier pour ouvrir l'éditeur d'affectation et planifier vos jalons à la main.",
-  autoScheduled: (title) =>
-    `« ${title} » est dans votre calendrier, une étape par jour à partir de demain.`,
-  replaceDatesTitle: "Remplacer les dates déjà fixées ?",
+  autoScheduled: (title) => `« ${title} » est dans votre calendrier.`,
   replaceDatesBody:
-    "Des étapes non terminées de ce cours ont déjà une date. La planification automatique leur en donne une nouvelle, une étape par jour à partir de demain. Les étapes terminées gardent la leur.",
+    "Des étapes non terminées de ce cours ont déjà une date, qui sera remplacée. Les étapes terminées gardent la leur.",
   replaceDatesConfirm: "Remplacer les dates",
   onThisDay: "Ce jour-là :",
   takeOffCalendar: "Retirer du calendrier",

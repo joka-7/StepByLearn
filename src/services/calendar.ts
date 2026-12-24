@@ -9,21 +9,31 @@ import { toLocalISODate } from "../domain/dates";
 import type { LearningPath, PathStep } from "../domain/types";
 import { updatePath, updateStep } from "../repositories/pathRepository";
 
+/** The days off a learner can keep free. Israel's weekend is Friday and Saturday. */
+export const WEEKENDS = ["none", "fri-sat", "sat-sun"] as const;
+export type Weekend = (typeof WEEKENDS)[number];
+
+const DAYS_OFF: Record<Weekend, readonly number[]> = {
+  none: [],
+  "fri-sat": [5, 6],
+  "sat-sun": [6, 0],
+};
+
 export interface ScheduleOptions {
   /** First step's date (YYYY-MM-DD). */
   startDate: string;
   /** Calendar days between consecutive steps. */
   daysBetween: number;
-  /** Skip Saturdays and Sundays when true. */
-  skipWeekends: boolean;
+  /** Days to leave free. */
+  weekend: Weekend;
   /** Mark every Nth step (1-based) as a milestone; 0 disables. */
   milestoneEvery: number;
 }
 
-/** Advance to the next weekday if the given date lands on a weekend. */
-function nextWeekday(date: Date): Date {
+/** The given date, or the first one after it that is not a day off. */
+function nextStudyDay(date: Date, weekend: Weekend): Date {
   const result = new Date(date);
-  while (result.getDay() === 0 || result.getDay() === 6) {
+  while (DAYS_OFF[weekend].includes(result.getDay())) {
     result.setDate(result.getDate() + 1);
   }
   return result;
@@ -61,20 +71,19 @@ function validate(options: ScheduleOptions): void {
  */
 export function assignDates(steps: readonly PathStep[], options: ScheduleOptions): PathStep[] {
   validate(options);
-  let cursor = new Date(`${options.startDate}T00:00:00`);
-  if (options.skipWeekends) cursor = nextWeekday(cursor);
+  let cursor = nextStudyDay(new Date(`${options.startDate}T00:00:00`), options.weekend);
 
   return steps.map((step, index) => {
     const position = index + 1;
     const isMilestone = options.milestoneEvery > 0 && position % options.milestoneEvery === 0;
     if (step.status === "done") return { ...step, isMilestone };
     const scheduled = { ...step, scheduledDate: toLocalISODate(cursor), isMilestone };
-    cursor = new Date(
+    const next = new Date(
       cursor.getFullYear(),
       cursor.getMonth(),
       cursor.getDate() + options.daysBetween,
     );
-    if (options.skipWeekends) cursor = nextWeekday(cursor);
+    cursor = nextStudyDay(next, options.weekend);
     return scheduled;
   });
 }
