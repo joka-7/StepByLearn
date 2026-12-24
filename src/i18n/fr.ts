@@ -79,7 +79,10 @@ export const fr: Strings = {
 
   settings: "Réglages",
   settingsIntro:
-    "Les clés restent uniquement dans ce navigateur (localStorage) et sont envoyées directement à l'API du fournisseur, jamais à un serveur StepByLearn, car il n'y en a pas.",
+    "Les clés restent uniquement dans ce navigateur et sont envoyées directement à l'API du fournisseur, jamais à un serveur StepByLearn, car il n'y en a pas.",
+  keysThisTabOnly: "Oublier mes clés à la fermeture de cet onglet",
+  keysThisTabOnlyHelp:
+    "Plus sûr sur un ordinateur partagé. Il faudra les saisir à nouveau la prochaine fois.",
   language: "Langue",
   linkGithub: "GitHub",
   linkSite: "Site",

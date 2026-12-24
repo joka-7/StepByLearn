@@ -2,7 +2,7 @@
  * The Content-Security-Policy for the production build.
  *
  * Why it matters here: the app keeps AI provider keys and a Google Drive token
- * in localStorage, so the worst outcome of an injected script is sending them
+ * in browser storage, so the worst outcome of an injected script is sending them
  * somewhere. This policy forbids inline and eval'd script, which stops most
  * injection, and lets the page talk only to the hosts below. That narrows where
  * stolen keys could go but does not close it: the allowed hosts (the Google
