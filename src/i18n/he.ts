@@ -58,7 +58,7 @@ export const he: Strings = {
   reconnectDrive: "התחברות מחדש ל-Google Drive",
   connectDrive: "התחברות ל-Google Drive",
   deleteMySyncedData: "מחיקת הנתונים המסונכרנים שלי",
-  providerSettings: "הגדרות ספק",
+  providerSettings: "הגדרות",
   syncedToDrive: "מסונכרן ל-Google Drive שלך",
   offlineSupported: "עובד גם בלי אינטרנט",
   noKeySet: "לא הוגדר מפתח",
@@ -138,7 +138,6 @@ export const he: Strings = {
     "מנתחים את הנושא והידע הקודם שלכם...",
     "מנסחים אבני דרך ולוח זמנים...",
     "מחפשים סרטונים, פודקאסטים ומאמרים אמיתיים לכל שלב...",
-    "בודקים שהקישורים מובילים למקורות מוכרים ויציבים...",
     "מסדרים את תכנית הלימוד ותאריכי הלוח...",
   ],
   exportSaved: "נשמר. פתחו את Az Kavanu, ואז הגדרות, ואז ״ייבוא מסלול StepByLearn״.",
@@ -304,7 +303,7 @@ export const he: Strings = {
   externalApply: "שימוש בתשובה הזו",
   externalInvalidHint:
     "הדביקו את כל התשובה. אם זה עדיין נכשל, בקשו מה-AI לשלוח רק את ה-JSON, בלי שום דבר מסביב.",
-  deliveryLabel: "איך הצעדים מהבינה המלאכותית מגיעים",
+  deliveryLabel: "איך השלבים מהבינה המלאכותית מגיעים",
   deliveryNames: { all: "הכול בבת אחת", review: "בדיקה לפני שמירה", one: "אחד אחד" },
   deliveryHelp: {
     all: "השלבים של ה-AI נשמרים מיד.",

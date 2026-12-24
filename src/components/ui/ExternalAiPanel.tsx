@@ -6,11 +6,17 @@ import { useI18n } from "../../i18n/context";
 import { describeError } from "../../i18n/errors";
 
 interface Props {
-  /** The full request for the chat app; shown, copied and, where the app supports it, pre-filled. */
+  /** The full request for the chat app; shown, and copied when an app is opened. */
   prompt: string;
   /** Turns the pasted reply into saved data; throws if the reply cannot be used. */
   onReply: (rawReply: string) => Promise<void>;
 }
+
+/**
+ * The apps to offer. The "Google AI Mode" entry only works with the question in
+ * its address, which this panel avoids (see the links below).
+ */
+const CHAT_APPS = Object.values(EXTERNAL_CHAT_PROVIDERS).filter(({ id }) => id !== "gemini");
 
 /** Best-effort clipboard copy — never throws (permissions/non-secure context). */
 function copyToClipboard(text: string): Promise<boolean> {
@@ -65,10 +71,12 @@ export function ExternalAiPanel({ prompt, onReply }: Props) {
           <span>{copied ? t.externalCopied : t.externalCopyPrompt}</span>
         </button>
         <span>{t.externalOpen}</span>
-        {Object.values(EXTERNAL_CHAT_PROVIDERS).map((provider) => (
+        {CHAT_APPS.map((provider) => (
+          // Plain address, prompt on the clipboard: a prompt in the address would leave the
+          // learner's background in browser history and in the site's request logs.
           <a
             key={provider.id}
-            href={provider.buildUrl ? provider.buildUrl(prompt) : provider.homeUrl}
+            href={provider.homeUrl}
             target="_blank"
             rel="noreferrer"
             onClick={() => void copyPrompt()}
@@ -83,6 +91,7 @@ export function ExternalAiPanel({ prompt, onReply }: Props) {
         <summary className="cursor-pointer select-none">{t.externalShowPrompt}</summary>
         <textarea
           readOnly
+          aria-label={t.externalShowPrompt}
           dir="auto"
           value={prompt}
           rows={6}
@@ -102,7 +111,7 @@ export function ExternalAiPanel({ prompt, onReply }: Props) {
       {error && (
         <div role="alert" className="text-xs text-rose-300 space-y-0.5">
           <p className="font-semibold">{error}</p>
-          <p className="text-[10px] text-rose-400/90">{t.externalInvalidHint}</p>
+          <p className="text-[11px] text-rose-400/90">{t.externalInvalidHint}</p>
         </div>
       )}
     </div>

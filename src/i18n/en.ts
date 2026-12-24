@@ -62,7 +62,7 @@ export const en = {
   reconnectDrive: "Reconnect Google Drive",
   connectDrive: "Connect Google Drive",
   deleteMySyncedData: "Delete my synced data",
-  providerSettings: "Provider Settings",
+  providerSettings: "Settings",
   syncedToDrive: "Synced to your Google Drive",
   offlineSupported: "Offline mode fully supported",
   noKeySet: "No key set",
@@ -145,7 +145,6 @@ export const en = {
     "Analyzing your target topic & previous knowledge...",
     "Drafting structured milestones & timeline constraints...",
     "Sourcing real videos, podcasts, and articles per step...",
-    "Cross-checking links against well-known, stable sources...",
     "Structuring in-app study planner & calendar dates...",
   ],
   // Study desk

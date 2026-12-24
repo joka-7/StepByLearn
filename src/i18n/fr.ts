@@ -61,7 +61,7 @@ export const fr: Strings = {
   reconnectDrive: "Reconnecter Google Drive",
   connectDrive: "Connecter Google Drive",
   deleteMySyncedData: "Supprimer mes données synchronisées",
-  providerSettings: "Réglages du fournisseur",
+  providerSettings: "Réglages",
   syncedToDrive: "Synchronisé avec votre Google Drive",
   offlineSupported: "Fonctionne aussi hors ligne",
   noKeySet: "Aucune clé définie",
@@ -142,7 +142,6 @@ export const fr: Strings = {
     "Analyse de votre sujet et de vos connaissances...",
     "Rédaction des jalons et du calendrier...",
     "Recherche de vraies vidéos, podcasts et articles pour chaque étape...",
-    "Vérification des liens auprès de sources connues et stables...",
     "Mise en place du planning et des dates du calendrier...",
   ],
   exportSaved:
