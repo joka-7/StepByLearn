@@ -13,6 +13,7 @@ import {
   saveConfig,
   type AgentConfig,
 } from "modeldispatcher-browser-agent";
+import { withCurrentGeminiModels } from "../ai/geminiModels";
 import { db } from "../db/database";
 
 const LEGACY_API_KEY_PREFIX = "stepbylearn.apiKey.";
@@ -59,5 +60,10 @@ export async function migrateLegacySettings(): Promise<void> {
   removeLegacyApiKeys();
 }
 
-export { loadConfig as loadAgentConfig, saveConfig, isConfigReady };
+/** The saved provider list, with shut-down models already replaced. */
+export function loadAgentConfig(): AgentConfig {
+  return withCurrentGeminiModels(loadConfig());
+}
+
+export { saveConfig, isConfigReady };
 export type { AgentConfig };
