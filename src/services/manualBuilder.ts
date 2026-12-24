@@ -12,6 +12,9 @@ import type { ContentType, LearningPath, LearningResource, PathStep } from "../d
 import { toSafeUrl } from "../domain/urls";
 import { appendSteps, savePath, updateStep } from "../repositories/pathRepository";
 
+/** Recorded as the model of a course built by hand. */
+export const MANUAL_MODEL_NAME = "manual";
+
 export interface ManualStepInput {
   title: string;
   duration: string;
@@ -72,7 +75,7 @@ export async function createManualPath(input: ManualPathInput): Promise<Learning
     description: `Manually engineered course covering ${input.topic}.`,
     difficulty: "beginner",
     estimatedHours: null,
-    modelName: "manual",
+    modelName: MANUAL_MODEL_NAME,
     stepDuration: input.stepDuration,
     contentType: "all",
     currentKnowledge: "Manually engineered course",
