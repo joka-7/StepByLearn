@@ -185,6 +185,7 @@ source tree; scenarios for one function are table-driven in its group:
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
 - `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (days off, finished steps keep their date,
   steps without one can be filled in) and streaks (a day not studied _yet_ does not end one).
+- `src/services/pathEditing.test.ts` — renaming a course and deleting, restoring and moving steps.
 - `src/sync/unsyncedChanges.test.ts` — when sign-out has to warn: every state but `synced`.
 - `src/sync/driveDocument.test.ts` — parsing, merge, tie-breaks, clock guard, idle-file rules.
 - `src/sync/driveSync.test.ts` — the client against a fake Drive and fake Google sign-in

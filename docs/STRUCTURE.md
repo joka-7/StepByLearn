@@ -164,6 +164,7 @@ StepByLearn/
 │   │   │   │   ├── AddStepModal.tsx              # Add a step manually
 │   │   │   │   ├── EditStepModal.tsx             # Edit an existing step
 │   │   │   │   ├── OneByOneSteps.tsx
+│   │   │   │   ├── RenameCourseModal.tsx         # Rename the open course
 │   │   │   │   ├── StepExplanationPanel.tsx
 │   │   │   │   └── StudyMaterialTab.tsx          # A step's learning resources
 │   │   │   ├── AnalyticsView.tsx                 # Progress/streak stats, by content type
@@ -238,6 +239,8 @@ StepByLearn/
 │   │   ├── generation.ts
 │   │   ├── manualBuilder.test.ts
 │   │   ├── manualBuilder.ts
+│   │   ├── pathEditing.test.ts
+│   │   ├── pathEditing.ts
 │   │   ├── pathExport.test.ts
 │   │   ├── pathExport.ts
 │   │   ├── progress.test.ts
