@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LearningPath } from "../domain/types";
+import type { LearningPath, PathStep } from "../domain/types";
 import { planSync } from "./syncPlan";
 
 function path(id: string, updatedAt: string, deletedAt: string | null = null): LearningPath {
@@ -18,6 +18,25 @@ function path(id: string, updatedAt: string, deletedAt: string | null = null): L
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt,
     deletedAt,
+  };
+}
+
+function step(id: string): PathStep {
+  return {
+    id,
+    orderIndex: 0,
+    title: id,
+    duration: "30 minutes",
+    type: "text",
+    description: "",
+    keyConcepts: [],
+    materialTitle: "",
+    materialUrl: "",
+    resources: [],
+    status: "not_started",
+    doneAt: null,
+    scheduledDate: null,
+    isMilestone: false,
   };
 }
 
@@ -58,6 +77,12 @@ describe("planSync", () => {
       [path("a", NEW, NEW)],
       [path("a", OLD)],
       { pull: [], push: ["a"], inSync: [] },
+    ],
+    [
+      "a course each side has steps for is merged and written to both",
+      [{ ...path("a", OLD), steps: [step("s1")] }],
+      [{ ...path("a", NEW), steps: [step("s2")] }],
+      { pull: ["a"], push: ["a"], inSync: [] },
     ],
   ])("%s", (_name, local, remote, expected) => {
     const plan = planSync(local, remote);

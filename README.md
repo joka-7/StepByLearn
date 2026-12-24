@@ -58,7 +58,8 @@ npx playwright test e2e/screenshots.spec.ts
 - **Optional sync to your own Google Drive** — "Connect Google Drive" mirrors your
   courses into the app's hidden Drive folder (`drive.appdata`), which only this
   app can read. The operator has no copy of anyone's courses. Each device writes
-  its own file and the newest edit of each course wins; deletes are tombstones.
+  its own file and edits made to one course on two devices are merged step by
+  step; deletes are tombstones.
 - **Cloud AI, your choice of provider** — generation calls **Anthropic, OpenAI,
   Groq, or Gemini directly from the browser**, using a key you paste into
   Settings (stored only in your browser). No server, no vendor SDK — backed by

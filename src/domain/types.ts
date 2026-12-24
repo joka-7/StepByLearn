@@ -70,6 +70,23 @@ export interface PathStep {
   explanation?: StepExplanation;
 }
 
+/** When each part of a step last changed (ISO timestamps). */
+export interface StepEdits {
+  content: string;
+  progress: string;
+  schedule: string;
+}
+
+/** When each part of a course last changed, for merging copies edited on different devices. */
+export interface PathEdits {
+  details: string;
+  order: string;
+  /** By step id. */
+  steps: Record<string, StepEdits>;
+  /** When each deleted step was deleted, by step id, so another device's copy does not bring it back. */
+  removed: Record<string, string>;
+}
+
 /** The top-level aggregate: a titled path composed of ordered steps. */
 export interface LearningPath {
   id: string;
@@ -95,6 +112,8 @@ export interface LearningPath {
    * device" apart from "never seen", and so a delete can be undone.
    */
   deletedAt: string | null;
+  /** Absent on a course saved before this existed; see `editsOf` for what that means. */
+  edits?: PathEdits;
 }
 
 /**
