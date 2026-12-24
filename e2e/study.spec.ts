@@ -1,0 +1,83 @@
+import { expect, test } from "@playwright/test";
+import { openWith, storedCourse, storedStep } from "./support";
+
+test("a reply box opened for one step does not follow the learner to another step", async ({
+  page,
+}) => {
+  await openWith(page, [storedCourse("c", [storedStep("a"), storedStep("b")])], {
+    "stepbylearn.aiMode": "external",
+  });
+  await page.locator("#nav_btn_study").click();
+  await page.locator("#explain_step_btn").click();
+  await page.locator("#md-paste-reply-input").fill('{"summary":"About step a"}');
+
+  await page.getByText("2. Step b").click();
+
+  await expect(page.locator("#md-paste-reply-input")).toHaveCount(0);
+});
+
+test("the desk opens on the first unfinished step, and stays put when it is ticked off", async ({
+  page,
+}) => {
+  const done = { status: "done", doneAt: "2026-12-01T09:00:00.000Z" };
+  await openWith(page, [
+    storedCourse("c", [storedStep("a", done), storedStep("b"), storedStep("d")]),
+  ]);
+  await page.locator("#nav_btn_study").click();
+  const heading = page.getByRole("heading", { name: /Study Milestone/ });
+  await expect(heading).toContainText("Step b");
+
+  await page.locator("#toggle_step_completed_desk_btn").click();
+
+  await expect(page.locator("#toggle_step_completed_desk_btn")).toContainText("Completed");
+  await expect(heading).toContainText("Step b");
+});
+
+test("a thumbnail that fails to load does not hide the next step's thumbnail", async ({ page }) => {
+  const video = (id: string) => ({
+    type: "video",
+    materialUrl: `https://www.youtube.com/watch?v=${id}`,
+  });
+  await page.route("https://img.youtube.com/**", (route) =>
+    route.request().url().includes("broken")
+      ? route.abort()
+      : route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>',
+        }),
+  );
+  await openWith(page, [
+    storedCourse("c", [storedStep("a", video("broken")), storedStep("b", video("works"))]),
+  ]);
+  await page.locator("#nav_btn_study").click();
+  const thumbnail = page.locator("#desk_material_tab img");
+  await expect(thumbnail).toHaveCount(0);
+
+  await page.getByText("2. Step b").click();
+
+  await expect(thumbnail).toHaveAttribute("src", /works/);
+});
+
+for (const [how, close] of [
+  ["Escape", "Escape"],
+  ["the back button", "back"],
+] as const) {
+  test(`closing settings with ${how} leaves the add-step dialog under it open`, async ({
+    page,
+  }) => {
+    await openWith(page, [storedCourse("c", [storedStep("a")])]);
+    await page.locator("#nav_btn_study").click();
+    await page.locator("#desk_add_step_btn").click();
+    await page.locator("#add_step_mode_ai_btn").click();
+    await page.locator("#add_step_ai_instruction_textarea").fill("my long request");
+    // Without a key, asking the agent opens settings on top.
+    await page.locator("#add_step_ai_submit_btn").click();
+    await expect(page.getByRole("dialog")).toHaveCount(2);
+
+    if (close === "back") await page.goBack();
+    else await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await expect(page.locator("#add_step_ai_instruction_textarea")).toHaveValue("my long request");
+  });
+}
