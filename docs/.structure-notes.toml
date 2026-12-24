@@ -13,6 +13,7 @@
 "src/components/screens/DashboardView.tsx" = "Path list + new-path generation form"
 "src/components/screens/StudyView.tsx" = "Active step study desk"
 "src/components/screens/CalendarView.tsx" = "Scheduling a path's steps onto dates"
+"src/components/screens/ScheduleDialog.tsx" = "Start date, pace and days off for dating a course's steps"
 "src/components/screens/AnalyticsView.tsx" = "Progress/streak stats, by content type"
 "src/components/screens/ManualBuilderView.tsx" = "Build a path without AI"
 "src/components/screens/study" = "Sub-components used only within StudyView"

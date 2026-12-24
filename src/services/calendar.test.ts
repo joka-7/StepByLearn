@@ -31,22 +31,22 @@ function step(id: string, overrides: Partial<PathStep> = {}): PathStep {
 const base: ScheduleOptions = {
   startDate: "2026-10-09", // a Friday
   daysBetween: 1,
-  skipWeekends: false,
+  weekend: "none",
   milestoneEvery: 0,
 };
 
 describe("assignDates", () => {
-  it.each([
+  it.each<[string, ScheduleOptions, string[]]>([
     ["one step per day", base, ["2026-10-09", "2026-10-10", "2026-10-11"]],
     ["every other day", { ...base, daysBetween: 2 }, ["2026-10-09", "2026-10-11", "2026-10-13"]],
     [
       "skipping weekends",
-      { ...base, skipWeekends: true },
+      { ...base, weekend: "sat-sun" },
       ["2026-10-09", "2026-10-12", "2026-10-13"],
     ],
     [
       "a weekend start moves to Monday",
-      { ...base, startDate: "2026-10-10", skipWeekends: true },
+      { ...base, startDate: "2026-10-10", weekend: "sat-sun" },
       ["2026-10-12", "2026-10-13", "2026-10-14"],
     ],
     [
@@ -88,6 +88,24 @@ describe("assignDates", () => {
     ["a negative milestone interval", { ...base, milestoneEvery: -1 }],
   ])("rejects %s", (_name, options) => {
     expect(() => assignDates([step("a")], options)).toThrow(InvalidScheduleError);
+  });
+});
+
+describe("assignDates with days off", () => {
+  // 2026-10-08 is a Thursday.
+  it.each([
+    ["none", ["2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11"]],
+    ["fri-sat", ["2026-10-08", "2026-10-11", "2026-10-12", "2026-10-13"]],
+    ["sat-sun", ["2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13"]],
+  ] as const)("%s", (weekend, expected) => {
+    const result = assignDates([step("a"), step("b"), step("c"), step("d")], {
+      startDate: "2026-10-08",
+      daysBetween: 1,
+      weekend,
+      milestoneEvery: 0,
+    });
+
+    expect(result.map((s) => s.scheduledDate)).toEqual(expected);
   });
 });
 

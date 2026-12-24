@@ -49,7 +49,7 @@ async function autoSchedule(path: LearningPath): Promise<void> {
   await schedulePath(path.id, {
     startDate: tomorrowLocalISODate(),
     daysBetween: 1,
-    skipWeekends: false,
+    weekend: "none",
     milestoneEvery: 0,
   });
 }

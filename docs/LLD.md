@@ -183,7 +183,7 @@ source tree; scenarios for one function are table-driven in its group:
   math, ids, link-scheme filtering, validation and backfill of stored paths.
 - `src/repositories/pathRepository.test.ts` — against `fake-indexeddb`: soft delete and undo,
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
-- `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (finished steps keep their date,
+- `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (days off, finished steps keep their date,
   steps without one can be filled in) and streaks (a day not studied _yet_ does not end one).
 - `src/sync/unsyncedChanges.test.ts` — when sign-out has to warn: every state but `synced`.
 - `src/sync/driveDocument.test.ts` — parsing, merge, tie-breaks, clock guard, idle-file rules.

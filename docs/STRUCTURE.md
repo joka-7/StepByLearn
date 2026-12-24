@@ -171,6 +171,7 @@ StepByLearn/
 │   │   │   ├── DashboardView.tsx                 # Path list + new-path generation form
 │   │   │   ├── ManualBuilderView.tsx             # Build a path without AI
 │   │   │   ├── OneByOneCourse.tsx
+│   │   │   ├── ScheduleDialog.tsx                # Start date, pace and days off for dating a course's steps
 │   │   │   └── StudyView.tsx                     # Active step study desk
 │   │   ├── ui/
 │   │   │   ├── ConfirmDialog.tsx
