@@ -206,8 +206,8 @@ test.describe("capture README screenshots", () => {
 
   test("settings — provider and API key", async ({ page }) => {
     await seedPath(page);
-    await page.getByRole("button", { name: "Provider Settings" }).click();
-    await page.getByText("Settings", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("dialog").waitFor();
 
     await snap(page, "settings.png");
   });
