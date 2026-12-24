@@ -1,9 +1,10 @@
-import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useState, type FormEvent } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
 import type { Strings } from "../../i18n/strings";
+import { useToast } from "../ui/toast";
 import { createManualPath, type ManualStepInput } from "../../services/manualBuilder";
 
 interface Props {
@@ -23,6 +24,7 @@ function firstStep(t: Strings): ManualStepInput {
 /** Offline course builder — no AI, no API key required. */
 export function ManualBuilderView({ onCreated }: Props) {
   const { t } = useI18n();
+  const showToast = useToast();
   const [title, setTitle] = useState("");
   const [topic, setTopic] = useState("");
   const [stepDuration, setStepDuration] = useState("30 minutes");
@@ -40,23 +42,23 @@ export function ManualBuilderView({ onCreated }: Props) {
   }
 
   function updateStep(index: number, field: keyof ManualStepInput, value: string) {
-    setSteps((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
-      return updated;
-    });
+    setSteps((prev) => prev.map((step, i) => (i === index ? { ...step, [field]: value } : step)));
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim() || !topic.trim()) return;
 
-    const path = await createManualPath({ title, topic, stepDuration, steps });
-
-    setTitle("");
-    setTopic("");
-    setSteps([firstStep(t)]);
-    onCreated(path);
+    try {
+      const path = await createManualPath({ title, topic, stepDuration, steps });
+      setTitle("");
+      setTopic("");
+      setSteps([firstStep(t)]);
+      onCreated(path);
+    } catch (error) {
+      console.error("Saving the course failed", error);
+      showToast({ tone: "error", message: t.saveFailed });
+    }
   }
 
   return (
@@ -72,7 +74,10 @@ export function ManualBuilderView({ onCreated }: Props) {
             <h2 className="text-lg font-bold text-white">{t.courseBasics}</h2>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="manual_form_title_input"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.courseTitle}
               </label>
               <input
@@ -87,7 +92,10 @@ export function ManualBuilderView({ onCreated }: Props) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="manual_form_topic_input"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.topicArea}
               </label>
               <input
@@ -101,14 +109,6 @@ export function ManualBuilderView({ onCreated }: Props) {
               />
             </div>
           </div>
-
-          <div className="hidden lg:block pt-4 select-none">
-            <h3 className="text-4xl font-bold text-slate-800 leading-tight">
-              {t.architectBanner[0]}
-              <br />
-              {t.architectBanner[1]}
-            </h3>
-          </div>
         </div>
 
         <div className="lg:col-span-7 space-y-6">
@@ -116,7 +116,10 @@ export function ManualBuilderView({ onCreated }: Props) {
             <h2 className="text-lg font-bold text-white">{t.curriculumStructure}</h2>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="manual_form_duration_select"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.expectedStepDuration}
               </label>
               <select
@@ -133,9 +136,9 @@ export function ManualBuilderView({ onCreated }: Props) {
               </select>
             </div>
 
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider font-mono pt-2">
+            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono pt-2">
               {t.curriculumMilestones}
-            </label>
+            </h3>
 
             <div className="space-y-3 max-h-[400px] overflow-y-auto pe-1">
               {steps.map((step, idx) => (
@@ -144,14 +147,10 @@ export function ManualBuilderView({ onCreated }: Props) {
                   className="p-4 bg-slate-950 rounded-xl border border-slate-800 relative space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-sm font-bold text-slate-200">
-                      <GripVertical className="h-4 w-4 text-slate-600" />
+                    <span className="text-sm font-bold text-slate-200">
                       {t.stepNumber(idx + 1)}
                     </span>
                     <div className="flex items-center gap-1">
-                      <span className="text-slate-500 p-1">
-                        <Pencil className="h-3.5 w-3.5" />
-                      </span>
                       {steps.length > 1 && (
                         <button
                           type="button"
@@ -167,10 +166,14 @@ export function ManualBuilderView({ onCreated }: Props) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
                     <div className="sm:col-span-3">
-                      <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                      <label
+                        htmlFor={`manual_step_${idx}_title`}
+                        className="block text-[11px] font-semibold text-slate-400 mb-1"
+                      >
                         {t.stepTitleLabel}
                       </label>
                       <input
+                        id={`manual_step_${idx}_title`}
                         type="text"
                         required
                         placeholder={t.manualStepTitlePlaceholder}
@@ -181,10 +184,14 @@ export function ManualBuilderView({ onCreated }: Props) {
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                      <label
+                        htmlFor={`manual_step_${idx}_type`}
+                        className="block text-[11px] font-semibold text-slate-400 mb-1"
+                      >
                         {t.contentTypeField}
                       </label>
                       <select
+                        id={`manual_step_${idx}_type`}
                         value={step.type}
                         onChange={(e) => updateStep(idx, "type", e.target.value as ContentType)}
                         className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-blue-500"
@@ -197,10 +204,14 @@ export function ManualBuilderView({ onCreated }: Props) {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                    <label
+                      htmlFor={`manual_step_${idx}_description`}
+                      className="block text-[11px] font-semibold text-slate-400 mb-1"
+                    >
                       {t.descriptionField}
                     </label>
                     <input
+                      id={`manual_step_${idx}_description`}
                       type="text"
                       placeholder={t.manualDescriptionPlaceholder}
                       value={step.description}
@@ -211,6 +222,7 @@ export function ManualBuilderView({ onCreated }: Props) {
 
                   <input
                     type="url"
+                    aria-label={t.materialUrlOptional}
                     placeholder={t.manualUrlPlaceholder}
                     value={step.materialUrl}
                     onChange={(e) => updateStep(idx, "materialUrl", e.target.value)}

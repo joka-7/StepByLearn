@@ -142,6 +142,8 @@ export const he: Strings = {
     "מסדרים את תכנית הלימוד ותאריכי הלוח...",
   ],
   exportSaved: "נשמר. פתחו את Az Kavanu, ואז הגדרות, ואז ״ייבוא מסלול StepByLearn״.",
+  exportNeedsBrowser:
+    "אפליקציית האנדרואיד עוד לא יכולה לשמור קבצים. פתחו את StepByLearn בדפדפן כדי לייצא את הקורס.",
   exportForAzKavanu: "ייצוא ל-Az Kavanu",
   curriculumProgression: "מהלך הלימודים",
   typeNames: { text: "טקסט", video: "סרטון", podcast: "פודקאסט" },
@@ -210,7 +212,6 @@ export const he: Strings = {
   courseTitlePlaceholder: "למשל: יסודות React 19",
   topicArea: "תחום הנושא",
   topicAreaPlaceholder: "למשל: Hooks ב-React, ניהול מצב",
-  architectBanner: ["בניית קורס ידנית:", "בעיצוב מקצועי"],
   curriculumStructure: "מבנה התכנית",
   expectedStepDuration: "משך שלב צפוי",
   curriculumMilestones: "אבני דרך בתכנית",
