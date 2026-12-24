@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -83,6 +83,7 @@ export function DashboardView({
     | { kind: "one" }
     | null
   >(null);
+  const requestInFlight = useRef<AbortController | null>(null);
   const showToast = useToast();
 
   useEffect(() => {
@@ -152,14 +153,23 @@ export function DashboardView({
       return;
     }
 
+    const request = new AbortController();
+    requestInFlight.current = request;
     setIsGenerating(true);
     setGenerationStep(0);
     setGenerationError(null);
     try {
-      const draft = await requestCourseDraft(topic.trim(), difficulty, generationOptions);
+      const draft = await requestCourseDraft(
+        topic.trim(),
+        difficulty,
+        generationOptions,
+        {},
+        request.signal,
+      );
+      if (request.signal.aborted) return;
       await handleDraft(draft, loadAgentConfig().providers[0]?.model ?? "unknown");
     } catch (err) {
-      setGenerationError(describeError(err, t));
+      if (!request.signal.aborted) setGenerationError(describeError(err, t));
     } finally {
       setIsGenerating(false);
     }
@@ -499,6 +509,9 @@ export function DashboardView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.generatingTitle}
             className="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6 text-center"
           >
             <div className="max-w-md space-y-6">
@@ -514,6 +527,16 @@ export function DashboardView({
                 </p>
                 <p className="text-slate-500 text-[11px] max-w-xs mx-auto">{t.generatingHint}</p>
               </div>
+
+              <button
+                type="button"
+                id="cancel_generation_btn"
+                autoFocus
+                onClick={() => requestInFlight.current?.abort()}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold"
+              >
+                {t.cancel}
+              </button>
 
               <div className="flex justify-center gap-1.5">
                 {t.loadingSteps.map((_, i) => (
