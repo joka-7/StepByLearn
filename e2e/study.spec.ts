@@ -143,3 +143,48 @@ test("in the Android app, export says it needs a browser instead of claiming it 
 
   await expect(page.getByRole("alert")).toContainText("cannot save files yet");
 });
+
+test("deleting, scheduling and approving steps also report a failed save", async ({ page }) => {
+  await openWith(page, [storedCourse("c", [storedStep("a")])], {
+    "stepbylearn.aiMode": "external",
+    "stepbylearn.stepDelivery": "review",
+  });
+  await breakStorage(page);
+  const alert = page.getByRole("alert").filter({ hasText: "Could not save" });
+  const dismiss = page.getByRole("button", { name: "Dismiss notification" });
+
+  await page.locator("#header_delete_course_btn").click();
+  await expect(alert).toBeVisible();
+  await expect(page.locator("#header_course_selector")).toContainText("Course c");
+  await dismiss.click();
+
+  await page.locator("#nav_btn_calendar").click();
+  await page.getByRole("button", { name: /Course c.*Schedule/ }).click();
+  await expect(alert).toBeVisible();
+  await dismiss.click();
+
+  await page.locator("#nav_btn_dashboard").click();
+  await page.locator("#ai_form_topic_input").fill("Rust");
+  await page.locator("#ai_form_submit_btn").click();
+  await page
+    .locator("#md-paste-reply-input")
+    .fill(JSON.stringify({ title: "T", steps: [storedStep("x")] }));
+  await page.getByRole("button", { name: "Use this reply" }).click();
+  await page.getByRole("button", { name: "Save 1 step" }).click();
+  await expect(alert).toBeVisible();
+  await expect(page.getByTestId("step_review_list")).toBeVisible();
+});
+
+test("Undo stays on screen for 15 seconds after a course is deleted", async ({ page }) => {
+  await openWith(page, [storedCourse("c", [storedStep("a")])]);
+  await page.clock.install();
+  await page.locator("#header_delete_course_btn").click();
+  const undo = page.getByRole("button", { name: "Undo" });
+  await expect(undo).toBeVisible();
+
+  await page.clock.runFor(12_000);
+  await expect(undo).toBeVisible();
+
+  await page.clock.runFor(5_000);
+  await expect(undo).toHaveCount(0);
+});
