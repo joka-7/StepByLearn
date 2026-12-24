@@ -12,9 +12,10 @@ function driveSession(expiresAt: number): Record<string, string> {
       expiresAt,
       user: { uid: "u1", email: "learner@example.com", displayName: "Learner" },
     }),
-    "stepbylearn.syncOwner": "u1",
   };
 }
+
+const COURSES_OWNER = { "stepbylearn.syncOwner": "u1" };
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://accounts.google.com/**", (route) => route.abort());
@@ -25,6 +26,7 @@ test("signing out while offline warns that recent changes may be lost", async ({
   await openWith(
     page,
     [storedCourse("c", [storedStep("a")])],
+    COURSES_OWNER,
     driveSession(Date.now() + 3_000_000),
   );
   await expect(page.getByRole("status").filter({ hasText: "Offline" })).toBeVisible();
@@ -37,10 +39,12 @@ test("signing out while offline warns that recent changes may be lost", async ({
 test("after the Drive session lapsed, courses and AI keys can still be removed", async ({
   page,
 }) => {
-  await openWith(page, [storedCourse("c", [storedStep("a")])], {
-    ...driveSession(1),
-    ...OPENAI_CONFIG,
-  });
+  await openWith(
+    page,
+    [storedCourse("c", [storedStep("a")])],
+    { ...COURSES_OWNER, ...OPENAI_CONFIG },
+    driveSession(1),
+  );
 
   await page.locator("#sign_out_lapsed_btn").click();
   await expect(page.locator("#sign_out_remove_keys_checkbox")).toBeChecked();
@@ -49,4 +53,19 @@ test("after the Drive session lapsed, courses and AI keys can still be removed",
   await expect(page.locator("#header_course_selector")).toContainText("No Courses Yet");
   expect(await storedRows(page)).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem("aiConfig"))).not.toContain("test-key");
+});
+
+test("keys kept for this tab only are gone in the next tab", async ({ page, context }) => {
+  await openWith(page, [], OPENAI_CONFIG);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.locator("#keys_this_tab_only").check();
+
+  const next = await context.newPage();
+  await next.goto("/");
+  await next.locator("#app_root").waitFor();
+
+  const stored = (tab: typeof page) =>
+    tab.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  expect(await stored(page)).toContain("test-key");
+  expect(await stored(next)).not.toContain("test-key");
 });

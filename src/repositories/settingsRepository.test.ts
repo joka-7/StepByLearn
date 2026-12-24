@@ -2,7 +2,12 @@ import "fake-indexeddb/auto";
 import { loadConfig, saveConfig } from "modeldispatcher-browser-agent";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "../db/database";
-import { loadAgentConfig, migrateLegacySettings, removeSavedProviders } from "./settingsRepository";
+import {
+  loadAgentConfig,
+  migrateLegacySettings,
+  removeSavedProviders,
+  setKeysThisTabOnly,
+} from "./settingsRepository";
 
 function fakeLocalStorage(): Storage {
   const items = new Map<string, string>();
@@ -18,11 +23,18 @@ function fakeLocalStorage(): Storage {
   };
 }
 
+const entries = (storage: Storage): [string, string | null][] =>
+  Array.from({ length: storage.length }, (_, i) => storage.key(i) ?? "").map((name) => [
+    name,
+    storage.getItem(name),
+  ]);
+
 const LEGACY_KEY = "stepbylearn.apiKey.openai";
 const OTHER_LEGACY_KEY = "stepbylearn.apiKey.anthropic";
 
 beforeEach(async () => {
   vi.stubGlobal("localStorage", fakeLocalStorage());
+  vi.stubGlobal("sessionStorage", fakeLocalStorage());
   await db.settings.clear();
 });
 
@@ -38,6 +50,38 @@ describe("loadAgentConfig", () => {
     });
 
     expect(loadAgentConfig().providers[0]?.model).toBe("gemini-3.5-flash-lite");
+  });
+});
+
+describe("setKeysThisTabOnly", () => {
+  const providers = [{ provider: "openai" as const, model: "m", apiKeys: ["test-key-1"] }];
+
+  it("moves the keys to the tab, leaving none on the device", () => {
+    saveConfig({ providers, ollamaUrl: "" });
+
+    setKeysThisTabOnly(true);
+
+    expect(loadAgentConfig().providers).toEqual(providers);
+    expect(JSON.stringify(Object.fromEntries(entries(localStorage)))).not.toContain("test-key-1");
+  });
+
+  it("moves them back to the device", () => {
+    saveConfig({ providers, ollamaUrl: "" });
+    setKeysThisTabOnly(true);
+
+    setKeysThisTabOnly(false);
+
+    expect(loadConfig(localStorage).providers).toEqual(providers);
+    expect(entries(sessionStorage)).toEqual([]);
+  });
+
+  it("starts a new tab with no key", () => {
+    saveConfig({ providers, ollamaUrl: "" });
+    setKeysThisTabOnly(true);
+
+    vi.stubGlobal("sessionStorage", fakeLocalStorage());
+
+    expect(loadAgentConfig().providers).toEqual([]);
   });
 });
 

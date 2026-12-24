@@ -169,7 +169,8 @@ first and then removes them; they are never merged into the new account.
 ## Config management
 
 - **AI provider keys**: user-supplied through Settings, stored in `localStorage` by
-  `modeldispatcher-browser-agent` — never an env var, never bundled, sent only to the chosen
+  `modeldispatcher-browser-agent`, or in `sessionStorage` when the learner ticks "Forget my keys
+  when I close this tab" (`settingsRepository.setKeysThisTabOnly`) — never an env var, never bundled, sent only to the chosen
   provider's API.
 - **Google OAuth client ID**: the Vite env var `VITE_GOOGLE_CLIENT_ID`, read and cleaned in
   `src/sync/clientId.ts`. A client ID is public by design (access is enforced by the user's own
@@ -179,15 +180,15 @@ first and then removes them; they are never merged into the new account.
   false, the "Connect Google Drive" button is hidden, and the rest of the app is unaffected —
   deliberately not fail-fast, since sync is optional and the offline use case must work with
   zero config.
-- **Session**: the Google access token and signed-in user are kept in `localStorage`
-  (`stepbylearn_drive_session_v1`) so a reload within the token's hour doesn't need another
-  click. The token is limited to this app's hidden Drive folder and expires on Google's side
+- **Session**: the Google access token and signed-in user are kept in `sessionStorage`
+  (`stepbylearn_drive_session_v1`), so a reload within the token's hour doesn't need another
+  click but a new tab does. The Android app keeps them in `localStorage` to stay signed in. The token is limited to this app's hidden Drive folder and expires on Google's side
   (about an hour); after that the browser app's top bar shows "Not connected" and offers
   "Reconnect Google Drive". The Android app instead renews the token silently on the next
   Drive call and only reports signed-out when a renewal fails.
 - **Content-Security-Policy**: built by `src/csp.ts` and injected as a `<meta>` tag into the
   production HTML only (`vite.config.ts`; the dev server needs an inline script for hot
-  reload). Because the page holds AI keys and a Drive token in `localStorage`, the policy's job
+  reload). Because the page holds AI keys and a Drive token in browser storage, the policy's job
   is to stop an injected script from sending them anywhere: scripts only from the app itself
   (plus Google's sign-in script), no inline or `eval`, and `connect-src` limited to the AI
   provider APIs, Google's sign-in/Drive/OAuth endpoints and a local Ollama. Allowed origins per
