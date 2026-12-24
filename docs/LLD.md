@@ -15,7 +15,7 @@ implements and why it's shaped this way.
   (`Table<LearningPath, string>`, indexed `id, createdAt`) and the legacy `settings` table.
   Steps are embedded on their parent path document.
 - **`PathStore`** (`src/sync/pathStore.ts`) — what the sync engine needs from local storage:
-  `listAll()` (including tombstones), `putIfNewer(paths)` (one transaction; returns what was
+  `listAll()` (including tombstones), `mergeIn(paths)` (one transaction; returns what was
   actually written) and `subscribe(onChange, onError)`. `dexiePathStore` is the real
   implementation; tests pass an in-memory one.
 - **`DriveSync`** (`src/sync/driveSync.ts`) — the Drive client's public surface:
@@ -43,7 +43,7 @@ updatePath(pathId, mutate):
   within a Dexie rw-transaction on `paths`:
     path = parseStoredPath(db.paths.get(pathId))      # validates and backfills legacy rows
     if not path or path.deletedAt != null: return undefined
-    updated = mutate(path) with updatedAt = now()
+    updated = recordEdits(path, mutate(path), nextStamp())  # updatedAt, and a stamp per changed part
     db.paths.put(updated); return updated
 ```
 
@@ -54,22 +54,36 @@ interleave:
 reconcile():                                  # at start, on visible, on network back
   remote = parse(loadCollection("paths").items)           # invalid items skipped
   local  = store.listAll()
-  plan   = planSync(local, remote)                        # newer updatedAt wins, per course
+  plan   = planSync(local, remote)                        # mergePaths per course
   lastSynced[c] = c.updatedAt  for c in plan.pull          # BEFORE writing, so no echo
-  store.putIfNewer(plan.pull except tombstones for courses not held locally)
+  store.mergeIn(plan.pull except tombstones for courses not held locally)
   lastSynced[c] = c.updatedAt  for c in plan.inSync
   push(plan.push)                                         # upsertMany(toWire(c))
   first time only: start the local watcher
 
 local watcher (after the first reconcile):
-  changed = snapshot.filter(c => c.updatedAt > (lastSynced[c.id] ?? ""))   # strictly newer
-  push(changed)
+  if any c in snapshot has c.updatedAt > (lastSynced[c.id] ?? ""):  reconcile()   # read before writing
 
 push(courses):
   lastSynced[c] = c.updatedAt;  upsertMany(...)
   on failure: forget lastSynced for them so the next pull or change retries, then rethrow
 toWire(c) = c if live, else a slim tombstone (no title, topic, description, steps)
 ```
+
+**Merging two copies of a course** (`src/domain/pathMerge.ts`, stamps in `pathEdits.ts`):
+
+```
+mergePaths(a, b):                                  # same result whichever comes first
+  either is deleted: the copy with the later updatedAt
+  details, step order:                the value with the later stamp
+  each step's content, progress, schedule:  separately, the value with the later stamp
+  a step only one copy has: kept, unless the other's `removed` stamp is later than its last change
+  a copy without `edits` (older app): every part counts as changed at its updatedAt
+  result equals the newer copy: return it; else updatedAt = later updatedAt + 1 ms
+```
+
+An older version of the app drops `edits` when it saves, so a course edited there still replaces
+the parts that were changed before that edit.
 
 **Drive merge and write stamp** (`driveDocument.ts`):
 
@@ -85,7 +99,10 @@ flush(batch):  under a cross-tab lock: read own file; at = nextStamp(...);
 
 - **`LearningPath`** (`src/domain/types.ts`): `{ id, title, topic, description, difficulty,
 estimatedHours, modelName, stepDuration, contentType, currentKnowledge, steps: PathStep[],
-createdAt, updatedAt, deletedAt: string | null }`.
+createdAt, updatedAt, deletedAt: string | null, edits?: PathEdits }`.
+- **`PathEdits`** — when each part last changed: `{ details, order, steps: { [stepId]: { content,
+progress, schedule } }, removed: { [stepId]: stamp } }`, all ISO timestamps. Optional, so older
+  courses and device files stay valid and the Dexie schema and Drive `version` are unchanged.
 - **`PathStep`**: `{ id, orderIndex, title, duration, type, description, keyConcepts,
 materialTitle, materialUrl, resources: LearningResource[], status, doneAt, scheduledDate,
 isMilestone }`.
@@ -94,8 +111,12 @@ isMilestone }`.
 LearningPath | null, at: number } } } }`. `item: null` is a Drive-level delete; deleted
   courses are synced as live entries whose item has `deletedAt` set and no content.
   Version other than 1 is rejected as `unsupported-version`.
-- **AI provider call**: `AIStrategy.generateText(prompt, system) -> Promise<string>` — a raw
+- **AI provider call**: `AIStrategy.generateText(prompt, system, signal?) -> Promise<string>` — a raw
   string, deliberately untyped further, since it is untrusted until healed.
+- **Backup file** (`src/services/backup.ts`): `{ format: "stepbylearn-backup", version: 1, paths:
+LearningPath[] }`, live courses only and no API keys. On restore a course that is missing or
+  deleted on the device is stamped as a new edit; otherwise the two copies are merged. A higher
+  version is refused (`BackupError`).
 - **`SyncStatus`** (`pathDriveSync.ts`): `syncing | synced | offline | error{message}`.
 
 ## Config keys
@@ -156,6 +177,8 @@ Expected failures return a value; unexpected ones throw a named `Error` subclass
   skipped; any other read failure (network, rate limit, auth) fails the whole pull, because
   merging without a device's newer edits and deletes would let this device re-upload stale
   copies (`driveSync.ts`, `readMergedFresh`). `offline` is never treated as a sign-out.
+- **AI fixes to a step** are two calls: `requestStepFix` (or `parseStepFix` for a pasted reply)
+  returns a proposal and saves nothing; `applyStepFix` saves it once the learner approves.
 - **UI boundary:** `ErrorBoundary` shows a recovery screen for render errors; action failures
   surface as toasts (`components/ui/ToastProvider.tsx`).
 - The contract is still mixed (return values and thrown errors), by design for the first
@@ -173,13 +196,23 @@ never tokens, request bodies or course content (checked in `pathDriveSync.test.t
 `npm test` (Vitest; timezone pinned to `Asia/Jerusalem` in `vitest.config.ts`). Mirrors the
 source tree; scenarios for one function are table-driven in its group:
 
-- `src/ai/jsonHealer.test.ts`, `src/ai/resolver.test.ts` — untrusted model output and provider
-  resolution.
+- `src/ai/jsonHealer.test.ts`, `src/ai/resolver.test.ts` — untrusted model output (also when it was
+  cut off) and provider resolution.
+- `src/ai/geminiModels.test.ts` — retired Gemini models are replaced, in the list and in saved
+  settings.
 - `src/domain/dates.test.ts`, `ids.test.ts`, `urls.test.ts`, `storedPath.test.ts` — local-day
   math, ids, link-scheme filtering, validation and backfill of stored paths.
+- `src/domain/pathEdits.test.ts`, `pathMerge.test.ts` — which parts an edit stamps, and merging:
+  each pair of edits both ways round, and three devices editing in a fixed-seed random order that
+  must end up with the same course.
 - `src/repositories/pathRepository.test.ts` — against `fake-indexeddb`: soft delete and undo,
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
-- `src/services/calendar.test.ts`, `progress.test.ts` — scheduling and streaks.
+- `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (days off, finished steps keep their date,
+  steps without one can be filled in) and streaks (a day not studied _yet_ does not end one).
+- `src/services/today.test.ts` — which step to continue with, and what else is due.
+- `src/services/backup.test.ts` — saving and restoring all courses, and refusing other files.
+- `src/services/pathEditing.test.ts` — renaming a course and deleting, restoring and moving steps.
+- `src/sync/unsyncedChanges.test.ts` — when sign-out has to warn: every state but `synced`.
 - `src/sync/driveDocument.test.ts` — parsing, merge, tie-breaks, clock guard, idle-file rules.
 - `src/sync/driveSync.test.ts` — the client against a fake Drive and fake Google sign-in
   (browser and Android paths, retries, offline, caching, cleanup, delete-all).
@@ -189,13 +222,19 @@ source tree; scenarios for one function are table-driven in its group:
 - `src/sync/nativeGoogleAuth.test.ts` — the Android token flow against a fake plugin and fake
   tokeninfo endpoint.
 - `src/sync/syncPlan.test.ts`, `pathStore.test.ts`, `pathDriveSync.test.ts`, `clientId.test.ts`
-  — the conflict rule, the real Dexie store, the engine (including two devices through one
+  — the reconcile rule, the real Dexie store, the engine (including two devices through one
   fake Drive) and env cleaning.
 - `e2e/csp.spec.ts` (Playwright, against the production build served by `vite preview`) — the
   page ships the policy; a full session through every screen triggers no violations (recorded
   in the test process so a reload can't erase them); and inline script, `eval` from a loaded
   script, a request to an unlisted host and an image from one are all blocked while an allowed
   AI host is not. Not covered: the Google sign-in flow, which needs a real OAuth client.
+- `e2e/ai.spec.ts`, `calendar.spec.ts`, `today.spec.ts`, `study.spec.ts`, `accessibility.spec.ts` (Playwright) — one
+  test per fixed bug in those screens. Courses are written straight into IndexedDB and the AI
+  provider is faked (`e2e/support.ts`).
+- `e2e/backup.spec.ts` (Playwright) — a backup saved and restored through Settings.
+- `e2e/signout.spec.ts` (Playwright, against a second dev server on port 5174 that has a
+  placeholder Google client ID) — sign-out while offline and after the Drive session lapsed.
 - `e2e/smoke.spec.ts` (Playwright, `npm run test:e2e`) — boots the real app, creates a
   course, survives a reload, undoes a delete, and checks dialog accessibility.
   `e2e/screenshots.spec.ts` only regenerates README images and skips under CI.

@@ -6,6 +6,7 @@
 [notes]
 "src/components" = "React UI — App shell, screens, layout chrome"
 "src/components/SettingsModal.tsx" = "Provider + API key + model settings"
+"src/components/BackupSection.tsx" = "Save all courses to a file, and restore them"
 "src/components/layout" = "Sidebar + top bar chrome"
 "src/components/layout/Sidebar.tsx" = "Left nav: view switcher"
 "src/components/layout/TopBar.tsx" = "Path selector + delete"
@@ -13,11 +14,14 @@
 "src/components/screens/DashboardView.tsx" = "Path list + new-path generation form"
 "src/components/screens/StudyView.tsx" = "Active step study desk"
 "src/components/screens/CalendarView.tsx" = "Scheduling a path's steps onto dates"
+"src/components/screens/ScheduleDialog.tsx" = "Start date, pace and days off for dating a course's steps"
 "src/components/screens/AnalyticsView.tsx" = "Progress/streak stats, by content type"
 "src/components/screens/ManualBuilderView.tsx" = "Build a path without AI"
+"src/components/screens/TodayCard.tsx" = "The step to continue with today, and what else is due"
 "src/components/screens/study" = "Sub-components used only within StudyView"
 "src/components/screens/study/AddStepModal.tsx" = "Add a step manually"
 "src/components/screens/study/EditStepModal.tsx" = "Edit an existing step"
+"src/components/screens/study/RenameCourseModal.tsx" = "Rename the open course"
 "src/components/screens/study/StudyMaterialTab.tsx" = "A step's learning resources"
 
 "public" = "Static assets + PWA manifest"

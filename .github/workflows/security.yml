@@ -28,7 +28,7 @@ jobs:
         # default CI token permissions. A CLI scan needs no API access.
         run: |
           docker run --rm -v "${{ github.workspace }}:/repo" \
-            ghcr.io/gitleaks/gitleaks:v8.18.4 detect --source=/repo --redact --verbose
+            ghcr.io/gitleaks/gitleaks:v8.18.4@sha256:75bdb2b2f4db213cde0b8295f13a88d6b333091bbfbf3012a4e083d00d31caba detect --source=/repo --redact --verbose
 
   npm-dependency-audit:
     name: npm audit

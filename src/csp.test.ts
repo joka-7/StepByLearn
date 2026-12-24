@@ -1,5 +1,6 @@
 import { PROVIDERS } from "modeldispatcher-browser-agent";
 import { describe, expect, it } from "vitest";
+import vercelConfig from "../vercel.json";
 import { buildCsp, InvalidCspSourceError, parseExtraConnectSources, PROVIDER_ORIGINS } from "./csp";
 
 function directive(policy: string, name: string): string[] {
@@ -7,6 +8,17 @@ function directive(policy: string, name: string): string[] {
   if (!found) throw new Error(`no ${name} directive`);
   return found.slice(name.length + 1).split(" ");
 }
+
+describe("the hosting headers", () => {
+  it("forbid every site from framing the app", () => {
+    const headers = vercelConfig.headers.flatMap((rule) => rule.headers);
+
+    expect(headers).toContainEqual({
+      key: "Content-Security-Policy",
+      value: "frame-ancestors 'none'",
+    });
+  });
+});
 
 describe("buildCsp", () => {
   const policy = buildCsp();

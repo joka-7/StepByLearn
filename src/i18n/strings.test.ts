@@ -44,4 +44,8 @@ describe("strings", () => {
   ] as const)("%s counts %i step(s) as %j", (locale, n, expected) => {
     expect(strings[locale].stepsCount(n)).toBe(expected);
   });
+
+  it("he uses one word for a step everywhere", () => {
+    expect(JSON.stringify(Object.values(strings.he))).not.toContain("צעדים");
+  });
 });

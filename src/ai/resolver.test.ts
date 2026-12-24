@@ -52,6 +52,7 @@ describe("resolveStrategy", () => {
     expect(mockComplete).toHaveBeenCalledWith(config, "write json", {
       systemInstruction: "be terse",
       jsonMode: true,
+      maxTokens: 16_000,
     });
   });
 
@@ -80,6 +81,20 @@ describe("resolveStrategy", () => {
     expect(mockComplete).toHaveBeenCalledWith(config, "hi", {
       systemInstruction: "sys",
       jsonMode: true,
+      maxTokens: 4_096,
     });
+  });
+
+  it("hands the caller's abort signal to the request", async () => {
+    mockComplete.mockResolvedValue("{}");
+    const { signal } = new AbortController();
+    const config: AgentConfig = {
+      providers: [{ provider: "openai", model: "gpt-4o-mini", apiKeys: ["sk-x"] }],
+      ollamaUrl: "",
+    };
+
+    await resolveStrategy(config).generateText("hi", "sys", signal);
+
+    expect(mockComplete).toHaveBeenCalledWith(config, "hi", expect.objectContaining({ signal }));
   });
 });

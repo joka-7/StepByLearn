@@ -55,7 +55,7 @@ export function learnerStreakDays(paths: readonly LearningPath[]): number {
   return streakDays(paths.flatMap((path) => path.steps.map((step) => step.doneAt)));
 }
 
-/** Count consecutive local days ending today that have at least one completion. */
+/** Count consecutive local days with a completion, ending today or, before today's first one, yesterday. */
 function streakDays(timestamps: (string | null)[]): number {
   const doneDates = new Set(
     timestamps.filter((t): t is string => t !== null).map((t) => localDateOf(t)),
@@ -64,7 +64,8 @@ function streakDays(timestamps: (string | null)[]): number {
 
   let streak = 0;
   const cursor = new Date();
-  // A streak must include today; otherwise it has already been broken.
+  // Not having studied yet today does not break a streak; a whole missed day does.
+  if (!doneDates.has(toLocalISODate(cursor))) cursor.setDate(cursor.getDate() - 1);
   while (doneDates.has(toLocalISODate(cursor))) {
     streak++;
     cursor.setDate(cursor.getDate() - 1);

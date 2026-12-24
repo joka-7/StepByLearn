@@ -37,6 +37,21 @@ describe("buildSyllabusPrompt", () => {
   });
 });
 
+describe("buildAdditionalStepsPrompt", () => {
+  it.each([
+    ["tells the model what the learner already knows", "I know C", true],
+    ["says nothing about the background when there is none", "", false],
+  ])("%s", (_name, currentKnowledge, expected) => {
+    const prompt = buildAdditionalStepsPrompt("C", "Rust", ["One"], "", {
+      stepDuration: "45 minutes",
+      contentType: "all",
+      currentKnowledge,
+    });
+
+    expect(prompt.includes("current knowledge / background: I know C")).toBe(expected);
+  });
+});
+
 describe("material quality requirements", () => {
   const options = { stepDuration: "45 minutes", contentType: "all", currentKnowledge: "" } as const;
   const step = {

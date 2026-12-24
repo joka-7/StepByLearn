@@ -133,7 +133,7 @@ export function buildAdditionalStepsPrompt(
   instruction: string,
   options: SyllabusPromptOptions,
 ): string {
-  const { stepDuration, contentType } = options;
+  const { stepDuration, contentType, currentKnowledge } = options;
   return (
     `You are extending an existing step-by-step learning path titled ${JSON.stringify(courseTitle)} ` +
     `(topic: ${JSON.stringify(topic)}).\n` +
@@ -144,8 +144,9 @@ export function buildAdditionalStepsPrompt(
       instruction || "Continue the course with the next logical steps.",
     )}\n` +
     `Each step should target roughly: ${stepDuration}.\n` +
-    `Preferred content format(s): ${contentType}.\n\n` +
-    "Requirements:\n" +
+    `Preferred content format(s): ${contentType}.\n` +
+    (currentKnowledge ? `Learner's current knowledge / background: ${currentKnowledge}\n` : "") +
+    "\nRequirements:\n" +
     `- Return ${options.stepCount ? exactCount(options.stepCount) : "between 1 and 5 new steps"} that continue naturally after the existing ones — do ` +
     "not repeat any existing step.\n" +
     "- Each step needs a clear title, a short description, 2-3 keyConcepts, a primary resource " +

@@ -12,6 +12,7 @@ import {
   appendDrafts,
   parseStepsReply,
   requestStepDrafts,
+  type StepsReply,
 } from "../../../services/generation";
 import { addManualStep } from "../../../services/manualBuilder";
 import { ExternalAiPanel } from "../../ui/ExternalAiPanel";
@@ -61,13 +62,17 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
     try {
       await addManualStep(path, { title, type, duration, description, materialUrl });
       closeViaHistoryBack();
+    } catch (error) {
+      console.error("Saving the step failed", error);
+      showToast({ tone: "error", message: t.stepSaveFailed });
     } finally {
       setSavingManual(false);
     }
   }
 
   /** Drafted steps are saved at once, or shown for review first, as the learner chose. */
-  async function handleDrafts(drafts: SyllabusStepDraft[]) {
+  async function handleDrafts({ steps: drafts, cutOff }: StepsReply) {
+    if (cutOff) showToast({ message: t.replyCutOff, tone: "error" });
     if (delivery === "review") {
       setFlow({ kind: "review", drafts });
       return;
@@ -144,7 +149,10 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
       {mode === "manual" ? (
         <form onSubmit={handleManualSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="add_step_title_input"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.stepTitleLabel}
             </label>
             <input
@@ -160,10 +168,14 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="add_step_type_select"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.contentTypeField}
               </label>
               <select
+                id="add_step_type_select"
                 value={type}
                 onChange={(e) => setType(e.target.value as ContentType)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
@@ -174,10 +186,14 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="add_step_duration_select"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.durationField}
               </label>
               <select
+                id="add_step_duration_select"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
@@ -192,10 +208,14 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="add_step_description_input"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.descriptionField}
             </label>
             <input
+              id="add_step_description_input"
               type="text"
               placeholder={t.descriptionPlaceholder}
               value={description}
@@ -205,10 +225,14 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="add_step_url_input"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.materialUrlOptional}
             </label>
             <input
+              id="add_step_url_input"
               type="url"
               placeholder={t.materialUrlPlaceholder}
               value={materialUrl}
@@ -229,7 +253,10 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
       ) : (
         <form onSubmit={handleAiSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="add_step_ai_instruction_textarea"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.nextStepsQuestion}
             </label>
             <textarea
@@ -240,7 +267,7 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
               rows={3}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600 resize-none"
             />
-            <p className="text-[10px] text-slate-500 mt-1.5">{t.nextStepsHint}</p>
+            <p className="text-[11px] text-slate-500 mt-1.5">{t.nextStepsHint}</p>
           </div>
 
           <button
@@ -267,7 +294,7 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
               <div>
                 <p className="font-semibold">{t.generationFailedTitle}</p>
-                <p className="text-[10px] text-rose-400/90 mt-0.5">{generationError}</p>
+                <p className="text-[11px] text-rose-400/90 mt-0.5">{generationError}</p>
               </div>
             </div>
           )}

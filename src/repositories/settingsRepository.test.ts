@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { loadConfig, saveConfig } from "modeldispatcher-browser-agent";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "../db/database";
-import { migrateLegacySettings } from "./settingsRepository";
+import { loadAgentConfig, migrateLegacySettings, removeSavedProviders } from "./settingsRepository";
 
 function fakeLocalStorage(): Storage {
   const items = new Map<string, string>();
@@ -28,6 +28,32 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("loadAgentConfig", () => {
+  it("replaces a saved Gemini model that Google shut down", () => {
+    saveConfig({
+      providers: [{ provider: "gemini", model: "gemini-2.0-flash", apiKeys: ["k"] }],
+      ollamaUrl: "",
+    });
+
+    expect(loadAgentConfig().providers[0]?.model).toBe("gemini-3.5-flash-lite");
+  });
+});
+
+describe("removeSavedProviders", () => {
+  it("leaves no key on the device, in the shared config or as a legacy copy", () => {
+    saveConfig({
+      providers: [{ provider: "openai", model: "m", apiKeys: ["test-key-1"] }],
+      ollamaUrl: "http://localhost:11434",
+    });
+    localStorage.setItem(LEGACY_KEY, "test-key-2");
+
+    removeSavedProviders();
+
+    expect(loadConfig().providers).toEqual([]);
+    expect(localStorage.getItem(LEGACY_KEY)).toBeNull();
+  });
 });
 
 describe("migrateLegacySettings", () => {

@@ -1,10 +1,10 @@
 import type { Strings } from "./en";
 
 export const fr: Strings = {
-  viewDashboard: "Planificateur",
+  viewDashboard: "Accueil",
   viewStudy: "Bureau d'étude",
   viewCalendar: "Calendrier d'étude",
-  viewManual: "Création manuelle de cours",
+  viewManual: "Créer un cours soi-même",
   viewAnalytics: "Mes statistiques",
   loading: "Chargement…",
   builtBy: "Créé par joka-7",
@@ -26,7 +26,7 @@ export const fr: Strings = {
   noCourseSelected: "Aucun cours sélectionné",
   noCourseSelectedBody:
     "Choisissez un cours existant ou créez un nouveau parcours, généré par l'IA ou manuel, pour commencer.",
-  goToPlanner: "Aller au planificateur",
+  goToPlanner: "Aller à l'accueil",
 
   cancel: "Annuler",
   close: "Fermer",
@@ -52,7 +52,7 @@ export const fr: Strings = {
   syncOfflineHint: "Les modifications seront synchronisées au retour de la connexion.",
   syncError: "Erreur de synchronisation",
 
-  workspace: "ESPACE DE TRAVAIL",
+  workspace: "APPRENDRE PAS À PAS",
   currentCourse: "Cours actuel",
   perStep: (duration) => `${duration} / étape`,
   stepsProgress: (done, total) => `${done}/${total} étapes`,
@@ -61,7 +61,7 @@ export const fr: Strings = {
   reconnectDrive: "Reconnecter Google Drive",
   connectDrive: "Connecter Google Drive",
   deleteMySyncedData: "Supprimer mes données synchronisées",
-  providerSettings: "Réglages du fournisseur",
+  providerSettings: "Réglages",
   syncedToDrive: "Synchronisé avec votre Google Drive",
   offlineSupported: "Fonctionne aussi hors ligne",
   noKeySet: "Aucune clé définie",
@@ -69,7 +69,9 @@ export const fr: Strings = {
   signOutBody:
     "Vos cours sont retirés de cet appareil pour que la prochaine personne qui l'utilise ne les voie pas. Ils restent en sécurité dans votre Google Drive, et se reconnecter les rétablit.",
   signOutUnsynced:
-    " Certaines modifications récentes ne sont pas encore arrivées sur Drive et seraient perdues ; attendez d'abord que la barre du haut affiche « Synchronisé ».",
+    "Certaines modifications récentes ne sont peut-être pas arrivées sur Drive et seraient perdues. Attendez d'abord que la barre du haut affiche « Synchronisé ».",
+  signOutRemoveCourses: "Se déconnecter et retirer les cours",
+  signOutRemoveKeys: "Retirer aussi mes clés d'IA de cet appareil",
   deleteSyncedTitle: "Supprimer vos données synchronisées ?",
   deleteSyncedConfirm: "Supprimer les données synchronisées",
   deleteSyncedBody:
@@ -89,10 +91,9 @@ export const fr: Strings = {
   sendFeedbackEmail: "Envoyer un avis par e-mail",
   reportIssue: "Signaler un problème",
 
-  heroBadge: "Générateur de savoir dynamique",
   heroTitle: "Que voulez-vous apprendre aujourd'hui ?",
   heroBody:
-    "Créez des parcours d'apprentissage sur mesure en un instant. Notre agent IA sélectionne de vraies vidéos, de vrais podcasts et articles pour chaque étape, ou vous définissez vos jalons vous-même, entièrement hors ligne.",
+    "Obtenez un cours fait pour vous : l'IA propose des vidéos, des podcasts et des articles pour chaque étape. Vous pouvez aussi en créer un vous-même, hors ligne.",
   planWithAi: "Planifier avec l'agent IA",
   planWithAiHint: "Générez un programme structuré en un instant",
   topicLabel: "Quel sujet voulez-vous maîtriser ?",
@@ -117,19 +118,19 @@ export const fr: Strings = {
   backgroundLabel: "Vos connaissances actuelles / votre parcours",
   backgroundPlaceholder:
     "p. ex. je suis développeur Python et je connais les classes, les fonctions et le typage dynamique",
-  autoSchedule: "Planifier automatiquement dans le calendrier",
+  autoSchedule: "Mettre les étapes dans mon calendrier",
   drafting: "L'agent IA rédige le cours...",
   generate: "Générer un plan d'apprentissage",
   generationFailedTitle: "Échec de la génération par l'IA",
   generationFailedFallback: "La génération a échoué.",
   generationTip:
-    "✨ Astuce : vous pouvez créer un cours hors ligne, sans clé d'API, avec l'onglet « Création manuelle de cours » du menu latéral.",
-  workspaceStatus: "État de l'espace de travail",
+    "✨ Astuce : vous pouvez créer un cours hors ligne, sans clé d'API, avec l'onglet « Créer un cours soi-même » du menu latéral.",
+  workspaceStatus: "Votre progression",
   myCourses: "Mes cours",
   completedSteps: "Étapes terminées",
   courseLibrary: "Bibliothèque de cours",
   loadedCount: (n) => `${n} chargé${n > 1 ? "s" : ""}`,
-  emptyDeck: "Votre bibliothèque d'étude est vide.",
+  emptyDeck: "Vous n'avez pas encore de cours.",
   emptyDeckHint: "Générez un cours avec l'IA ci-dessus, ou créez-en un manuellement hors ligne !",
   stepsCount: (n) => `${n} étape${n > 1 ? "s" : ""}`,
   perLesson: (duration) => `${duration} par leçon`,
@@ -140,11 +141,13 @@ export const fr: Strings = {
     "Analyse de votre sujet et de vos connaissances...",
     "Rédaction des jalons et du calendrier...",
     "Recherche de vraies vidéos, podcasts et articles pour chaque étape...",
-    "Vérification des liens auprès de sources connues et stables...",
     "Mise en place du planning et des dates du calendrier...",
   ],
   exportSaved:
     "Enregistré. Ouvrez Az Kavanu, puis Réglages, puis « Importer un parcours StepByLearn ».",
+  exportNeedsBrowser:
+    "L'application Android ne peut pas encore enregistrer de fichiers. Ouvrez StepByLearn dans un navigateur avec la même synchronisation Google Drive, et enregistrez le fichier là.",
+  exportMenu: "Exporter",
   exportForAzKavanu: "Exporter pour Az Kavanu",
   curriculumProgression: "Progression du programme",
   typeNames: { text: "Texte", video: "Vidéo", podcast: "Podcast" },
@@ -201,15 +204,47 @@ export const fr: Strings = {
   removeResource: "Retirer la ressource",
   stepSaveFailed:
     "Impossible d'enregistrer l'étape. Vérifiez l'espace libre sur cet appareil et réessayez.",
+  scheduleTitle: (title) => `Planifier « ${title} »`,
+  scheduleStart: "Première étape le",
+  scheduleInterval: "Jours entre deux étapes",
+  scheduleDaysOff: "Jours de repos",
+  weekendNames: {
+    none: "Aucun, tous les jours comptent",
+    "fri-sat": "Vendredi et samedi",
+    "sat-sun": "Samedi et dimanche",
+  },
+  renameCourse: "Renommer le cours",
+  moveStepUp: "Monter l'étape",
+  moveStepDown: "Descendre l'étape",
+  deleteStep: "Supprimer l'étape",
+  deletedStep: (title) => `L'étape « ${title} » a été supprimée.`,
+  backupTitle: "Sauvegarde",
+  backupSave: "Enregistrer une sauvegarde",
+  backupRestore: "Restaurer depuis un fichier",
+  backupHelp:
+    "Le fichier contient tous vos cours et votre progression, sans vos clés d'IA. Une restauration ne remplace jamais un cours modifié après la sauvegarde.",
+  backupFailed: "La sauvegarde a échoué. Réessayez.",
+  backupNewer:
+    "Cette sauvegarde vient d'une version plus récente de StepByLearn. Rechargez l'application et réessayez.",
+  backupUnreadable: "Ce fichier n'est pas une sauvegarde StepByLearn.",
+  backupRestored: (restored, kept, unreadable) =>
+    `Cours restaurés : ${restored}.` +
+    (kept > 0 ? ` Déjà à jour ici : ${kept}.` : "") +
+    (unreadable > 0 ? ` Illisibles : ${unreadable}.` : ""),
+  today: "Aujourd'hui",
+  continueStudying: "Continuer",
+  lateSince: (date) => `prévu le ${date}`,
+  alsoDue: "À faire aussi",
+  saveFailed: "L'enregistrement a échoué. Vérifiez l'espace libre sur cet appareil et réessayez.",
+  useFix: "Utiliser cette étape",
   saving: "Enregistrement…",
   saveChanges: "Enregistrer les modifications",
   stepNotFound: "Étape à mettre à jour introuvable ; elle a peut-être été supprimée.",
-  agentCameBack: "Voici ce que l'agent a renvoyé",
+  agentCameBack: "Voici ce que l'agent propose. Rien n'est encore enregistré.",
   noLinkCameBack: "Aucun lien de support n'a été renvoyé.",
   verifyLinkHint:
     "Ouvrez le lien ci-dessus pour vérifier qu'il est correct avant de lui faire confiance : les liens proposés par l'IA ne sont pas vérifiés. S'il est encore faux, réessayez avec une consigne plus précise (par exemple, nommez la source voulue).",
   tryAgain: "Réessayer",
-  done: "Terminé",
   whatsWrong: "Qu'est-ce qui ne va pas dans cette étape ?",
   whatsWrongPlaceholder:
     "p. ex. Le lien de la vidéo est mort ; trouve une vraie vidéo YouTube qui traite vraiment du sujet",
@@ -222,7 +257,6 @@ export const fr: Strings = {
   courseTitlePlaceholder: "p. ex. Maîtriser les bases de React 19",
   topicArea: "Domaine général",
   topicAreaPlaceholder: "p. ex. Hooks React, gestionnaires d'état",
-  architectBanner: ["Création manuelle :", "thème Pro"],
   curriculumStructure: "Structure du programme",
   expectedStepDuration: "Durée prévue d'une étape",
   curriculumMilestones: "Jalons du programme",
@@ -236,7 +270,7 @@ export const fr: Strings = {
   finalizeCourse: "Terminer le cours",
   constructCourse: "Créer et charger le cours hors ligne",
   firstStepTitle: "Introduction et mise en place",
-  firstStepDescription: "Se familiariser avec les notions de base et préparer l'espace de travail.",
+  firstStepDescription: "Découvrir les idées principales et se préparer.",
   calendarTitle: "Calendrier d'étude intégré",
   calendarIntro:
     "Planifiez les jalons de vos cours, suivez vos objectifs d'étude et restez régulier, même hors ligne.",
@@ -252,35 +286,29 @@ export const fr: Strings = {
   closeScheduler: "Fermer le planificateur",
   autoScheduleCourse: "Planifier un cours automatiquement",
   autoScheduleHint:
-    "Voulez-vous planifier automatiquement des dates d'étude à la suite, à partir de demain ?",
+    "Donnez une date à chaque étape non terminée d'un cours. Vous choisissez le début, le rythme et les jours de repos.",
   selectCourseToSchedule: "Choisissez le cours à planifier :",
   schedule: "Planifier",
   noCoursesShort: "Aucun cours actif pour l'instant.",
   proTip: "💡 Astuce",
-  proTipBody:
-    "Cliquez sur un jour du calendrier pour ouvrir l'éditeur d'affectation et planifier vos jalons à la main.",
-  autoScheduled: (title) =>
-    `Les étapes de « ${title} » sont planifiées à la suite, à partir de demain !`,
+  proTipBody: "Cliquez sur un jour du calendrier pour choisir l'étape à étudier ce jour-là.",
+  autoScheduled: (title) => `« ${title} » est dans votre calendrier.`,
+  replaceDatesBody:
+    "Des étapes non terminées de ce cours ont déjà une date, qui sera remplacée. Les étapes terminées gardent la leur.",
+  replaceDatesConfirm: "Remplacer les dates",
+  onThisDay: "Ce jour-là :",
+  takeOffCalendar: "Retirer du calendrier",
+  openStep: "Ouvrir cette étape",
   insightsTitle: "Mes statistiques d'apprentissage",
   insightsIntro: "Visualisez vos habitudes d'étude et les types de contenu consultés.",
-  totalRoadmaps: "Total des parcours",
+  totalRoadmaps: "Total des cours",
   completedCourses: (n) => `${n} terminé${n > 1 ? "s" : ""}`,
   lessonsCompleted: "Leçons terminées",
-  scheduledTotal: (n) => `${n} au total`,
-  workspaceCompletion: "Avancement de l'espace de travail",
+  scheduledTotal: (n) => `${n} au calendrier`,
+  workspaceCompletion: "Avancement global",
   completedMediums: "Types de contenu terminés",
   mediumNames: { text: "Tutoriels écrits", podcast: "Podcasts audio", video: "Cours en vidéo" },
   lessonsCount: (n) => `${n} leçon${n > 1 ? "s" : ""}`,
-  habitGuidelines: "Conseils pour étudier régulièrement",
-  habitConsistencyTitle: "Restez régulier",
-  habitConsistencyBody:
-    "Ouvrez votre calendrier d'étude chaque jour pour relire et cocher les points prévus.",
-  habitEngageTitle: "Impliquez-vous vraiment",
-  habitEngageBody:
-    "Suivez le lien de chaque étape vers la vraie vidéo, le podcast ou l'article avant de la marquer comme terminée.",
-  habitIterateTitle: "Adaptez en chemin",
-  habitIterateBody:
-    "Utilisez la création manuelle de cours pour étudier hors ligne avec vos propres tâches.",
   streakActive: "Série d'étude en cours !",
   streakStart: "Commencez votre série aujourd'hui",
   streakDays: (n) => `Vous avez progressé ${n} jour${n > 1 ? "s" : ""} de suite.`,
@@ -359,6 +387,8 @@ export const fr: Strings = {
   installBrowser: "Installer depuis ce navigateur",
   installHelp:
     "L'application Android peut vous connecter à Google sans ouvrir de page. Android demande une fois d'autoriser l'installation depuis votre navigateur.",
+  replyCutOff:
+    "La réponse de l'IA a été coupée : des étapes peuvent manquer. Vérifiez la dernière, puis continuez en ajoutant une étape.",
   explainTitle: "Explication de l'IA",
   explainButton: "Expliquer cette étape",
   explainPrepare: "Obtenir la consigne pour expliquer cette étape",

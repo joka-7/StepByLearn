@@ -1,5 +1,7 @@
 import {
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   BookOpen,
   Calendar as CalendarIcon,
   Check,
@@ -8,9 +10,11 @@ import {
   Pencil,
   Play,
   Plus,
+  Trash2,
   Video,
   Volume2,
 } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
@@ -19,10 +23,12 @@ import type { AiMode } from "../../repositories/aiModeRepository";
 import type { StepDelivery } from "../../repositories/stepDeliveryRepository";
 import { saveTextFile } from "../../services/download";
 import { PathExportError, pathExportFileName, toPathExport } from "../../services/pathExport";
+import { insertStep, moveStep, removeStep } from "../../services/pathEditing";
 import { setStepStatus } from "../../services/progress";
 import { useToast } from "../ui/toast";
 import { AddStepModal } from "./study/AddStepModal";
 import { EditStepModal } from "./study/EditStepModal";
+import { RenameCourseModal } from "./study/RenameCourseModal";
 import { StepExplanationPanel } from "./study/StepExplanationPanel";
 import { StudyMaterialTab } from "./study/StudyMaterialTab";
 
@@ -49,7 +55,10 @@ const TYPE_PILL_CLASS: Record<ContentType, string> = {
   podcast: "bg-amber-500/15 text-amber-300",
 };
 
-/** The Active Study Desk: step list on the left, tabbed workspace on the right. */
+const ICON_BUTTON_CLASS =
+  "p-2 rounded-lg transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-40";
+
+/** The Study Desk: step list on the left, tabbed workspace on the right. */
 export function StudyView({
   path,
   selectedStepId,
@@ -65,12 +74,18 @@ export function StudyView({
   // which of the two is shown there (desktop always shows both).
   const [showListOnMobile, setShowListOnMobile] = useState(false);
   const [showAddStep, setShowAddStep] = useState(false);
+  const [showRename, setShowRename] = useState(false);
   const [showEditStep, setShowEditStep] = useState(false);
   const showDetail = activeStep && !showListOnMobile;
   const showToast = useToast();
   const { t } = useI18n();
 
   function exportForAzKavanu() {
+    // Capacitor's web view drops file downloads without an error.
+    if (Capacitor.isNativePlatform()) {
+      showToast({ message: t.exportNeedsBrowser, tone: "error" });
+      return;
+    }
     try {
       saveTextFile(
         JSON.stringify(toPathExport(path), null, 2),
@@ -84,10 +99,44 @@ export function StudyView({
     }
   }
 
+  async function saveOrTell(save: () => Promise<unknown>): Promise<boolean> {
+    try {
+      await save();
+      return true;
+    } catch (error) {
+      console.error("Saving the course failed", error);
+      showToast({ tone: "error", message: t.saveFailed });
+      return false;
+    }
+  }
+
+  async function moveActiveStep(direction: "up" | "down") {
+    if (!activeStep) return;
+    // Keep this step open: without a choice of its own the desk shows the next undone one.
+    onSelectStep(activeStep.id);
+    await saveOrTell(() => moveStep(path.id, activeStep.id, direction));
+  }
+
+  async function deleteActiveStep() {
+    if (!activeStep) return;
+    const step = activeStep;
+    const index = path.steps.indexOf(step);
+    if (!(await saveOrTell(() => removeStep(path.id, step.id)))) return;
+    showToast({
+      message: t.deletedStep(step.title),
+      action: {
+        label: t.undo,
+        onClick: () => void saveOrTell(() => insertStep(path.id, step, index)),
+      },
+    });
+  }
+
   async function toggleCompleted() {
     if (!activeStep) return;
     const done = activeStep.status === "done";
-    await setStepStatus(path.id, activeStep.id, done ? "not_started" : "done");
+    // Keep this step open: without a choice of its own the desk shows the next undone one.
+    onSelectStep(activeStep.id);
+    await saveOrTell(() => setStepStatus(path.id, activeStep.id, done ? "not_started" : "done"));
   }
 
   return (
@@ -96,18 +145,24 @@ export function StudyView({
         className={`${showDetail ? "hidden lg:block" : "block"} lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl max-h-[calc(100vh-200px)] overflow-y-auto`}
       >
         <div className="mb-4 pb-4 border-b border-slate-800/80 space-y-1.5">
-          <h2 className="text-sm font-bold text-white leading-snug">{path.title}</h2>
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-sm font-bold text-white leading-snug min-w-0 break-words">
+              {path.title}
+            </h2>
+            <button
+              type="button"
+              id="rename_course_btn"
+              onClick={() => setShowRename(true)}
+              aria-label={t.renameCourse}
+              title={t.renameCourse}
+              className="shrink-0 p-1 -m-1 text-slate-400 hover:text-slate-200"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </div>
           {path.description && (
             <p className="text-[11px] text-slate-400 leading-relaxed">{path.description}</p>
           )}
-          <button
-            id="export_az_kavanu_btn"
-            onClick={exportForAzKavanu}
-            className="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
-          >
-            <Download className="h-3 w-3" />
-            <span>{t.exportForAzKavanu}</span>
-          </button>
         </div>
 
         <h3 className="font-bold text-xs text-slate-400 uppercase tracking-wider font-mono">
@@ -122,9 +177,11 @@ export function StudyView({
             const done = step.status === "done";
 
             return (
-              <div
+              <button
+                type="button"
                 key={step.id}
-                className={`relative flex items-start gap-3 p-3 cursor-pointer transition-all rounded-xl ${
+                aria-current={isActive ? "step" : undefined}
+                className={`w-full text-start relative flex items-start gap-3 p-3 cursor-pointer transition-all rounded-xl ${
                   isActive ? "bg-slate-800/60" : ""
                 }`}
                 onClick={() => {
@@ -132,7 +189,7 @@ export function StudyView({
                   setShowListOnMobile(false);
                 }}
               >
-                <div
+                <span
                   className={`relative z-10 h-8 w-8 rounded-full flex items-center justify-center shrink-0 border-2 ${
                     done
                       ? "bg-blue-600 border-blue-600 text-white"
@@ -148,28 +205,28 @@ export function StudyView({
                   ) : (
                     TYPE_ICONS[step.type]
                   )}
-                </div>
+                </span>
 
-                <div className="space-y-1 min-w-0 flex-1 pt-1">
-                  <p
+                <span className="flex flex-col items-start gap-1 min-w-0 flex-1 pt-1">
+                  <span
                     className={`text-xs font-bold leading-snug ${isActive ? "text-white" : "text-slate-300"}`}
                   >
                     {idx + 1}. {step.title}
-                  </p>
+                  </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full capitalize ${TYPE_PILL_CLASS[step.type]}`}
+                    className={`inline-flex items-center gap-1 text-[11px] font-mono uppercase px-1.5 py-0.5 rounded-full capitalize ${TYPE_PILL_CLASS[step.type]}`}
                   >
                     {TYPE_ICONS[step.type]}
                     {t.typeNames[step.type]}
                   </span>
                   {step.scheduledDate && (
-                    <div className="flex items-center gap-1 text-[9px] text-slate-500 font-mono">
+                    <span className="flex items-center gap-1 text-[11px] text-slate-500 font-mono">
                       <CalendarIcon className="h-2.5 w-2.5" />
                       <span>{t.scheduledOn(step.scheduledDate)}</span>
-                    </div>
+                    </span>
                   )}
-                </div>
-              </div>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -183,6 +240,20 @@ export function StudyView({
           <Plus className="h-3.5 w-3.5" />
           <span>{t.addStudyStep}</span>
         </button>
+
+        <details className="mt-3 text-xs text-slate-400">
+          <summary id="export_menu" className="cursor-pointer py-1 hover:text-slate-200">
+            {t.exportMenu}
+          </summary>
+          <button
+            id="export_az_kavanu_btn"
+            onClick={exportForAzKavanu}
+            className="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+          >
+            <Download className="h-3 w-3" />
+            <span>{t.exportForAzKavanu}</span>
+          </button>
+        </details>
       </div>
 
       {showAddStep && (
@@ -195,6 +266,8 @@ export function StudyView({
           onClose={() => setShowAddStep(false)}
         />
       )}
+
+      {showRename && <RenameCourseModal path={path} onClose={() => setShowRename(false)} />}
 
       {showEditStep && activeStep && (
         <EditStepModal
@@ -225,7 +298,7 @@ export function StudyView({
                 <h2 className="text-xl font-bold text-white tracking-tight min-w-0 break-words">
                   {t.studyMilestone(activeStep.title)}
                 </h2>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     id="edit_step_btn"
                     onClick={() => setShowEditStep(true)}
@@ -233,6 +306,35 @@ export function StudyView({
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     <span>{t.edit}</span>
+                  </button>
+                  {(["up", "down"] as const).map((direction) => {
+                    const Arrow = direction === "up" ? ArrowUp : ArrowDown;
+                    const label = direction === "up" ? t.moveStepUp : t.moveStepDown;
+                    const edge = direction === "up" ? path.steps[0] : path.steps.at(-1);
+                    return (
+                      <button
+                        key={direction}
+                        type="button"
+                        id={`move_step_${direction}_btn`}
+                        disabled={edge?.id === activeStep.id}
+                        onClick={() => void moveActiveStep(direction)}
+                        aria-label={label}
+                        title={label}
+                        className={ICON_BUTTON_CLASS}
+                      >
+                        <Arrow className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    id="delete_step_btn"
+                    onClick={() => void deleteActiveStep()}
+                    aria-label={t.deleteStep}
+                    title={t.deleteStep}
+                    className={ICON_BUTTON_CLASS}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden />
                   </button>
                   <button
                     id="toggle_step_completed_desk_btn"
@@ -253,7 +355,7 @@ export function StudyView({
                 {activeStep.keyConcepts.map((concept, i) => (
                   <span
                     key={i}
-                    className="text-[10px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800/80"
+                    className="text-[11px] font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800/80"
                   >
                     <bdi>#{concept}</bdi>
                   </span>
@@ -263,6 +365,7 @@ export function StudyView({
 
             <div className="flex-1 pt-5 space-y-6">
               <StepExplanationPanel
+                key={activeStep.id}
                 path={path}
                 step={activeStep}
                 hasKey={hasKey}

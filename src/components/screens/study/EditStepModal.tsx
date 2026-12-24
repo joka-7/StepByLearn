@@ -11,13 +11,20 @@ import {
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../../../i18n/context";
 import { describeError } from "../../../i18n/errors";
-import type { ContentType, LearningPath, LearningResource, PathStep } from "../../../domain/types";
+import type {
+  ContentType,
+  LearningPath,
+  LearningResource,
+  PathStep,
+  SyllabusStepDraft,
+} from "../../../domain/types";
 import { closeViaHistoryBack, useBackClose } from "../../../hooks/useBackClose";
 import type { AiMode } from "../../../repositories/aiModeRepository";
 import {
+  applyStepFix,
   fixStepPromptForChatApp,
-  regenerateStep,
-  replaceStepFromReply,
+  parseStepFix,
+  requestStepFix,
 } from "../../../services/generation";
 import { editManualStep } from "../../../services/manualBuilder";
 import { ExternalAiPanel } from "../../ui/ExternalAiPanel";
@@ -58,11 +65,9 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
   const [savingManual, setSavingManual] = useState(false);
 
   function updateResource(index: number, field: keyof LearningResource, value: string) {
-    setResources((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
-      return updated;
-    });
+    setResources((prev) =>
+      prev.map((resource, i) => (i === index ? { ...resource, [field]: value } : resource)),
+    );
   }
 
   function addResource() {
@@ -80,9 +85,10 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [showExternal, setShowExternal] = useState(false);
-  // What the agent actually returned, so the fix is visible before trusting it —
-  // rather than the modal just closing and leaving the user to discover a still-broken link.
-  const [aiResult, setAiResult] = useState<PathStep | null>(null);
+  // What the agent returned. Shown first and saved only on approval, so a bad
+  // fix never replaces the step.
+  const [aiResult, setAiResult] = useState<SyllabusStepDraft | null>(null);
+  const [applyError, setApplyError] = useState<string | null>(null);
 
   async function handleManualSubmit(e: FormEvent) {
     e.preventDefault();
@@ -110,18 +116,21 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
     }
   }
 
-  /** Shows what a fix came back with; false if the step is gone (deleted meanwhile). */
-  function showFixResult(updatedPath: LearningPath | undefined): boolean {
-    const updatedStep = updatedPath?.steps.find((s) => s.id === step.id);
-    if (!updatedStep) return false;
-    setAiResult(updatedStep);
-    return true;
+  async function applyAiResult() {
+    if (!aiResult) return;
+    setApplyError(null);
+    try {
+      const updated = await applyStepFix(path, step, aiResult);
+      if (updated?.steps.some((s) => s.id === step.id)) closeViaHistoryBack();
+      else setApplyError(t.stepNotFound);
+    } catch (error) {
+      console.error("Saving the fixed step failed", error);
+      setApplyError(t.stepSaveFailed);
+    }
   }
 
   async function handleExternalReply(raw: string) {
-    if (!showFixResult(await replaceStepFromReply(path, step, raw))) {
-      throw new Error(t.stepNotFound);
-    }
+    setAiResult(parseStepFix(raw));
   }
 
   async function handleAiSubmit(e: FormEvent) {
@@ -137,11 +146,7 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
     setIsGenerating(true);
     setGenerationError(null);
     try {
-      const updatedPath = await regenerateStep(path, step, instruction.trim(), locale);
-      if (!showFixResult(updatedPath)) {
-        setGenerationError(t.stepNotFound);
-        return;
-      }
+      setAiResult(await requestStepFix(path, step, instruction.trim(), locale));
     } catch (err) {
       setGenerationError(describeError(err, t));
     } finally {
@@ -182,7 +187,10 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
       {mode === "manual" ? (
         <form onSubmit={handleManualSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="edit_step_title_input"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.stepTitleLabel}
             </label>
             <input
@@ -197,10 +205,14 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="edit_step_type_select"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.contentTypeField}
               </label>
               <select
+                id="edit_step_type_select"
                 value={type}
                 onChange={(e) => setType(e.target.value as ContentType)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
@@ -211,10 +223,14 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label
+                htmlFor="edit_step_duration_select"
+                className="block text-xs font-semibold text-slate-300 mb-1.5"
+              >
                 {t.durationField}
               </label>
               <select
+                id="edit_step_duration_select"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
@@ -229,10 +245,14 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="edit_step_description_input"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.descriptionField}
             </label>
             <input
+              id="edit_step_description_input"
               type="text"
               placeholder={t.descriptionPlaceholder}
               value={description}
@@ -242,24 +262,26 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="edit_step_url_input"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.materialUrlField}
             </label>
             <input
+              id="edit_step_url_input"
               type="url"
               placeholder={t.materialUrlPlaceholder}
               value={materialUrl}
               onChange={(e) => setMaterialUrl(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600"
             />
-            <p className="text-[10px] text-slate-500 mt-1.5">{t.clearLinkHint}</p>
+            <p className="text-[11px] text-slate-500 mt-1.5">{t.clearLinkHint}</p>
           </div>
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-semibold text-slate-300">
-                {t.additionalResources}
-              </label>
+              <p className="text-xs font-semibold text-slate-300">{t.additionalResources}</p>
               <button
                 id="edit_step_add_resource_btn"
                 type="button"
@@ -272,7 +294,7 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
             </div>
 
             {resources.length === 0 ? (
-              <p className="text-[10px] text-slate-500">{t.noResourcesEdit}</p>
+              <p className="text-[11px] text-slate-500">{t.noResourcesEdit}</p>
             ) : (
               <div className="space-y-2">
                 {resources.map((res, idx) => (
@@ -284,11 +306,13 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
                       <input
                         type="text"
                         placeholder={t.resourceTitlePlaceholder}
+                        aria-label={t.resourceTitlePlaceholder}
                         value={res.title}
                         onChange={(e) => updateResource(idx, "title", e.target.value)}
                         className="flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600"
                       />
                       <select
+                        aria-label={t.contentTypeField}
                         value={res.type}
                         onChange={(e) => updateResource(idx, "type", e.target.value)}
                         className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none focus:border-blue-500"
@@ -309,6 +333,7 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
                     <input
                       type="url"
                       placeholder={t.resourceUrlPlaceholder}
+                      aria-label={t.resourceUrlPlaceholder}
                       value={res.url}
                       onChange={(e) => updateResource(idx, "url", e.target.value)}
                       className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600"
@@ -343,7 +368,7 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
             </p>
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono text-blue-300 uppercase bg-blue-500/15 border border-blue-500/20 px-2 py-0.5 rounded capitalize">
+                <span className="text-[11px] font-mono text-blue-300 uppercase bg-blue-500/15 border border-blue-500/20 px-2 py-0.5 rounded capitalize">
                   {t.typeNames[aiResult.type]}
                 </span>
                 <p className="text-sm font-bold text-white">
@@ -369,7 +394,13 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
             </div>
           </div>
 
-          <p className="text-[10px] text-slate-500">{t.verifyLinkHint}</p>
+          <p className="text-[11px] text-slate-500">{t.verifyLinkHint}</p>
+
+          {applyError && (
+            <p role="alert" className="text-xs text-rose-400">
+              {applyError}
+            </p>
+          )}
 
           <div className="flex gap-2">
             <button
@@ -384,17 +415,20 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
             <button
               id="edit_step_ai_done_btn"
               type="button"
-              onClick={closeViaHistoryBack}
+              onClick={() => void applyAiResult()}
               className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors"
             >
-              {t.done}
+              {t.useFix}
             </button>
           </div>
         </div>
       ) : (
         <form onSubmit={handleAiSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label
+              htmlFor="edit_step_ai_instruction_textarea"
+              className="block text-xs font-semibold text-slate-300 mb-1.5"
+            >
               {t.whatsWrong}
             </label>
             <textarea
@@ -405,7 +439,7 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
               rows={3}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500 placeholder:text-slate-600 resize-none"
             />
-            <p className="text-[10px] text-slate-500 mt-1.5">{t.whatsWrongHint}</p>
+            <p className="text-[11px] text-slate-500 mt-1.5">{t.whatsWrongHint}</p>
           </div>
 
           <button
@@ -432,7 +466,7 @@ export function EditStepModal({ path, step, hasKey, aiMode, onNeedKey, onClose }
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
               <div>
                 <p className="font-semibold">{t.aiFixFailed}</p>
-                <p className="text-[10px] text-rose-400/90 mt-0.5">{generationError}</p>
+                <p className="text-[11px] text-rose-400/90 mt-0.5">{generationError}</p>
               </div>
             </div>
           )}

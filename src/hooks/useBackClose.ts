@@ -1,5 +1,12 @@
 import { useEffect, useRef } from "react";
 
+/** The open overlays, bottom first. A back press belongs to the top one only. */
+const openOverlays: (() => void)[] = [];
+
+function closeTopOverlay(): void {
+  openOverlays.at(-1)?.();
+}
+
 /**
  * Wires the browser/hardware back button (and Android's PWA back gesture) to
  * close an open overlay instead of leaving the app or the screen underneath —
@@ -20,9 +27,16 @@ export function useBackClose(isOpen: boolean, onClose: () => void): void {
   useEffect(() => {
     if (!isOpen) return;
     window.history.pushState({ overlay: true }, "");
-    const handlePopState = () => onCloseRef.current();
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    const close = () => onCloseRef.current();
+    openOverlays.push(close);
+    // One shared listener: with one per overlay, React may drop the top overlay
+    // before the next listener runs, which would then close the one below it too.
+    // Adding the same function again is a no-op.
+    window.addEventListener("popstate", closeTopOverlay);
+    return () => {
+      openOverlays.splice(openOverlays.indexOf(close), 1);
+      if (openOverlays.length === 0) window.removeEventListener("popstate", closeTopOverlay);
+    };
   }, [isOpen]);
 }
 
