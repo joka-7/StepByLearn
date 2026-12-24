@@ -12,6 +12,7 @@ import {
   appendDrafts,
   parseStepsReply,
   requestStepDrafts,
+  type StepsReply,
 } from "../../../services/generation";
 import { addManualStep } from "../../../services/manualBuilder";
 import { ExternalAiPanel } from "../../ui/ExternalAiPanel";
@@ -67,7 +68,8 @@ export function AddStepModal({ path, hasKey, aiMode, delivery, onNeedKey, onClos
   }
 
   /** Drafted steps are saved at once, or shown for review first, as the learner chose. */
-  async function handleDrafts(drafts: SyllabusStepDraft[]) {
+  async function handleDrafts({ steps: drafts, cutOff }: StepsReply) {
+    if (cutOff) showToast({ message: t.replyCutOff, tone: "error" });
     if (delivery === "review") {
       setFlow({ kind: "review", drafts });
       return;

@@ -349,6 +349,24 @@ function parseModelJsonOrThrow(raw: string): unknown {
   }
 }
 
+function objectNeverCloses(text: string): boolean {
+  try {
+    extractJsonSpan(text);
+    return false;
+  } catch {
+    return text.includes("{");
+  }
+}
+
+/**
+ * Whether the reply stops before its JSON object ends. Such a reply is still
+ * read as far as it goes, so the caller has to say that steps may be missing.
+ */
+export function isCutOff(raw: string): boolean {
+  const text = stripCodeFences(raw);
+  return objectNeverCloses(text) && objectNeverCloses(undoCopyDamage(text));
+}
+
 /** Read a model's reply to the explain-a-step prompt; throws if it has no usable summary. */
 export function healAndValidateExplanation(raw: string): StepExplanation {
   const explanation = parseExplanation(parseModelJsonOrThrow(raw));

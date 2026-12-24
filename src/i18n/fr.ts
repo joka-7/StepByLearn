@@ -359,6 +359,8 @@ export const fr: Strings = {
   installBrowser: "Installer depuis ce navigateur",
   installHelp:
     "L'application Android peut vous connecter à Google sans ouvrir de page. Android demande une fois d'autoriser l'installation depuis votre navigateur.",
+  replyCutOff:
+    "La réponse de l'IA a été coupée : des étapes peuvent manquer. Vérifiez la dernière, puis continuez en ajoutant une étape.",
   explainTitle: "Explication de l'IA",
   explainButton: "Expliquer cette étape",
   explainPrepare: "Obtenir la consigne pour expliquer cette étape",

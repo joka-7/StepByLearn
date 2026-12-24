@@ -4,6 +4,7 @@ import {
   healAndValidate,
   healAndValidateExplanation,
   healAndValidateSteps,
+  isCutOff,
   JsonHealingError,
 } from "./jsonHealer";
 
@@ -33,6 +34,19 @@ const MINIMAL_VALID = JSON.stringify({
       ],
     },
   ],
+});
+
+describe("isCutOff", () => {
+  it.each([
+    ["a complete reply", MINIMAL_VALID, false],
+    ["a complete reply in a fence with prose", "Here:\n```json\n" + MINIMAL_VALID + "\n```", false],
+    ["a reply that stops inside a step", MINIMAL_VALID.slice(0, -40), true],
+    ["a fenced reply that stops early", "```json\n" + MINIMAL_VALID.slice(0, -3), true],
+    ["a brace inside a string", '{"title":"use { here"}', false],
+    ["text with no JSON", "I cannot help with that.", false],
+  ])("%s", (_name, raw, expected) => {
+    expect(isCutOff(raw)).toBe(expected);
+  });
 });
 
 describe("extractJsonSpan", () => {

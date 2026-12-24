@@ -361,6 +361,8 @@ export const en = {
   installBrowser: "Install from this browser",
   installHelp:
     "The Android app can sign you in to Google without opening a page. Android asks once to allow installing from your browser.",
+  replyCutOff:
+    "The AI's answer was cut off, so later steps may be missing. Check the last step, and use Add Study Step to continue.",
   // Explain a step, version, copy tip
   explainTitle: "AI explanation",
   explainButton: "Explain this step",

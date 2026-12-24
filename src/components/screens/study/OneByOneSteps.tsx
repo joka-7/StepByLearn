@@ -49,15 +49,17 @@ export function OneByOneSteps({ path, instruction, viaApi, onFinished }: Props) 
           avoidTitles,
         })
       }
-      candidateFromReply={(raw) => candidate(parseStepsReply(raw))}
+      candidateFromReply={(raw) => candidate(parseStepsReply(raw).steps)}
       {...(viaApi
         ? {
             candidateFromApi: async (avoidTitles: readonly string[]) =>
               candidate(
-                await requestStepDrafts(current, instruction, locale, {
-                  stepCount: 1,
-                  avoidTitles,
-                }),
+                (
+                  await requestStepDrafts(current, instruction, locale, {
+                    stepCount: 1,
+                    avoidTitles,
+                  })
+                ).steps,
               ),
           }
         : {})}
