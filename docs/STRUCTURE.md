@@ -115,10 +115,16 @@ StepByLearn/
 │   ├── LLD.md                                    # StepByLearn — Low-Level Design
 │   └── STRUCTURE.md                              # Repository structure
 ├── e2e/
+│   ├── accessibility.spec.ts
+│   ├── ai.spec.ts
+│   ├── calendar.spec.ts
 │   ├── csp.spec.ts
 │   ├── privacy.spec.ts
 │   ├── screenshots.spec.ts
-│   └── smoke.spec.ts
+│   ├── signout.spec.ts
+│   ├── smoke.spec.ts
+│   ├── study.spec.ts
+│   └── support.ts
 ├── public/                                       # Static assets + PWA manifest
 │   ├── icons/
 │   │   ├── icon-128.png
@@ -140,6 +146,8 @@ StepByLearn/
 │   └── privacy.html
 ├── src/
 │   ├── ai/
+│   │   ├── geminiModels.test.ts
+│   │   ├── geminiModels.ts
 │   │   ├── jsonHealer.test.ts
 │   │   ├── jsonHealer.ts
 │   │   ├── prompts.test.ts
@@ -250,7 +258,9 @@ StepByLearn/
 │   │   ├── pathStore.test.ts
 │   │   ├── pathStore.ts
 │   │   ├── syncPlan.test.ts
-│   │   └── syncPlan.ts
+│   │   ├── syncPlan.ts
+│   │   ├── unsyncedChanges.test.ts
+│   │   └── unsyncedChanges.ts
 │   ├── App.tsx
 │   ├── csp.test.ts
 │   ├── csp.ts
