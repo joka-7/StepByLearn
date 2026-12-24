@@ -147,7 +147,7 @@ export const fr: Strings = {
   exportSaved:
     "Enregistré. Ouvrez Az Kavanu, puis Réglages, puis « Importer un parcours StepByLearn ».",
   exportNeedsBrowser:
-    "L'application Android ne peut pas encore enregistrer de fichiers. Ouvrez StepByLearn dans un navigateur pour exporter ce cours.",
+    "L'application Android ne peut pas encore enregistrer de fichiers. Ouvrez StepByLearn dans un navigateur avec la même synchronisation Google Drive, et enregistrez le fichier là.",
   exportForAzKavanu: "Exporter pour Az Kavanu",
   curriculumProgression: "Progression du programme",
   typeNames: { text: "Texte", video: "Vidéo", podcast: "Podcast" },
@@ -218,6 +218,19 @@ export const fr: Strings = {
   moveStepDown: "Descendre l'étape",
   deleteStep: "Supprimer l'étape",
   deletedStep: (title) => `L'étape « ${title} » a été supprimée.`,
+  backupTitle: "Sauvegarde",
+  backupSave: "Enregistrer une sauvegarde",
+  backupRestore: "Restaurer depuis un fichier",
+  backupHelp:
+    "Le fichier contient tous vos cours et votre progression, sans vos clés d'IA. Une restauration ne remplace jamais un cours modifié après la sauvegarde.",
+  backupFailed: "La sauvegarde a échoué. Réessayez.",
+  backupNewer:
+    "Cette sauvegarde vient d'une version plus récente de StepByLearn. Rechargez l'application et réessayez.",
+  backupUnreadable: "Ce fichier n'est pas une sauvegarde StepByLearn.",
+  backupRestored: (restored, kept, unreadable) =>
+    `Cours restaurés : ${restored}.` +
+    (kept > 0 ? ` Déjà à jour ici : ${kept}.` : "") +
+    (unreadable > 0 ? ` Illisibles : ${unreadable}.` : ""),
   saveFailed: "L'enregistrement a échoué. Vérifiez l'espace libre sur cet appareil et réessayez.",
   useFix: "Utiliser cette étape",
   saving: "Enregistrement…",

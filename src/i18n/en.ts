@@ -150,7 +150,7 @@ export const en = {
   // Study desk
   exportSaved: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
   exportNeedsBrowser:
-    "The Android app cannot save files yet. Open StepByLearn in a browser to export this course.",
+    "The Android app cannot save files yet. Open StepByLearn in a browser with the same Google Drive sync, and save the file there.",
   exportForAzKavanu: "Export for Az Kavanu",
   curriculumProgression: "Curriculum Progression",
   typeNames: { text: "Text", video: "Video", podcast: "Podcast" },
@@ -218,6 +218,19 @@ export const en = {
   moveStepDown: "Move step down",
   deleteStep: "Delete step",
   deletedStep: (title: string) => `Deleted the step "${title}".`,
+  backupTitle: "Backup",
+  backupSave: "Save a backup file",
+  backupRestore: "Restore from a file",
+  backupHelp:
+    "The file holds all your courses and progress, not your AI keys. Restoring never replaces a course you changed after the backup.",
+  backupFailed: "Couldn't save the backup. Try again.",
+  backupNewer:
+    "This backup was made by a newer version of StepByLearn. Reload the app and try again.",
+  backupUnreadable: "This file is not a StepByLearn backup.",
+  backupRestored: (restored: number, kept: number, unreadable: number) =>
+    `Courses restored: ${restored}.` +
+    (kept > 0 ? ` Already up to date here: ${kept}.` : "") +
+    (unreadable > 0 ? ` Could not be read: ${unreadable}.` : ""),
   saveFailed: "Could not save. Check the free space on this device and try again.",
   useFix: "Use this step",
   saving: "Saving…",

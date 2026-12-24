@@ -96,6 +96,10 @@ LearningPath | null, at: number } } } }`. `item: null` is a Drive-level delete; 
   Version other than 1 is rejected as `unsupported-version`.
 - **AI provider call**: `AIStrategy.generateText(prompt, system, signal?) -> Promise<string>` — a raw
   string, deliberately untyped further, since it is untrusted until healed.
+- **Backup file** (`src/services/backup.ts`): `{ format: "stepbylearn-backup", version: 1, paths:
+LearningPath[] }`, live courses only and no API keys. On restore a course that is missing or
+  deleted on the device is stamped as a new edit; otherwise the newer `updatedAt` wins. A higher
+  version is refused (`BackupError`).
 - **`SyncStatus`** (`pathDriveSync.ts`): `syncing | synced | offline | error{message}`.
 
 ## Config keys
@@ -185,6 +189,7 @@ source tree; scenarios for one function are table-driven in its group:
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
 - `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (days off, finished steps keep their date,
   steps without one can be filled in) and streaks (a day not studied _yet_ does not end one).
+- `src/services/backup.test.ts` — saving and restoring all courses, and refusing other files.
 - `src/services/pathEditing.test.ts` — renaming a course and deleting, restoring and moving steps.
 - `src/sync/unsyncedChanges.test.ts` — when sign-out has to warn: every state but `synced`.
 - `src/sync/driveDocument.test.ts` — parsing, merge, tie-breaks, clock guard, idle-file rules.
@@ -206,6 +211,7 @@ source tree; scenarios for one function are table-driven in its group:
 - `e2e/ai.spec.ts`, `calendar.spec.ts`, `study.spec.ts`, `accessibility.spec.ts` (Playwright) — one
   test per fixed bug in those screens. Courses are written straight into IndexedDB and the AI
   provider is faked (`e2e/support.ts`).
+- `e2e/backup.spec.ts` (Playwright) — a backup saved and restored through Settings.
 - `e2e/signout.spec.ts` (Playwright, against a second dev server on port 5174 that has a
   placeholder Google client ID) — sign-out while offline and after the Drive session lapsed.
 - `e2e/smoke.spec.ts` (Playwright, `npm run test:e2e`) — boots the real app, creates a

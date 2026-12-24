@@ -142,7 +142,7 @@ export const he: Strings = {
   ],
   exportSaved: "נשמר. פתחו את Az Kavanu, ואז הגדרות, ואז ״ייבוא מסלול StepByLearn״.",
   exportNeedsBrowser:
-    "אפליקציית האנדרואיד עוד לא יכולה לשמור קבצים. פתחו את StepByLearn בדפדפן כדי לייצא את הקורס.",
+    "אפליקציית האנדרואיד עוד לא יכולה לשמור קבצים. פתחו את StepByLearn בדפדפן עם אותו סנכרון ל-Google Drive, ושמרו את הקובץ שם.",
   exportForAzKavanu: "ייצוא ל-Az Kavanu",
   curriculumProgression: "מהלך הלימודים",
   typeNames: { text: "טקסט", video: "סרטון", podcast: "פודקאסט" },
@@ -204,6 +204,18 @@ export const he: Strings = {
   moveStepDown: "הזזת השלב למטה",
   deleteStep: "מחיקת השלב",
   deletedStep: (title) => `השלב ״${title}״ נמחק.`,
+  backupTitle: "גיבוי",
+  backupSave: "שמירת קובץ גיבוי",
+  backupRestore: "שחזור מקובץ",
+  backupHelp:
+    "הקובץ כולל את כל הקורסים וההתקדמות שלכם, בלי מפתחות ה-AI. שחזור אף פעם לא מחליף קורס ששיניתם אחרי הגיבוי.",
+  backupFailed: "שמירת הגיבוי נכשלה. נסו שוב.",
+  backupNewer: "הגיבוי נוצר בגרסה חדשה יותר של StepByLearn. טענו מחדש את האפליקציה ונסו שוב.",
+  backupUnreadable: "הקובץ הזה הוא לא גיבוי של StepByLearn.",
+  backupRestored: (restored, kept, unreadable) =>
+    `קורסים ששוחזרו: ${restored}.` +
+    (kept > 0 ? ` כבר מעודכנים כאן: ${kept}.` : "") +
+    (unreadable > 0 ? ` לא ניתנים לקריאה: ${unreadable}.` : ""),
   saveFailed: "השמירה נכשלה. בדקו שיש מקום פנוי במכשיר ונסו שוב.",
   useFix: "שימוש בשלב הזה",
   saving: "שומר…",
