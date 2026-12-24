@@ -59,7 +59,7 @@ export function StudyMaterialTab({ step }: Props) {
   const { t } = useI18n();
   const meta = TYPE_META[step.type];
   const thumbnail = step.materialUrl ? youtubeThumbnail(step.materialUrl) : null;
-  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const noteFor = (url: string) =>
     step.explanation?.linkNotes.find((entry) => entry.url === url)?.note;
   const primaryNote = noteFor(step.materialUrl);
@@ -80,11 +80,11 @@ export function StudyMaterialTab({ step }: Props) {
               rel="noreferrer"
               className="sm:w-56 shrink-0 relative aspect-video rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center group"
             >
-              {thumbnail && !thumbnailFailed ? (
+              {thumbnail && thumbnail !== failedThumbnail ? (
                 <img
                   src={thumbnail}
                   alt=""
-                  onError={() => setThumbnailFailed(true)}
+                  onError={() => setFailedThumbnail(thumbnail)}
                   className="h-full w-full object-cover"
                 />
               ) : (

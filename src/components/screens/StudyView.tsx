@@ -87,6 +87,8 @@ export function StudyView({
   async function toggleCompleted() {
     if (!activeStep) return;
     const done = activeStep.status === "done";
+    // Keep this step open: without a choice of its own the desk shows the next undone one.
+    onSelectStep(activeStep.id);
     await setStepStatus(path.id, activeStep.id, done ? "not_started" : "done");
   }
 
@@ -263,6 +265,7 @@ export function StudyView({
 
             <div className="flex-1 pt-5 space-y-6">
               <StepExplanationPanel
+                key={activeStep.id}
                 path={path}
                 step={activeStep}
                 hasKey={hasKey}

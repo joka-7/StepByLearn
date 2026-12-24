@@ -22,6 +22,7 @@ import {
   purgeExpiredTombstones,
   restorePath,
 } from "./repositories/pathRepository";
+import { summarize } from "./services/progress";
 import { loadAiMode, saveAiMode, type AiMode } from "./repositories/aiModeRepository";
 import {
   loadStepDelivery,
@@ -157,7 +158,9 @@ export function App() {
   const effectiveSelectedStepId =
     selectedPath && selectedPath.steps.some((s) => s.id === selectedStepId)
       ? selectedStepId
-      : (selectedPath?.steps[0]?.id ?? null);
+      : selectedPath
+        ? (summarize(selectedPath).nextStepId ?? selectedPath.steps[0]?.id ?? null)
+        : null;
 
   const apiReady = isConfigReady(config);
   const keyPresent = aiMode === "external" || apiReady;
