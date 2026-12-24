@@ -216,6 +216,10 @@ export const he: Strings = {
     `קורסים ששוחזרו: ${restored}.` +
     (kept > 0 ? ` כבר מעודכנים כאן: ${kept}.` : "") +
     (unreadable > 0 ? ` לא ניתנים לקריאה: ${unreadable}.` : ""),
+  today: "היום",
+  continueStudying: "להמשיך ללמוד",
+  lateSince: (date) => `תוכנן ל-${date}`,
+  alsoDue: "עוד שלבים שהגיע זמנם",
   saveFailed: "השמירה נכשלה. בדקו שיש מקום פנוי במכשיר ונסו שוב.",
   useFix: "שימוש בשלב הזה",
   saving: "שומר…",

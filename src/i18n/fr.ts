@@ -231,6 +231,10 @@ export const fr: Strings = {
     `Cours restaurés : ${restored}.` +
     (kept > 0 ? ` Déjà à jour ici : ${kept}.` : "") +
     (unreadable > 0 ? ` Illisibles : ${unreadable}.` : ""),
+  today: "Aujourd'hui",
+  continueStudying: "Continuer",
+  lateSince: (date) => `prévu le ${date}`,
+  alsoDue: "À faire aussi",
   saveFailed: "L'enregistrement a échoué. Vérifiez l'espace libre sur cet appareil et réessayez.",
   useFix: "Utiliser cette étape",
   saving: "Enregistrement…",

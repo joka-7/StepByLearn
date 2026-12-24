@@ -30,6 +30,7 @@ import { ExternalAiPanel } from "../ui/ExternalAiPanel";
 import { StepReviewList } from "../ui/StepReviewList";
 import { useToast } from "../ui/toast";
 import { OneByOneCourse } from "./OneByOneCourse";
+import { TodayCard } from "./TodayCard";
 
 interface Props {
   paths: LearningPath[];
@@ -41,6 +42,7 @@ interface Props {
   onGenerated: (path: LearningPath) => void;
   onSelectPath: (id: string) => void;
   onOpenStudyDesk: () => void;
+  onOpenStep: (pathId: string, stepId: string) => void;
   selectedPathId: string | null;
 }
 
@@ -64,6 +66,7 @@ export function DashboardView({
   onGenerated,
   onSelectPath,
   onOpenStudyDesk,
+  onOpenStep,
   selectedPathId,
 }: Props) {
   const { t, locale } = useI18n();
@@ -188,6 +191,8 @@ export function DashboardView({
       className="max-w-4xl mx-auto space-y-8"
       id="view_dashboard"
     >
+      <TodayCard paths={paths} selectedPathId={selectedPathId} onOpenStep={onOpenStep} />
+
       <div className="bg-gradient-to-r from-blue-950 to-slate-900 rounded-3xl p-6 md:p-8 border border-blue-500/20 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 end-0 p-8 opacity-10 pointer-events-none">
           <Sparkles className="h-40 w-40 text-blue-500" />

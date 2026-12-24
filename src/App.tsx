@@ -179,6 +179,12 @@ export function App() {
     navigateToView("study");
   }
 
+  function openStep(pathId: string, stepId: string) {
+    setSelectedPathId(pathId);
+    setSelectedStepId(stepId);
+    navigateToView("study");
+  }
+
   async function handleDeleteSelected() {
     if (!selectedPath) return;
     const { id, title } = selectedPath;
@@ -288,6 +294,7 @@ export function App() {
                 onGenerated={handleCreated}
                 onSelectPath={setSelectedPathId}
                 onOpenStudyDesk={() => navigateToView("study")}
+                onOpenStep={openStep}
                 selectedPathId={effectiveSelectedPathId}
               />
             )}
@@ -308,16 +315,7 @@ export function App() {
                 <StudyViewEmptyState onGoToPlanner={() => navigateToView("dashboard")} />
               ))}
 
-            {activeView === "calendar" && (
-              <CalendarView
-                paths={paths}
-                onOpenStep={(pathId, stepId) => {
-                  setSelectedPathId(pathId);
-                  setSelectedStepId(stepId);
-                  navigateToView("study");
-                }}
-              />
-            )}
+            {activeView === "calendar" && <CalendarView paths={paths} onOpenStep={openStep} />}
 
             {activeView === "manual" && <ManualBuilderView onCreated={handleCreated} />}
 

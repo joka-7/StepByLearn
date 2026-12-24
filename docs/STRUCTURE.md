@@ -125,7 +125,8 @@ StepByLearn/
 │   ├── signout.spec.ts
 │   ├── smoke.spec.ts
 │   ├── study.spec.ts
-│   └── support.ts
+│   ├── support.ts
+│   └── today.spec.ts
 ├── public/                                       # Static assets + PWA manifest
 │   ├── icons/
 │   │   ├── icon-128.png
@@ -174,7 +175,8 @@ StepByLearn/
 │   │   │   ├── ManualBuilderView.tsx             # Build a path without AI
 │   │   │   ├── OneByOneCourse.tsx
 │   │   │   ├── ScheduleDialog.tsx                # Start date, pace and days off for dating a course's steps
-│   │   │   └── StudyView.tsx                     # Active step study desk
+│   │   │   ├── StudyView.tsx                     # Active step study desk
+│   │   │   └── TodayCard.tsx                     # The step to continue with today, and what else is due
 │   │   ├── ui/
 │   │   │   ├── ConfirmDialog.tsx
 │   │   │   ├── ErrorBoundary.tsx
@@ -248,7 +250,9 @@ StepByLearn/
 │   │   ├── pathExport.test.ts
 │   │   ├── pathExport.ts
 │   │   ├── progress.test.ts
-│   │   └── progress.ts
+│   │   ├── progress.ts
+│   │   ├── today.test.ts
+│   │   └── today.ts
 │   ├── sync/
 │   │   ├── clientId.test.ts
 │   │   ├── clientId.ts
