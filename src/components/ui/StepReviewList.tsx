@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { SyllabusStepDraft } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
 import { StepDraftCard } from "./StepDraftCard";
+import { useToast } from "./toast";
 
 interface Props {
   drafts: readonly SyllabusStepDraft[];
@@ -15,6 +16,7 @@ interface Props {
 export function StepReviewList({ drafts, requestedDuration, onSave, onDiscard }: Props) {
   const { t } = useI18n();
   const [kept, setKept] = useState<ReadonlySet<number>>(() => new Set(drafts.keys()));
+  const showToast = useToast();
   const [saving, setSaving] = useState(false);
 
   function toggle(index: number) {
@@ -30,6 +32,9 @@ export function StepReviewList({ drafts, requestedDuration, onSave, onDiscard }:
     setSaving(true);
     try {
       await onSave(drafts.filter((_, index) => kept.has(index)));
+    } catch (error) {
+      console.error("Saving the approved steps failed", error);
+      showToast({ tone: "error", message: t.saveFailed });
     } finally {
       setSaving(false);
     }

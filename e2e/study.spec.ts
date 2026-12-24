@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { openWith, storedCourse, storedStep } from "./support";
+import {
+  breakStorage,
+  fakeOpenAi,
+  OPENAI_CONFIG,
+  openWith,
+  storedCourse,
+  storedRows,
+  storedStep,
+} from "./support";
 
 test("a reply box opened for one step does not follow the learner to another step", async ({
   page,
@@ -81,3 +89,57 @@ for (const [how, close] of [
     await expect(page.locator("#add_step_ai_instruction_textarea")).toHaveValue("my long request");
   });
 }
+
+test("an AI fix replaces the step only after the learner approves it", async ({ page }) => {
+  await openWith(page, [storedCourse("c", [storedStep("a")])], OPENAI_CONFIG);
+  await fakeOpenAi(page, JSON.stringify({ steps: [storedStep("x", { title: "Fixed step" })] }));
+  await page.locator("#nav_btn_study").click();
+  await page.locator("#edit_step_btn").click();
+  await page.locator("#edit_step_mode_ai_btn").click();
+  await page.locator("#edit_step_ai_submit_btn").click();
+  await expect(page.locator("#edit_step_ai_done_btn")).toBeVisible();
+  expect((await storedRows(page))[0]?.steps[0]?.title).toBe("Step a");
+
+  await page.locator("#edit_step_ai_done_btn").click();
+
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Study Milestone/ })).toContainText("Fixed step");
+});
+
+test("a failed save is reported and keeps what was typed", async ({ page }) => {
+  await openWith(page, [storedCourse("c", [storedStep("a")])]);
+  await breakStorage(page);
+
+  await page.locator("#nav_btn_study").click();
+  await page.locator("#toggle_step_completed_desk_btn").click();
+  await expect(page.getByRole("alert")).toContainText("Could not save");
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+
+  await page.locator("#desk_add_step_btn").click();
+  await page.locator("#add_step_title_input").fill("My step");
+  await page.locator("#add_step_manual_submit_btn").click();
+  await expect(page.getByRole("alert")).toContainText("Could not save");
+  await expect(page.locator("#add_step_title_input")).toHaveValue("My step");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+
+  await page.locator("#nav_btn_manual").click();
+  await page.locator("#manual_form_title_input").fill("My course");
+  await page.locator("#manual_form_topic_input").fill("T");
+  await page.locator("#manual_form_submit_btn").click();
+  await expect(page.getByRole("alert")).toContainText("Could not save");
+  await expect(page.locator("#manual_form_title_input")).toHaveValue("My course");
+});
+
+test("in the Android app, export says it needs a browser instead of claiming it saved", async ({
+  page,
+}) => {
+  // What Capacitor looks at to tell the Android app from a browser.
+  await page.addInitScript(() => Object.assign(window, { androidBridge: { postMessage() {} } }));
+  await openWith(page, [storedCourse("c", [storedStep("a")])]);
+  await page.locator("#nav_btn_study").click();
+
+  await page.locator("#export_az_kavanu_btn").click();
+
+  await expect(page.getByRole("alert")).toContainText("cannot save files yet");
+});

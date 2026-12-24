@@ -147,6 +147,8 @@ export const fr: Strings = {
   ],
   exportSaved:
     "Enregistré. Ouvrez Az Kavanu, puis Réglages, puis « Importer un parcours StepByLearn ».",
+  exportNeedsBrowser:
+    "L'application Android ne peut pas encore enregistrer de fichiers. Ouvrez StepByLearn dans un navigateur pour exporter ce cours.",
   exportForAzKavanu: "Exporter pour Az Kavanu",
   curriculumProgression: "Progression du programme",
   typeNames: { text: "Texte", video: "Vidéo", podcast: "Podcast" },
@@ -225,7 +227,6 @@ export const fr: Strings = {
   courseTitlePlaceholder: "p. ex. Maîtriser les bases de React 19",
   topicArea: "Domaine général",
   topicAreaPlaceholder: "p. ex. Hooks React, gestionnaires d'état",
-  architectBanner: ["Création manuelle :", "thème Pro"],
   curriculumStructure: "Structure du programme",
   expectedStepDuration: "Durée prévue d'une étape",
   curriculumMilestones: "Jalons du programme",

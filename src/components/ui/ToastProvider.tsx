@@ -4,6 +4,8 @@ import { useI18n } from "../../i18n/context";
 import { ToastContext, type ToastInput } from "./toast";
 
 const TOAST_MS = 6000;
+/** Long enough to notice a mistake and reach the button. */
+const ACTION_TOAST_MS = 15_000;
 
 interface ActiveToast extends ToastInput {
   id: string;
@@ -38,10 +40,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: (id: string) => void }) {
   const { t } = useI18n();
+  const hasAction = toast.action !== undefined;
   useEffect(() => {
-    const timer = setTimeout(() => onDismiss(toast.id), TOAST_MS);
+    const timer = setTimeout(() => onDismiss(toast.id), hasAction ? ACTION_TOAST_MS : TOAST_MS);
     return () => clearTimeout(timer);
-  }, [toast.id, onDismiss]);
+  }, [toast.id, hasAction, onDismiss]);
 
   return (
     <div

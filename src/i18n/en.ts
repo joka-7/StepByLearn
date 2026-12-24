@@ -150,6 +150,8 @@ export const en = {
   ],
   // Study desk
   exportSaved: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
+  exportNeedsBrowser:
+    "The Android app cannot save files yet. Open StepByLearn in a browser to export this course.",
   exportForAzKavanu: "Export for Az Kavanu",
   curriculumProgression: "Curriculum Progression",
   typeNames: { text: "Text", video: "Video", podcast: "Podcast" },
@@ -226,7 +228,6 @@ export const en = {
   courseTitlePlaceholder: "e.g. Master React 19 Fundamentals",
   topicArea: "General Topic Area",
   topicAreaPlaceholder: "e.g. React hooks, State managers",
-  architectBanner: ["Manual Architect:", "Pro Theme"],
   curriculumStructure: "Curriculum Structure",
   expectedStepDuration: "Expected Step Duration",
   curriculumMilestones: "Curriculum Milestones",

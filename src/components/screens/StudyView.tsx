@@ -11,6 +11,7 @@ import {
   Video,
   Volume2,
 } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { useState, type ReactElement } from "react";
 import type { ContentType, LearningPath } from "../../domain/types";
 import { useI18n } from "../../i18n/context";
@@ -71,6 +72,11 @@ export function StudyView({
   const { t } = useI18n();
 
   function exportForAzKavanu() {
+    // Capacitor's web view drops file downloads without an error.
+    if (Capacitor.isNativePlatform()) {
+      showToast({ message: t.exportNeedsBrowser, tone: "error" });
+      return;
+    }
     try {
       saveTextFile(
         JSON.stringify(toPathExport(path), null, 2),
@@ -89,7 +95,12 @@ export function StudyView({
     const done = activeStep.status === "done";
     // Keep this step open: without a choice of its own the desk shows the next undone one.
     onSelectStep(activeStep.id);
-    await setStepStatus(path.id, activeStep.id, done ? "not_started" : "done");
+    try {
+      await setStepStatus(path.id, activeStep.id, done ? "not_started" : "done");
+    } catch (error) {
+      console.error("Saving the step's status failed", error);
+      showToast({ tone: "error", message: t.saveFailed });
+    }
   }
 
   return (

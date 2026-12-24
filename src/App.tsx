@@ -182,7 +182,13 @@ export function App() {
   async function handleDeleteSelected() {
     if (!selectedPath) return;
     const { id, title } = selectedPath;
-    await deletePath(id);
+    try {
+      await deletePath(id);
+    } catch (error) {
+      console.error("Deleting the course failed", error);
+      showToast({ tone: "error", message: t.saveFailed });
+      return;
+    }
     setSelectedPathId(null);
     showToast({
       message: t.deletedCourse(title),
