@@ -68,6 +68,8 @@ npx playwright test e2e/screenshots.spec.ts
   output (code fences, prose, stray text) into validated domain models.
 - **Fully offline after generation** — browsing paths, marking steps done,
   scheduling, and progress/streaks all work with no network.
+- **Backup file** — Settings saves every course and its progress to one file, and restores it on any
+  device. API keys are not in it.
 - **Hand a course to Az Kavanu** — "Export for Az Kavanu" on the study desk saves the course as a
   file that the Az Kavanu study-scheduling app imports as a track with a schedule and reminders.
 - **No API key needed** — in Settings, switch to "Free AI app (copy & paste)": the app writes the

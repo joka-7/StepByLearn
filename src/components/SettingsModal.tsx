@@ -8,6 +8,7 @@ import {
   type AgentConfig,
   type ExternalChatProviderId,
 } from "modeldispatcher-browser-agent";
+import { BackupSection } from "./BackupSection";
 import { GithubIcon } from "./GithubIcon";
 import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_NAMES, isLocale } from "../i18n/locale";
@@ -158,6 +159,8 @@ export function SettingsModal({
       ) : (
         <p className="text-xs text-slate-400 leading-relaxed">{t.aiModeExternalHelp}</p>
       )}
+
+      <BackupSection />
 
       {!install.alreadyInstalled && (
         <section className="space-y-2" aria-labelledby="install_heading">

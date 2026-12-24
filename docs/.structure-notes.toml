@@ -6,6 +6,7 @@
 [notes]
 "src/components" = "React UI — App shell, screens, layout chrome"
 "src/components/SettingsModal.tsx" = "Provider + API key + model settings"
+"src/components/BackupSection.tsx" = "Save all courses to a file, and restore them"
 "src/components/layout" = "Sidebar + top bar chrome"
 "src/components/layout/Sidebar.tsx" = "Left nav: view switcher"
 "src/components/layout/TopBar.tsx" = "Path selector + delete"

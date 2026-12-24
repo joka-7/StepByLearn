@@ -117,6 +117,7 @@ StepByLearn/
 ├── e2e/
 │   ├── accessibility.spec.ts
 │   ├── ai.spec.ts
+│   ├── backup.spec.ts
 │   ├── calendar.spec.ts
 │   ├── csp.spec.ts
 │   ├── privacy.spec.ts
@@ -184,6 +185,7 @@ StepByLearn/
 │   │   │   ├── StepReviewList.tsx
 │   │   │   ├── ToastProvider.tsx
 │   │   │   └── toast.ts
+│   │   ├── BackupSection.tsx                     # Save all courses to a file, and restore them
 │   │   ├── GithubIcon.tsx
 │   │   ├── SettingsModal.tsx                     # Provider + API key + model settings
 │   │   └── viewTypes.ts
@@ -232,6 +234,8 @@ StepByLearn/
 │   │   ├── stepDeliveryRepository.test.ts
 │   │   └── stepDeliveryRepository.ts
 │   ├── services/
+│   │   ├── backup.test.ts
+│   │   ├── backup.ts
 │   │   ├── calendar.test.ts
 │   │   ├── calendar.ts
 │   │   ├── download.ts
