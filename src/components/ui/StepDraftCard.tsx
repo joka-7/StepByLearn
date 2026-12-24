@@ -17,7 +17,7 @@ export function StepDraftCard({ step, requestedDuration }: Props) {
 
   return (
     <div className="space-y-1.5 min-w-0">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-400">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
         <span className="font-mono uppercase tracking-wider">{t.typeNames[step.type]}</span>
         <span dir="auto">{t.durations[step.duration] ?? step.duration}</span>
         {offTarget && (

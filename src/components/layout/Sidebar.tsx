@@ -161,7 +161,7 @@ export function Sidebar({
               <h1 className="font-bold text-sm leading-none tracking-tight text-white">
                 StepByLearn
               </h1>
-              <span className="text-[10px] text-slate-400 font-mono tracking-wider">
+              <span className="text-[11px] text-slate-400 font-mono tracking-wider">
                 {t.workspace}
               </span>
             </div>
@@ -170,13 +170,13 @@ export function Sidebar({
           {activePath && (
             <div className="px-4 pt-4 pb-2">
               <div className="bg-slate-800/50 rounded-xl p-3 border border-slate-700/50">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-blue-400 font-mono">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-blue-400 font-mono">
                   {t.currentCourse}
                 </span>
                 <p className="text-xs font-semibold text-slate-200 mt-1 line-clamp-1">
                   {activePath.title}
                 </p>
-                <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     <span>
@@ -238,7 +238,7 @@ export function Sidebar({
           {user ? (
             <div className="flex items-center gap-2.5 px-1">
               <div
-                className="h-7 w-7 rounded-full bg-blue-600 flex items-center justify-center text-[10px] font-bold text-white shrink-0"
+                className="h-7 w-7 rounded-full bg-blue-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0"
                 aria-hidden
               >
                 {(user.displayName || user.email || "?").charAt(0).toUpperCase()}
@@ -312,7 +312,7 @@ export function Sidebar({
               ></div>
               <span>{user ? t.syncedToDrive : t.offlineSupported}</span>
             </div>
-            <div className="text-[10px] font-mono">{keyPresent ? providerLabel : t.noKeySet}</div>
+            <div className="text-[11px] font-mono">{keyPresent ? providerLabel : t.noKeySet}</div>
           </div>
         </div>
       </aside>
