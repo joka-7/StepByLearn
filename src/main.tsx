@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { Capacitor } from "@capacitor/core";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
+import { correctGeminiRegistry } from "./ai/geminiModels";
 import { App } from "./App";
 import { I18nProvider } from "./i18n/I18nProvider";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
@@ -19,6 +20,8 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 if (import.meta.env.PROD && !Capacitor.isNativePlatform()) {
   registerSW({ immediate: true });
 }
+
+correctGeminiRegistry();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

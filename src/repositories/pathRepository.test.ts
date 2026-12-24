@@ -167,6 +167,23 @@ describe("edits made after a copy from a device with a faster clock", () => {
   });
 });
 
+describe("stamps on the parts of a course", () => {
+  it("an edit stamps only what it changed, and deleting and restoring stamps nothing", async () => {
+    await savePath(path("a", D1, { updatedAt: D1 }));
+
+    await updatePath("a", (p) => ({ ...p, title: "edited" }));
+    await deletePath("a");
+    await restorePath("a");
+
+    const edits = (await getPath("a"))?.edits;
+    expect(edits && edits.details > D1).toBe(true);
+    expect(edits?.order).toBe(D1);
+    expect(Object.values(edits?.steps ?? {})).toEqual([
+      { content: D1, progress: D1, schedule: D1 },
+    ]);
+  });
+});
+
 describe("purgeExpiredTombstones", () => {
   const now = new Date("2026-10-01T00:00:00.000Z");
 

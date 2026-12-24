@@ -11,13 +11,20 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // The dev server for the functional tests; the production build, served by
+  // The dev server for the functional tests; a second one with a placeholder
+  // Google client ID, without which Drive sync is switched off; and the production build, served by
   // `vite preview`, for the Content-Security-Policy tests (the policy is only
   // injected into production HTML). `npm run test:e2e` builds first.
   webServer: [
     {
       command: "npm run dev -- --port 5173 --strictPort",
       url: "http://localhost:5173",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run dev -- --port 5174 --strictPort",
+      url: "http://localhost:5174",
+      env: { VITE_GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com" },
       reuseExistingServer: !process.env.CI,
     },
     {

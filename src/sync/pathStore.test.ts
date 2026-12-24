@@ -31,7 +31,7 @@ beforeEach(async () => {
   await db.paths.clear();
 });
 
-describe("dexiePathStore.putIfNewer", () => {
+describe("dexiePathStore.mergeIn", () => {
   it.each([
     ["no stored copy", undefined, T1, true],
     ["an older stored copy", T1, T2, true],
@@ -40,7 +40,7 @@ describe("dexiePathStore.putIfNewer", () => {
   ])("with %s", async (_name, stored, incomingAt, written) => {
     if (stored) await db.paths.put(path("a", stored, "stored"));
 
-    const result = await dexiePathStore.putIfNewer([path("a", incomingAt, "incoming")]);
+    const result = await dexiePathStore.mergeIn([path("a", incomingAt, "incoming")]);
 
     expect(result.map((p) => p.id)).toEqual(written ? ["a"] : []);
     expect((await db.paths.get("a"))?.title).toBe(written ? "incoming" : "stored");
@@ -50,7 +50,7 @@ describe("dexiePathStore.putIfNewer", () => {
     await db.paths.put(path("new", T3, "keep"));
     await db.paths.put(path("old", T1, "replace"));
 
-    const written = await dexiePathStore.putIfNewer([
+    const written = await dexiePathStore.mergeIn([
       path("new", T2, "lose"),
       path("old", T2, "win"),
       path("fresh", T1, "add"),
@@ -63,7 +63,7 @@ describe("dexiePathStore.putIfNewer", () => {
 
   it("treats a malformed stored row as absent rather than throwing", async () => {
     await db.paths.put({ id: "a", title: 5 } as unknown as LearningPath);
-    const written = await dexiePathStore.putIfNewer([path("a", T1)]);
+    const written = await dexiePathStore.mergeIn([path("a", T1)]);
     expect(written).toHaveLength(1);
   });
 });

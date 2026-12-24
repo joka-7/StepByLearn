@@ -1,5 +1,6 @@
 import { JsonHealingError } from "../ai/jsonHealer";
 import { MissingApiKeyError } from "../ai/strategy";
+import { BackupError } from "../services/backup";
 import { PathExportError } from "../services/pathExport";
 import { DriveSyncError } from "../sync/driveDocument";
 import type { Strings } from "./strings";
@@ -12,6 +13,9 @@ export function describeError(err: unknown, t: Strings): string {
   if (err instanceof MissingApiKeyError) return t.errMissingKey;
   if (err instanceof JsonHealingError) return t.errUnreadableAnswer;
   if (err instanceof DriveSyncError && err.code === "offline") return t.errOffline;
+  if (err instanceof BackupError) {
+    return err.code === "newer-version" ? t.backupNewer : t.backupUnreadable;
+  }
   if (err instanceof PathExportError) {
     switch (err.failure.kind) {
       case "deleted":

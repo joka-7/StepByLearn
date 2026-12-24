@@ -115,10 +115,18 @@ StepByLearn/
 │   ├── LLD.md                                    # StepByLearn — Low-Level Design
 │   └── STRUCTURE.md                              # Repository structure
 ├── e2e/
+│   ├── accessibility.spec.ts
+│   ├── ai.spec.ts
+│   ├── backup.spec.ts
+│   ├── calendar.spec.ts
 │   ├── csp.spec.ts
 │   ├── privacy.spec.ts
 │   ├── screenshots.spec.ts
-│   └── smoke.spec.ts
+│   ├── signout.spec.ts
+│   ├── smoke.spec.ts
+│   ├── study.spec.ts
+│   ├── support.ts
+│   └── today.spec.ts
 ├── public/                                       # Static assets + PWA manifest
 │   ├── icons/
 │   │   ├── icon-128.png
@@ -140,6 +148,8 @@ StepByLearn/
 │   └── privacy.html
 ├── src/
 │   ├── ai/
+│   │   ├── geminiModels.test.ts
+│   │   ├── geminiModels.ts
 │   │   ├── jsonHealer.test.ts
 │   │   ├── jsonHealer.ts
 │   │   ├── prompts.test.ts
@@ -156,6 +166,7 @@ StepByLearn/
 │   │   │   │   ├── AddStepModal.tsx              # Add a step manually
 │   │   │   │   ├── EditStepModal.tsx             # Edit an existing step
 │   │   │   │   ├── OneByOneSteps.tsx
+│   │   │   │   ├── RenameCourseModal.tsx         # Rename the open course
 │   │   │   │   ├── StepExplanationPanel.tsx
 │   │   │   │   └── StudyMaterialTab.tsx          # A step's learning resources
 │   │   │   ├── AnalyticsView.tsx                 # Progress/streak stats, by content type
@@ -163,7 +174,9 @@ StepByLearn/
 │   │   │   ├── DashboardView.tsx                 # Path list + new-path generation form
 │   │   │   ├── ManualBuilderView.tsx             # Build a path without AI
 │   │   │   ├── OneByOneCourse.tsx
-│   │   │   └── StudyView.tsx                     # Active step study desk
+│   │   │   ├── ScheduleDialog.tsx                # Start date, pace and days off for dating a course's steps
+│   │   │   ├── StudyView.tsx                     # Active step study desk
+│   │   │   └── TodayCard.tsx                     # The step to continue with today, and what else is due
 │   │   ├── ui/
 │   │   │   ├── ConfirmDialog.tsx
 │   │   │   ├── ErrorBoundary.tsx
@@ -174,6 +187,7 @@ StepByLearn/
 │   │   │   ├── StepReviewList.tsx
 │   │   │   ├── ToastProvider.tsx
 │   │   │   └── toast.ts
+│   │   ├── BackupSection.tsx                     # Save all courses to a file, and restore them
 │   │   ├── GithubIcon.tsx
 │   │   ├── SettingsModal.tsx                     # Provider + API key + model settings
 │   │   └── viewTypes.ts
@@ -188,6 +202,10 @@ StepByLearn/
 │   │   ├── explanation.ts
 │   │   ├── ids.test.ts
 │   │   ├── ids.ts
+│   │   ├── pathEdits.test.ts
+│   │   ├── pathEdits.ts
+│   │   ├── pathMerge.test.ts
+│   │   ├── pathMerge.ts
 │   │   ├── stamp.test.ts
 │   │   ├── stamp.ts
 │   │   ├── storedPath.test.ts
@@ -222,6 +240,8 @@ StepByLearn/
 │   │   ├── stepDeliveryRepository.test.ts
 │   │   └── stepDeliveryRepository.ts
 │   ├── services/
+│   │   ├── backup.test.ts
+│   │   ├── backup.ts
 │   │   ├── calendar.test.ts
 │   │   ├── calendar.ts
 │   │   ├── download.ts
@@ -229,10 +249,14 @@ StepByLearn/
 │   │   ├── generation.ts
 │   │   ├── manualBuilder.test.ts
 │   │   ├── manualBuilder.ts
+│   │   ├── pathEditing.test.ts
+│   │   ├── pathEditing.ts
 │   │   ├── pathExport.test.ts
 │   │   ├── pathExport.ts
 │   │   ├── progress.test.ts
-│   │   └── progress.ts
+│   │   ├── progress.ts
+│   │   ├── today.test.ts
+│   │   └── today.ts
 │   ├── sync/
 │   │   ├── clientId.test.ts
 │   │   ├── clientId.ts
@@ -250,8 +274,11 @@ StepByLearn/
 │   │   ├── pathStore.test.ts
 │   │   ├── pathStore.ts
 │   │   ├── syncPlan.test.ts
-│   │   └── syncPlan.ts
+│   │   ├── syncPlan.ts
+│   │   ├── unsyncedChanges.test.ts
+│   │   └── unsyncedChanges.ts
 │   ├── App.tsx
+│   ├── androidFileProvider.test.ts
 │   ├── csp.test.ts
 │   ├── csp.ts
 │   ├── index.css

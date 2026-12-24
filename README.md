@@ -11,15 +11,15 @@ No backend, no server, no database to install. Just `npm install && npm run dev`
 
 ## Screenshots
 
-**Workspace Planner** — describe a topic, your level, and your background, and
+**Home** — describe a topic, your level, and your background, and
 generate a full curriculum; the sidebar tracks every course you've built:
 
-![Workspace Planner with the AI generation form and course library](docs/screenshots/dashboard.png)
+![Home screen with the AI generation form and course library](docs/screenshots/dashboard.png)
 
-**Active Study Desk** — work through a path step by step, with key concepts,
+**Study Desk** — work through a path step by step, with key concepts,
 the primary material link, and any extra resources for the step in view:
 
-![Active Study Desk showing curriculum progression and a study milestone](docs/screenshots/study-desk.png)
+![Study Desk showing curriculum progression and a study milestone](docs/screenshots/study-desk.png)
 
 **Study Calendar** — every scheduled step lands on its date, so a course reads
 as a plan instead of a checklist:
@@ -31,10 +31,10 @@ course progress:
 
 ![My Analytics showing lessons completed and content medium breakdown](docs/screenshots/analytics.png)
 
-**Manual Course Architect** — skip AI generation entirely and hand-build a
+**Build a Course Yourself** — skip AI generation entirely and hand-build a
 curriculum step by step:
 
-![Manual Course Architect form for building a course by hand](docs/screenshots/manual-builder.png)
+![Form for building a course by hand](docs/screenshots/manual-builder.png)
 
 **Settings** — pick a provider and paste your own API key; it's stored only in
 your browser and sent straight to that provider, never to a StepByLearn server
@@ -58,7 +58,8 @@ npx playwright test e2e/screenshots.spec.ts
 - **Optional sync to your own Google Drive** — "Connect Google Drive" mirrors your
   courses into the app's hidden Drive folder (`drive.appdata`), which only this
   app can read. The operator has no copy of anyone's courses. Each device writes
-  its own file and the newest edit of each course wins; deletes are tombstones.
+  its own file and edits made to one course on two devices are merged step by
+  step; deletes are tombstones.
 - **Cloud AI, your choice of provider** — generation calls **Anthropic, OpenAI,
   Groq, or Gemini directly from the browser**, using a key you paste into
   Settings (stored only in your browser). No server, no vendor SDK — backed by
@@ -68,7 +69,11 @@ npx playwright test e2e/screenshots.spec.ts
   output (code fences, prose, stray text) into validated domain models.
 - **Fully offline after generation** — browsing paths, marking steps done,
   scheduling, and progress/streaks all work with no network.
-- **Hand a course to Az Kavanu** — "Export for Az Kavanu" on the study desk saves the course as a
+- **Today** — the first screen shows the step to continue with and whatever else is due, from every
+  course.
+- **Backup file** — Settings saves every course and its progress to one file, and restores it on any
+  device. API keys are not in it.
+- **Hand a course to Az Kavanu** — "Export for Az Kavanu" (under Export on the study desk) saves the course as a
   file that the Az Kavanu study-scheduling app imports as a track with a schedule and reminders.
 - **No API key needed** — in Settings, switch to "Free AI app (copy & paste)": the app writes the
   prompt, you ask ChatGPT, Claude, Gemini or Groq, and paste the reply back. Generating a course,

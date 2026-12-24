@@ -8,6 +8,7 @@ import {
   type AgentConfig,
   type ExternalChatProviderId,
 } from "modeldispatcher-browser-agent";
+import { BackupSection } from "./BackupSection";
 import { GithubIcon } from "./GithubIcon";
 import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_NAMES, isLocale } from "../i18n/locale";
@@ -159,6 +160,8 @@ export function SettingsModal({
         <p className="text-xs text-slate-400 leading-relaxed">{t.aiModeExternalHelp}</p>
       )}
 
+      <BackupSection />
+
       {!install.alreadyInstalled && (
         <section className="space-y-2" aria-labelledby="install_heading">
           <h3 id="install_heading" className="text-xs font-semibold text-slate-300">
@@ -202,7 +205,7 @@ export function SettingsModal({
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <GithubIcon size={16} />
-            <span className="text-[9px] leading-none">{t.linkGithub}</span>
+            <span className="text-[11px] leading-none">{t.linkGithub}</span>
           </a>
           <a
             href="https://jk-dev-7.vercel.app"
@@ -213,7 +216,7 @@ export function SettingsModal({
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <Globe size={16} />
-            <span className="text-[9px] leading-none">{t.linkSite}</span>
+            <span className="text-[11px] leading-none">{t.linkSite}</span>
           </a>
           <a
             href="https://github.com/joka-7/StepByLearn"
@@ -224,7 +227,7 @@ export function SettingsModal({
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <FolderGit2 size={16} />
-            <span className="text-[9px] leading-none">{t.linkCode}</span>
+            <span className="text-[11px] leading-none">{t.linkCode}</span>
           </a>
           <a
             href={t.privacyHref}
@@ -233,7 +236,7 @@ export function SettingsModal({
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <ShieldCheck size={16} />
-            <span className="text-[9px] leading-none">{t.linkPrivacy}</span>
+            <span className="text-[11px] leading-none">{t.linkPrivacy}</span>
           </a>
           <a
             href="mailto:joka.dev.7@gmail.com"
@@ -243,7 +246,7 @@ export function SettingsModal({
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <Mail size={16} />
-            <span className="text-[9px] leading-none">{t.linkEmail}</span>
+            <span className="text-[11px] leading-none">{t.linkEmail}</span>
           </a>
           <a
             href="https://github.com/joka-7/StepByLearn/issues/new"
@@ -254,7 +257,7 @@ export function SettingsModal({
             className="tap-fx text-slate-500 hover:text-slate-300 p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5"
           >
             <MessageSquare size={16} />
-            <span className="text-[9px] leading-none">{t.linkFeedback}</span>
+            <span className="text-[11px] leading-none">{t.linkFeedback}</span>
           </a>
         </div>
       </div>

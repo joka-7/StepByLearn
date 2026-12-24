@@ -10,6 +10,8 @@ import {
   healAndValidate,
   healAndValidateExplanation,
   healAndValidateSteps,
+  isCutOff,
+  JsonHealingError,
 } from "../ai/jsonHealer";
 import {
   CHAT_SYSTEM_INSTRUCTION,
@@ -31,6 +33,7 @@ import type {
   SyllabusDraft,
   SyllabusStepDraft,
 } from "../domain/types";
+import { MANUAL_MODEL_NAME } from "./manualBuilder";
 import { appendSteps, savePath, updateStep } from "../repositories/pathRepository";
 import { loadAgentConfig } from "../repositories/settingsRepository";
 
@@ -85,6 +88,17 @@ export interface StepRequestExtras {
   avoidTitles?: readonly string[];
 }
 
+/** A drafted course, and whether the reply stopped early so that later steps may be missing. */
+export interface CourseReply extends SyllabusDraft {
+  cutOff: boolean;
+}
+
+/** Drafted steps, and whether the reply stopped early so that later ones may be missing. */
+export interface StepsReply {
+  steps: SyllabusStepDraft[];
+  cutOff: boolean;
+}
+
 function syllabusOptions(options: GeneratePathOptions, extras: StepRequestExtras) {
   return { ...options, ...extras };
 }
@@ -95,11 +109,13 @@ export async function requestCourseDraft(
   difficulty: Difficulty,
   options: GeneratePathOptions,
   extras: StepRequestExtras = {},
-): Promise<SyllabusDraft> {
+  signal?: AbortSignal,
+): Promise<CourseReply> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
     buildSyllabusPrompt(topic, difficulty, syllabusOptions(options, extras)),
     SYSTEM_INSTRUCTION,
+    signal,
   );
   return parseCourseReply(raw);
 }
@@ -115,8 +131,8 @@ export function syllabusPromptForChatApp(
 }
 
 /** Read a model's raw reply (from the API or pasted from a chat app) as a course; throws if unusable. */
-export function parseCourseReply(raw: string): SyllabusDraft {
-  return healAndValidate(raw);
+export function parseCourseReply(raw: string): CourseReply {
+  return { ...healAndValidate(raw), cutOff: isCutOff(raw) };
 }
 
 /** Save a drafted course. `draft.steps` is what gets saved, so a caller may pass only the approved ones. */
@@ -162,7 +178,8 @@ function additionalStepsPrompt(
     {
       stepDuration: path.stepDuration,
       contentType: path.contentType,
-      currentKnowledge: path.currentKnowledge,
+      // A hand-built course stores a placeholder here, not something the learner said.
+      currentKnowledge: path.modelName === MANUAL_MODEL_NAME ? "" : path.currentKnowledge,
       ...(language ? { language } : {}),
       ...extras,
     },
@@ -175,7 +192,7 @@ export async function requestStepDrafts(
   instruction: string,
   language?: Locale,
   extras: StepRequestExtras = {},
-): Promise<SyllabusStepDraft[]> {
+): Promise<StepsReply> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
     additionalStepsPrompt(path, instruction, language, extras),
@@ -195,8 +212,8 @@ export function additionalStepsPromptForChatApp(
 }
 
 /** Read a raw reply as a list of steps; throws if unusable. */
-export function parseStepsReply(raw: string): SyllabusStepDraft[] {
-  return healAndValidateSteps(raw);
+export function parseStepsReply(raw: string): StepsReply {
+  return { steps: healAndValidateSteps(raw), cutOff: isCutOff(raw) };
 }
 
 /** Add drafted steps at the end of the course and save them. */
@@ -235,27 +252,22 @@ function fixStepPrompt(
   );
 }
 
-/**
- * Ask the AI agent to produce a corrected replacement for one existing step
- * (e.g. its material link is broken or mislabeled). The step's identity and
- * progress (id, order, status, schedule) are preserved — only its
- * AI-authored content is swapped in.
- */
-export async function regenerateStep(
+/** Ask the AI for a corrected version of one step (e.g. its link is broken) without saving it. */
+export async function requestStepFix(
   path: LearningPath,
   step: PathStep,
   instruction: string,
   language?: Locale,
-): Promise<LearningPath | undefined> {
+): Promise<SyllabusStepDraft> {
   const strategy = resolveStrategy(loadAgentConfig());
   const raw = await strategy.generateText(
     fixStepPrompt(path, step, instruction, language),
     SYSTEM_INSTRUCTION,
   );
-  return replaceStepFromReply(path, step, raw);
+  return parseStepFix(raw);
 }
 
-/** The request to give a chat app to fix one step; its reply goes to {@link replaceStepFromReply}. */
+/** The request to give a chat app to fix one step; its reply goes to {@link parseStepFix}. */
 export function fixStepPromptForChatApp(
   path: LearningPath,
   step: PathStep,
@@ -265,24 +277,38 @@ export function fixStepPromptForChatApp(
   return forChatApp(fixStepPrompt(path, step, instruction, language));
 }
 
-/** Swap a raw reply's corrected step into the course, keeping the step's id, order and progress. */
-export async function replaceStepFromReply(
+/** Read a raw reply as one corrected step; throws if unusable. */
+export function parseStepFix(raw: string): SyllabusStepDraft {
+  const [fix] = healAndValidateSteps(raw);
+  if (!fix) throw new JsonHealingError("The reply had no step.", raw);
+  return fix;
+}
+
+function withoutExplanation(step: PathStep): PathStep {
+  const rest = { ...step };
+  delete rest.explanation;
+  return rest;
+}
+
+/**
+ * Swap an approved correction into the course, keeping the step's id, order and
+ * progress. An AI explanation is dropped: it described the content being replaced.
+ */
+export async function applyStepFix(
   path: LearningPath,
   step: PathStep,
-  raw: string,
+  fix: SyllabusStepDraft,
 ): Promise<LearningPath | undefined> {
-  const [drafted] = healAndValidateSteps(raw);
-
   return updateStep(path.id, step.id, (existing) => ({
-    ...existing,
-    title: drafted.title,
-    duration: drafted.duration,
-    type: drafted.type,
-    description: drafted.description,
-    keyConcepts: drafted.keyConcepts,
-    materialTitle: drafted.materialTitle,
-    materialUrl: drafted.materialUrl,
-    resources: drafted.resources,
+    ...withoutExplanation(existing),
+    title: fix.title,
+    duration: fix.duration,
+    type: fix.type,
+    description: fix.description,
+    keyConcepts: fix.keyConcepts,
+    materialTitle: fix.materialTitle,
+    materialUrl: fix.materialUrl,
+    resources: fix.resources,
   }));
 }
 

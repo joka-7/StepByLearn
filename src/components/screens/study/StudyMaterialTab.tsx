@@ -59,14 +59,14 @@ export function StudyMaterialTab({ step }: Props) {
   const { t } = useI18n();
   const meta = TYPE_META[step.type];
   const thumbnail = step.materialUrl ? youtubeThumbnail(step.materialUrl) : null;
-  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const noteFor = (url: string) =>
     step.explanation?.linkNotes.find((entry) => entry.url === url)?.note;
   const primaryNote = noteFor(step.materialUrl);
 
   return (
     <div className="space-y-6" id="desk_material_tab">
-      <p className="text-[10px] text-slate-500 flex items-center gap-1.5">
+      <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
         <Info className="h-3 w-3 shrink-0" />
         <span>{t.linksNotVerified}</span>
       </p>
@@ -80,11 +80,11 @@ export function StudyMaterialTab({ step }: Props) {
               rel="noreferrer"
               className="sm:w-56 shrink-0 relative aspect-video rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center group"
             >
-              {thumbnail && !thumbnailFailed ? (
+              {thumbnail && thumbnail !== failedThumbnail ? (
                 <img
                   src={thumbnail}
                   alt=""
-                  onError={() => setThumbnailFailed(true)}
+                  onError={() => setFailedThumbnail(thumbnail)}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -98,7 +98,7 @@ export function StudyMaterialTab({ step }: Props) {
             </a>
 
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-blue-400 font-mono mb-2">
+              <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-blue-400 font-mono mb-2">
                 {meta.icon}
                 <span>{t.primaryMaterial}</span>
               </div>
@@ -150,10 +150,10 @@ export function StudyMaterialTab({ step }: Props) {
               const inner = (
                 <>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-blue-400 uppercase bg-blue-500/15 border border-blue-500/20 px-2 py-0.5 rounded capitalize">
+                    <span className="text-[11px] font-mono text-blue-400 uppercase bg-blue-500/15 border border-blue-500/20 px-2 py-0.5 rounded capitalize">
                       {t.typeNames[res.type]}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
+                    <span className="text-[11px] text-slate-500 font-mono flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {res.duration}
                     </span>

@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { recordEdits } from "../domain/pathEdits";
+import { isSameVersion, mergePaths } from "../domain/pathMerge";
 import type { LearningPath } from "../domain/types";
 import { DriveSyncError } from "./driveDocument";
 import type { DriveSync } from "./driveSync";
@@ -53,10 +55,11 @@ function fakeStore(initial: LearningPath[] = []) {
   const notify = () => listeners.forEach((l) => l([...rows.values()]));
   const store: PathStore = {
     listAll: async () => [...rows.values()],
-    putIfNewer: async (paths) => {
-      const written = paths.filter((p) => {
+    mergeIn: async (paths) => {
+      const written = paths.flatMap((p) => {
         const existing = rows.get(p.id);
-        return !existing || existing.updatedAt < p.updatedAt;
+        const merged = existing ? mergePaths(existing, p) : p;
+        return existing && isSameVersion(merged, existing) ? [] : [merged];
       });
       written.forEach((p) => rows.set(p.id, p));
       if (written.length) notify();
@@ -553,5 +556,64 @@ describe("startPathDriveSync — two devices", () => {
     web.pull({ force: true });
     await settle();
     expect(web.local.rows.get("a")?.deletedAt).toBe(T3);
+  });
+
+  /** The course with one step marked done, stamped as the app would. */
+  function finishStep(course: LearningPath, stepId: string, stamp: string): LearningPath {
+    const steps = course.steps.map((step) =>
+      step.id === stepId ? { ...step, status: "done" as const, doneAt: stamp } : step,
+    );
+    return recordEdits(course, { ...course, steps }, stamp);
+  }
+  const finished = (course: LearningPath | undefined) =>
+    course?.steps.filter((step) => step.status === "done").map((step) => step.id);
+  const shared = path("a", T1);
+  const twoSteps = {
+    ...shared,
+    steps: shared.steps.flatMap((step) => [step, { ...step, id: "a-s2", orderIndex: 1 }]),
+  };
+
+  it("keep the steps each finished while the other was offline", async () => {
+    const drive = fakeDrive([twoSteps]);
+    const phone = start({ local: [finishStep(twoSteps, "a-s1", T2)], drive });
+    await settle();
+    const web = start({ local: [finishStep(twoSteps, "a-s2", T3)], drive });
+    await settle();
+    phone.pull({ force: true });
+    await settle();
+
+    expect(finished(web.local.rows.get("a"))).toEqual(["a-s1", "a-s2"]);
+    expect(finished(phone.local.rows.get("a"))).toEqual(["a-s1", "a-s2"]);
+  });
+
+  it("an edit does not overwrite what another device synced since the last pull", async () => {
+    const drive = fakeDrive([twoSteps]);
+    const phone = start({ drive });
+    const web = start({ drive });
+    await settle();
+    web.local.edit(finishStep(twoSteps, "a-s2", T2));
+    await settle();
+
+    phone.local.edit(finishStep(twoSteps, "a-s1", T3));
+    await settle();
+
+    expect(finished(drive.items.get("a") as LearningPath)).toEqual(["a-s1", "a-s2"]);
+  });
+
+  it("stop writing once both have the merged course", async () => {
+    const drive = fakeDrive([twoSteps]);
+    const phone = start({ local: [finishStep(twoSteps, "a-s1", T2)], drive });
+    await settle();
+    const web = start({ local: [finishStep(twoSteps, "a-s2", T3)], drive });
+    await settle();
+    phone.pull({ force: true });
+    await settle();
+    drive.state.writes.length = 0;
+
+    phone.pull({ force: true });
+    web.pull({ force: true });
+    await settle();
+
+    expect(drive.state.writes).toEqual([]);
   });
 });

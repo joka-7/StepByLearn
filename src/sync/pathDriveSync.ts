@@ -2,12 +2,11 @@
  * Mirrors the local `paths` store with the user's Drive (see driveSync.ts).
  *
  * The UI only ever reads local storage, so a pull simply shows up through the
- * same reactive path a local edit would. The conflict rule is per course: the
- * newer `updatedAt` wins, in either direction (see planSync).
+ * same reactive path a local edit would. A course edited on two devices is
+ * merged part by part (see planSync), so neither device's edits are lost.
  *
- * Why a stale device can't overwrite newer cloud data: nothing is pushed until
- * the first pull has completed, and a course is pushed only when it is
- * strictly newer than the cloud's copy. Pulled courses are recorded in
+ * Why a stale device can't overwrite newer cloud data: nothing is pushed before
+ * the cloud's copy has been read and merged in, for a local edit as well. Pulled courses are recorded in
  * `lastSynced` before they are written, so the local watcher doesn't echo them
  * back, and the watcher also ignores any snapshot older than what was last
  * synced.
@@ -203,7 +202,7 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
     // A tombstone for a course this device never had has nothing to delete.
     const toApply = plan.pull.filter((p) => p.deletedAt === null || localById.has(p.id));
     for (const path of plan.pull) lastSynced.set(path.id, path.updatedAt);
-    await store.putIfNewer(toApply);
+    await store.mergeIn(toApply);
     for (const id of plan.inSync) {
       const path = localById.get(id);
       if (path) lastSynced.set(id, path.updatedAt);
@@ -223,8 +222,9 @@ export function startPathDriveSync(deps: PathDriveSyncDeps): () => void {
           enqueue(async () => {
             // Strictly newer only: a snapshot taken before a pull landed must
             // never push its older copy over what the pull just wrote.
-            const changed = paths.filter((p) => p.updatedAt > (lastSynced.get(p.id) ?? ""));
-            await push(changed);
+            const changed = paths.some((p) => p.updatedAt > (lastSynced.get(p.id) ?? ""));
+            // Read before writing: another device may have edited the same course.
+            if (changed) await reconcile();
           }),
         (error) => {
           failure = toStatus(error);

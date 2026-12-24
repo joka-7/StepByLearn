@@ -4,6 +4,7 @@ import {
   healAndValidate,
   healAndValidateExplanation,
   healAndValidateSteps,
+  isCutOff,
   JsonHealingError,
 } from "./jsonHealer";
 
@@ -33,6 +34,19 @@ const MINIMAL_VALID = JSON.stringify({
       ],
     },
   ],
+});
+
+describe("isCutOff", () => {
+  it.each([
+    ["a complete reply", MINIMAL_VALID, false],
+    ["a complete reply in a fence with prose", "Here:\n```json\n" + MINIMAL_VALID + "\n```", false],
+    ["a reply that stops inside a step", MINIMAL_VALID.slice(0, -40), true],
+    ["a fenced reply that stops early", "```json\n" + MINIMAL_VALID.slice(0, -3), true],
+    ["a brace inside a string", '{"title":"use { here"}', false],
+    ["text with no JSON", "I cannot help with that.", false],
+  ])("%s", (_name, raw, expected) => {
+    expect(isCutOff(raw)).toBe(expected);
+  });
 });
 
 describe("extractJsonSpan", () => {
@@ -68,7 +82,7 @@ describe("healAndValidate", () => {
       type: "text",
       materialUrl: "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
     });
-    expect(draft.steps[0].resources).toHaveLength(1);
+    expect(draft.steps[0]?.resources).toHaveLength(1);
   });
 
   it("strips markdown code fences around the JSON", () => {
@@ -93,7 +107,7 @@ describe("healAndValidate", () => {
       steps: [{ title: "Step", type: "interpretive-dance" }],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].type).toBe("text");
+    expect(draft.steps[0]?.type).toBe("text");
   });
 
   it("downgrades a 'video' step to 'text' when materialUrl isn't a known video host", () => {
@@ -101,7 +115,7 @@ describe("healAndValidate", () => {
       steps: [{ title: "Step", type: "video", materialUrl: "https://example.com/some-article" }],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].type).toBe("text");
+    expect(draft.steps[0]?.type).toBe("text");
   });
 
   it("keeps 'video' type when materialUrl is a recognized video host", () => {
@@ -109,7 +123,7 @@ describe("healAndValidate", () => {
       steps: [{ title: "Step", type: "video", materialUrl: "https://www.youtube.com/watch?v=abc" }],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].type).toBe("video");
+    expect(draft.steps[0]?.type).toBe("video");
   });
 
   it("keeps 'video' type when there is no materialUrl to check against", () => {
@@ -117,7 +131,7 @@ describe("healAndValidate", () => {
       steps: [{ title: "Step", type: "video" }],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].type).toBe("video");
+    expect(draft.steps[0]?.type).toBe("video");
   });
 
   it("downgrades a resource's 'video' type when its url isn't a known video host", () => {
@@ -130,7 +144,7 @@ describe("healAndValidate", () => {
       ],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].resources[0].type).toBe("text");
+    expect(draft.steps[0]?.resources[0]?.type).toBe("text");
   });
 
   it("drops materialUrl and resource urls that aren't http(s)", () => {
@@ -144,8 +158,8 @@ describe("healAndValidate", () => {
       ],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].materialUrl).toBe("");
-    expect(draft.steps[0].resources[0].url).toBe("");
+    expect(draft.steps[0]?.materialUrl).toBe("");
+    expect(draft.steps[0]?.resources[0]?.url).toBe("");
   });
 
   it("drops resources with no title", () => {
@@ -158,7 +172,7 @@ describe("healAndValidate", () => {
       ],
     });
     const draft = healAndValidate(raw);
-    expect(draft.steps[0].resources).toHaveLength(0);
+    expect(draft.steps[0]?.resources).toHaveLength(0);
   });
 
   it("drops steps with no title, keeping the rest", () => {
@@ -167,7 +181,7 @@ describe("healAndValidate", () => {
     });
     const draft = healAndValidate(raw);
     expect(draft.steps).toHaveLength(1);
-    expect(draft.steps[0].title).toBe("Keep me");
+    expect(draft.steps[0]?.title).toBe("Keep me");
   });
 
   it("falls back to 'beginner' for an invalid difficulty", () => {

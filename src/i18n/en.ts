@@ -1,10 +1,10 @@
 /** English UI text: the source of truth for the shape every other language must match. */
 export const en = {
   // App shell
-  viewDashboard: "Workspace Planner",
-  viewStudy: "Active Study Desk",
+  viewDashboard: "Home",
+  viewStudy: "Study Desk",
   viewCalendar: "Study Calendar",
-  viewManual: "Manual Course Architect",
+  viewManual: "Build a Course Yourself",
   viewAnalytics: "My Analytics",
   loading: "Loading…",
   builtBy: "Built by joka-7",
@@ -23,9 +23,8 @@ export const en = {
   accountConflictBody:
     "This device has courses that were synced with a different Google account. To keep the two accounts separate, remove them from this device before loading yours. They stay safe in the other account's cloud copy.",
   noCourseSelected: "No Course Selected",
-  noCourseSelectedBody:
-    "Select an existing course or create a new AI-generated or manual roadmap to launch your workspace.",
-  goToPlanner: "Go to Planner",
+  noCourseSelectedBody: "Choose a course, or make a new one with AI or by hand.",
+  goToPlanner: "Go to Home",
 
   // Shared controls
   cancel: "Cancel",
@@ -53,7 +52,7 @@ export const en = {
   syncError: "Sync error",
 
   // Sidebar
-  workspace: "WORKSPACE",
+  workspace: "LEARN STEP BY STEP",
   currentCourse: "Current Course",
   perStep: (duration: string) => `${duration} / step`,
   stepsProgress: (done: number, total: number) => `${done}/${total} Steps`,
@@ -62,7 +61,7 @@ export const en = {
   reconnectDrive: "Reconnect Google Drive",
   connectDrive: "Connect Google Drive",
   deleteMySyncedData: "Delete my synced data",
-  providerSettings: "Provider Settings",
+  providerSettings: "Settings",
   syncedToDrive: "Synced to your Google Drive",
   offlineSupported: "Offline mode fully supported",
   noKeySet: "No key set",
@@ -70,7 +69,9 @@ export const en = {
   signOutBody:
     "Your courses are removed from this device so the next person to use it can't see them. They stay safe in your Google Drive, and signing in again brings them back.",
   signOutUnsynced:
-    " Some recent changes haven't reached Drive yet and would be lost; wait for the top bar to show Synced first.",
+    "Some recent changes may not have reached Drive and would be lost. Wait for the top bar to show Synced first.",
+  signOutRemoveCourses: "Sign out and remove courses",
+  signOutRemoveKeys: "Also remove my AI keys from this device",
   deleteSyncedTitle: "Delete your synced data?",
   deleteSyncedConfirm: "Delete synced data",
   deleteSyncedBody:
@@ -92,10 +93,9 @@ export const en = {
   reportIssue: "Report an issue",
 
   // Planner
-  heroBadge: "Dynamic Knowledge Generator",
   heroTitle: "What do you want to learn today?",
   heroBody:
-    "Instantly build custom learning roadmaps. Use our AI agent to curate real videos, podcasts, and articles for each step, or define your milestones completely offline.",
+    "Get a course made for you: AI suggests videos, podcasts and articles for each step. You can also build one yourself, offline.",
   planWithAi: "Plan with AI Agent",
   planWithAiHint: "Generate structured curriculums instantly",
   topicLabel: "What topic do you want to master?",
@@ -120,34 +120,36 @@ export const en = {
   backgroundLabel: "Your Current Knowledge / Background",
   backgroundPlaceholder:
     "e.g. I am a Python developer and know classes, functions, and dynamic typing",
-  autoSchedule: "Auto-schedule in workspace calendar",
+  autoSchedule: "Put the steps on my calendar",
   drafting: "AI Agent is drafting course...",
   generate: "Generate Custom Learning Plan",
   generationFailedTitle: "AI Generation Failed",
   generationFailedFallback: "Generation failed.",
   generationTip:
-    '✨ Tip: You can immediately build custom offline courses using the "Manual Course Architect" tab on the sidebar without needing API keys!',
-  workspaceStatus: "Workspace Status",
+    '✨ Tip: You can immediately build custom offline courses using the "Build a Course Yourself" tab on the sidebar without needing API keys!',
+  workspaceStatus: "Your Progress",
   myCourses: "My Courses",
   completedSteps: "Completed Steps",
   courseLibrary: "Course Library",
   loadedCount: (n: number) => `${n} loaded`,
-  emptyDeck: "Your study deck is empty.",
+  emptyDeck: "You have no courses yet.",
   emptyDeckHint: "Generate an AI course above, or create one manually offline!",
   stepsCount: (n: number) => (n === 1 ? "1 step" : `${n} steps`),
   perLesson: (duration: string) => `${duration} per lesson`,
-  openStudyDesk: "Open Active Study Desk",
-  generatingTitle: "Generating Personalized Roadmap",
+  openStudyDesk: "Open Study Desk",
+  generatingTitle: "Building Your Course",
   generatingHint: "Our AI agent is curating real study material for each step.",
   loadingSteps: [
     "Analyzing your target topic & previous knowledge...",
     "Drafting structured milestones & timeline constraints...",
     "Sourcing real videos, podcasts, and articles per step...",
-    "Cross-checking links against well-known, stable sources...",
     "Structuring in-app study planner & calendar dates...",
   ],
   // Study desk
   exportSaved: "Saved. Open Az Kavanu, then Settings, then Import a StepByLearn path.",
+  exportNeedsBrowser:
+    "The Android app cannot save files yet. Open StepByLearn in a browser with the same Google Drive sync, and save the file there.",
+  exportMenu: "Export",
   exportForAzKavanu: "Export for Az Kavanu",
   curriculumProgression: "Curriculum Progression",
   typeNames: { text: "Text", video: "Video", podcast: "Podcast" },
@@ -159,8 +161,7 @@ export const en = {
   completed: "Completed",
   markCompleted: "Mark as Completed",
   noStepLoaded: "No Step Loaded",
-  noStepLoadedBody:
-    "Select an existing course or create a new AI-generated or manual roadmap to launch your workspace.",
+  noStepLoadedBody: "Choose a course, or make a new one with AI or by hand.",
   materialAction: {
     video: "Watch the video",
     podcast: "Listen to the podcast",
@@ -201,15 +202,47 @@ export const en = {
   resourceUrlPlaceholder: "Resource URL",
   removeResource: "Remove resource",
   stepSaveFailed: "Could not save the step. Check the free space on this device and try again.",
+  scheduleTitle: (title: string) => `Schedule "${title}"`,
+  scheduleStart: "First step on",
+  scheduleInterval: "Days from one step to the next",
+  scheduleDaysOff: "Days off",
+  weekendNames: {
+    none: "None, every day counts",
+    "fri-sat": "Friday and Saturday",
+    "sat-sun": "Saturday and Sunday",
+  },
+  renameCourse: "Rename course",
+  moveStepUp: "Move step up",
+  moveStepDown: "Move step down",
+  deleteStep: "Delete step",
+  deletedStep: (title: string) => `Deleted the step "${title}".`,
+  backupTitle: "Backup",
+  backupSave: "Save a backup file",
+  backupRestore: "Restore from a file",
+  backupHelp:
+    "The file holds all your courses and progress, not your AI keys. Restoring never replaces a course you changed after the backup.",
+  backupFailed: "Couldn't save the backup. Try again.",
+  backupNewer:
+    "This backup was made by a newer version of StepByLearn. Reload the app and try again.",
+  backupUnreadable: "This file is not a StepByLearn backup.",
+  backupRestored: (restored: number, kept: number, unreadable: number) =>
+    `Courses restored: ${restored}.` +
+    (kept > 0 ? ` Already up to date here: ${kept}.` : "") +
+    (unreadable > 0 ? ` Could not be read: ${unreadable}.` : ""),
+  today: "Today",
+  continueStudying: "Continue",
+  lateSince: (date: string) => `planned for ${date}`,
+  alsoDue: "Also due",
+  saveFailed: "Could not save. Check the free space on this device and try again.",
+  useFix: "Use this step",
   saving: "Saving…",
   saveChanges: "Save Changes",
   stepNotFound: "Could not find the step to update — it may have been deleted.",
-  agentCameBack: "Here's what the agent came back with",
+  agentCameBack: "Here's what the agent suggests. Nothing is saved yet.",
   noLinkCameBack: "No material link came back.",
   verifyLinkHint:
     "Open the link above to confirm it's actually right before trusting it — AI-suggested links aren't verified to be live. If it's still wrong, try again with a more specific instruction (e.g. name the exact source you want).",
   tryAgain: "Try Again",
-  done: "Done",
   whatsWrong: "What's wrong with this step?",
   whatsWrongPlaceholder:
     "e.g. The video link is dead — find a real YouTube video that actually covers this",
@@ -223,7 +256,6 @@ export const en = {
   courseTitlePlaceholder: "e.g. Master React 19 Fundamentals",
   topicArea: "General Topic Area",
   topicAreaPlaceholder: "e.g. React hooks, State managers",
-  architectBanner: ["Manual Architect:", "Pro Theme"],
   curriculumStructure: "Curriculum Structure",
   expectedStepDuration: "Expected Step Duration",
   curriculumMilestones: "Curriculum Milestones",
@@ -237,7 +269,7 @@ export const en = {
   finalizeCourse: "Finalize Course",
   constructCourse: "Construct and Load Offline Course",
   firstStepTitle: "Introduction & Setup",
-  firstStepDescription: "Getting acquainted with the core concepts and launching our workspace.",
+  firstStepDescription: "Getting to know the main ideas and setting up.",
   // Calendar
   calendarTitle: "In-App Study Calendar",
   calendarIntro: "Schedule your course milestones, view study targets, and stay on track offline.",
@@ -252,36 +284,31 @@ export const en = {
   noActiveCourses: "No active courses loaded to assign milestones.",
   closeScheduler: "Close Scheduler",
   autoScheduleCourse: "Auto-Schedule Course",
-  autoScheduleHint: "Want to auto-schedule study dates sequentially starting from tomorrow?",
+  autoScheduleHint:
+    "Give every unfinished step of a course a date. You choose the start, the pace and the days off.",
   selectCourseToSchedule: "Select Course to Auto-Schedule:",
   schedule: "Schedule",
   noCoursesShort: "No active courses yet.",
   proTip: "💡 Pro Tip",
-  proTipBody:
-    "Click on any calendar day block to open the assignment editor and plan custom milestones manually.",
-  autoScheduled: (title: string) =>
-    `Successfully auto-scheduled steps for "${title}" sequentially starting tomorrow!`,
+  proTipBody: "Click any day in the calendar to choose which step to study then.",
+  autoScheduled: (title: string) => `"${title}" is on your calendar.`,
   // Analytics
+  replaceDatesBody:
+    "Unfinished steps of this course already have dates. They will get new ones. Finished steps keep theirs.",
+  replaceDatesConfirm: "Replace dates",
+  onThisDay: "On this day:",
+  takeOffCalendar: "Take off the calendar",
+  openStep: "Open this step",
   insightsTitle: "My Learning Insights",
   insightsIntro: "Visualize your study behaviors and content medium logs.",
-  totalRoadmaps: "Total Roadmaps",
+  totalRoadmaps: "Total Courses",
   completedCourses: (n: number) => `${n} Completed`,
   lessonsCompleted: "Lessons Completed",
-  scheduledTotal: (n: number) => `${n} scheduled total`,
-  workspaceCompletion: "Workspace Completion",
+  scheduledTotal: (n: number) => `${n} on the calendar`,
+  workspaceCompletion: "Overall Completion",
   completedMediums: "Completed Content Mediums",
   mediumNames: { text: "Text Tutorials", podcast: "Audio Podcasts", video: "Video Lectures" },
   lessonsCount: (n: number) => `${n} lessons`,
-  habitGuidelines: "Study Habit Guidelines",
-  habitConsistencyTitle: "Maintain consistency",
-  habitConsistencyBody:
-    "Access your Study Calendar daily to review and tick off assigned checkpoints.",
-  habitEngageTitle: "Engage fully",
-  habitEngageBody:
-    "Follow each step's material link out to the real video, podcast, or article before marking it done.",
-  habitIterateTitle: "Iterate dynamically",
-  habitIterateBody:
-    "Use the Manual Course Architect when you wish to study offline with customized tasks.",
   streakActive: "Study Streak Active!",
   streakStart: "Start your streak today",
   streakDays: (n: number) => `You've logged study progress ${n} day${n === 1 ? "" : "s"} in a row.`,
@@ -361,6 +388,8 @@ export const en = {
   installBrowser: "Install from this browser",
   installHelp:
     "The Android app can sign you in to Google without opening a page. Android asks once to allow installing from your browser.",
+  replyCutOff:
+    "The AI's answer was cut off, so later steps may be missing. Check the last step, and use Add Study Step to continue.",
   // Explain a step, version, copy tip
   explainTitle: "AI explanation",
   explainButton: "Explain this step",

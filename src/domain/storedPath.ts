@@ -14,7 +14,9 @@ import type {
   Difficulty,
   LearningPath,
   LearningResource,
+  PathEdits,
   PathStep,
+  StepEdits,
   StepStatus,
 } from "./types";
 import { parseExplanation } from "./explanation";
@@ -84,6 +86,38 @@ function parseStep(value: unknown, index: number): PathStep | null {
   };
 }
 
+function parseStepEdits(value: unknown): StepEdits | null {
+  if (!isRecord(value)) return null;
+  const content = normalizeStamp(value.content);
+  const progress = normalizeStamp(value.progress);
+  const schedule = normalizeStamp(value.schedule);
+  return content && progress && schedule ? { content, progress, schedule } : null;
+}
+
+function parseMap<T>(value: unknown, parse: (entry: unknown) => T | null): Record<string, T> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([id, entry]) => {
+      const parsed = parse(entry);
+      return parsed === null ? [] : [[id, parsed]];
+    }),
+  );
+}
+
+/** Undefined when the stamps are missing or unusable: the course then counts as changed as a whole. */
+function parseEdits(value: unknown): PathEdits | undefined {
+  if (!isRecord(value)) return undefined;
+  const details = normalizeStamp(value.details);
+  const order = normalizeStamp(value.order);
+  if (!details || !order) return undefined;
+  return {
+    details,
+    order,
+    steps: parseMap(value.steps, parseStepEdits),
+    removed: parseMap(value.removed, normalizeStamp),
+  };
+}
+
 /** Parse an untrusted stored value into a {@link LearningPath}, or null if it can't be one. */
 export function parseStoredPath(value: unknown): LearningPath | null {
   if (
@@ -99,6 +133,7 @@ export function parseStoredPath(value: unknown): LearningPath | null {
   const createdAt = normalizeStamp(value.createdAt);
   const updatedAt = normalizeStamp(value.updatedAt);
   if (createdAt === null || updatedAt === null) return null;
+  const edits = parseEdits(value.edits);
   const steps = value.steps.map(parseStep).filter((s): s is PathStep => s !== null);
   return {
     id: value.id,
@@ -118,5 +153,6 @@ export function parseStoredPath(value: unknown): LearningPath | null {
     createdAt,
     updatedAt,
     deletedAt: nullableStr(value.deletedAt),
+    ...(edits ? { edits } : {}),
   };
 }
