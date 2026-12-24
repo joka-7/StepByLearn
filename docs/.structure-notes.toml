@@ -19,6 +19,7 @@
 "src/components/screens/study" = "Sub-components used only within StudyView"
 "src/components/screens/study/AddStepModal.tsx" = "Add a step manually"
 "src/components/screens/study/EditStepModal.tsx" = "Edit an existing step"
+"src/components/screens/study/RenameCourseModal.tsx" = "Rename the open course"
 "src/components/screens/study/StudyMaterialTab.tsx" = "A step's learning resources"
 
 "public" = "Static assets + PWA manifest"

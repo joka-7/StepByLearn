@@ -190,3 +190,26 @@ test("Undo stays on screen for 15 seconds after a course is deleted", async ({ p
   await page.clock.runFor(5_000);
   await expect(undo).toHaveCount(0);
 });
+
+test("steps can be reordered and deleted, a deleted one comes back in place, and a course renamed", async ({
+  page,
+}) => {
+  await openWith(page, [storedCourse("c", [storedStep("a"), storedStep("b"), storedStep("d")])]);
+  await page.locator("#nav_btn_study").click();
+  const order = async () => (await storedRows(page))[0]?.steps.map((step) => step.id).join("");
+  await expect(page.locator("#move_step_up_btn")).toBeDisabled();
+
+  await page.locator("#move_step_down_btn").click();
+  await expect.poll(order).toBe("bad");
+  await expect(page.getByRole("heading", { name: /Step a/ })).toBeVisible();
+
+  await page.locator("#delete_step_btn").click();
+  await expect.poll(order).toBe("bd");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(order).toBe("bad");
+
+  await page.locator("#rename_course_btn").click();
+  await page.locator("#rename_course_input").fill("Better name");
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await expect(page.locator("#header_course_selector")).toContainText("Better name");
+});
