@@ -40,8 +40,8 @@ export function stripCodeFences(text: string): string {
   const trimmed = text.trim();
   if (!trimmed.startsWith("```")) return trimmed;
   const lines = trimmed.split("\n");
-  if (lines[0].startsWith("```")) lines.shift();
-  if (lines.length && lines[lines.length - 1].trim().startsWith("```")) lines.pop();
+  lines.shift();
+  if (lines.at(-1)?.trim().startsWith("```")) lines.pop();
   return lines.join("\n").trim();
 }
 

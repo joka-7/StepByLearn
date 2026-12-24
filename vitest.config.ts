@@ -16,10 +16,8 @@ export default defineConfig({
       reporter: ["text-summary", "lcov"],
       include: ["src/**"],
       exclude: ["src/**/*.test.*", "src/main.tsx"],
-      // Floors just under the measured 46.7/46.5/34.9/47.7, to ratchet up. There
-      // is still no functional e2e suite -- e2e/ holds only a screenshot
-      // capture that skips under CI -- and no component tests, so UI code is
-      // the uncovered bulk.
+      // Floors to ratchet up. There are no component tests, so UI code is the
+      // uncovered bulk here; e2e/ exercises it but is not measured.
       thresholds: { lines: 44, statements: 44, functions: 32, branches: 45 },
     },
   },
