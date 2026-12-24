@@ -65,7 +65,7 @@ repositories and domain; nothing below the UI depends on `src/sync`.
   - `driveSync.ts` — the Drive client (`createDriveSync`): Google sign-in, token handling,
     retries, one file per device, listing and reading, "delete all synced data".
   - `pathDriveSync.ts` — the engine that mirrors the local `paths` store with Drive
-    (`startPathDriveSync`), using `syncPlan.ts` for the per-course conflict rule and
+    (`startPathDriveSync`), using `syncPlan.ts` to decide what each side lacks and
     `pathStore.ts` for local storage access.
   - `drive.ts` / `clientId.ts` — the app's single configured client, from `VITE_GOOGLE_CLIENT_ID`.
   - `dataOwner.ts` — which Google account the courses on this device belong to.
@@ -112,23 +112,25 @@ sequenceDiagram
   Note over E,D: start / app visible / network back
   E->>D: loadCollection("paths") — every device's file, merged
   D-->>E: newest version of each course (deleted ones as tombstones)
-  E->>DB: putIfNewer(pulled courses)
-  E->>D: upsertMany(courses strictly newer than Drive's copy)
+  E->>DB: mergeIn(pulled courses)
+  E->>D: upsertMany(courses with anything Drive lacks)
   Note over E: only now start watching local changes
   UI->>DB: user edits a course
   DB-->>E: live-query snapshot
+  E->>D: loadCollection("paths"), merge as above
   E->>D: upsertMany(changed courses) — own device file only
 ```
 
 Rules that keep it safe, each in the named file:
 
-- **A stale device can't overwrite newer data.** Nothing is pushed until the first pull has
-  succeeded; after that a course is pushed only if its `updatedAt` is strictly newer than what
-  was last synced for it (`pathDriveSync.ts`), and the per-course comparison itself is
-  `planSync` in `syncPlan.ts`.
+- **A stale device can't overwrite newer data.** Every push, for a local edit too, comes
+  after reading Drive and merging what is there (`pathDriveSync.ts`, `planSync` in `syncPlan.ts`).
+- **Edits on two devices are merged, not dropped.** Each part of a course carries the time it last
+  changed (`src/domain/pathEdits.ts`), and `mergePaths` (`src/domain/pathMerge.ts`) takes each part
+  from the copy that changed it last. If two devices write at the same moment, one entry hides the
+  other in Drive until the hidden device syncs again; it still holds its edits and merges them.
 - **Pulls can't clobber an edit made while they run.** They write through
-  `dexiePathStore.putIfNewer` (`pathStore.ts`), one transaction that skips anything not newer
-  than the stored copy.
+  `dexiePathStore.mergeIn` (`pathStore.ts`), one transaction that merges into the stored copy.
 - **No echo loop.** A pulled course's `updatedAt` is recorded in `lastSynced` before it is
   written, and the local watcher ignores any snapshot not strictly newer than that.
 - **Each device writes only its own file** (`stepbylearn-<deviceId>.json`), because Drive v3

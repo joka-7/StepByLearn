@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "../db/database";
-import type { LearningPath } from "../domain/types";
+import type { LearningPath, PathStep } from "../domain/types";
 import {
   clearLocalPaths,
   deletePath,
@@ -29,6 +29,23 @@ function course(id: string): LearningPath {
     deletedAt: null,
   };
 }
+
+const STEP: PathStep = {
+  id: "s",
+  orderIndex: 0,
+  title: "s",
+  duration: "30 minutes",
+  type: "text",
+  description: "",
+  keyConcepts: [],
+  materialTitle: "",
+  materialUrl: "",
+  resources: [],
+  status: "not_started",
+  doneAt: null,
+  scheduledDate: null,
+  isMilestone: false,
+};
 
 beforeEach(async () => {
   await db.paths.clear();
@@ -72,6 +89,24 @@ describe("restoreBackup", () => {
 
     expect(await restoreBackup(file)).toEqual({ restored: 0, kept: 1, unreadable: 0 });
     expect((await getPath("a"))?.title).toBe("edited");
+  });
+
+  it("adds progress from the file to a course that was edited elsewhere since", async () => {
+    const steps = [{ ...STEP, id: "s1" }];
+    await savePath({ ...course("a"), steps });
+    await updatePath("a", (path) => ({
+      ...path,
+      steps: path.steps.map((s) => ({ ...s, status: "done" as const })),
+    }));
+    const file = await createBackup();
+    await savePath({ ...course("a"), steps });
+    await updatePath("a", (path) => ({ ...path, title: "edited" }));
+
+    await restoreBackup(file);
+
+    const restored = await getPath("a");
+    expect(restored?.title).toBe("edited");
+    expect(restored?.steps[0]?.status).toBe("done");
   });
 
   it("counts what it cannot read and restores the rest", async () => {

@@ -202,6 +202,10 @@ StepByLearn/
 │   │   ├── explanation.ts
 │   │   ├── ids.test.ts
 │   │   ├── ids.ts
+│   │   ├── pathEdits.test.ts
+│   │   ├── pathEdits.ts
+│   │   ├── pathMerge.test.ts
+│   │   ├── pathMerge.ts
 │   │   ├── stamp.test.ts
 │   │   ├── stamp.ts
 │   │   ├── storedPath.test.ts

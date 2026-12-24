@@ -15,7 +15,7 @@ implements and why it's shaped this way.
   (`Table<LearningPath, string>`, indexed `id, createdAt`) and the legacy `settings` table.
   Steps are embedded on their parent path document.
 - **`PathStore`** (`src/sync/pathStore.ts`) — what the sync engine needs from local storage:
-  `listAll()` (including tombstones), `putIfNewer(paths)` (one transaction; returns what was
+  `listAll()` (including tombstones), `mergeIn(paths)` (one transaction; returns what was
   actually written) and `subscribe(onChange, onError)`. `dexiePathStore` is the real
   implementation; tests pass an in-memory one.
 - **`DriveSync`** (`src/sync/driveSync.ts`) — the Drive client's public surface:
@@ -43,7 +43,7 @@ updatePath(pathId, mutate):
   within a Dexie rw-transaction on `paths`:
     path = parseStoredPath(db.paths.get(pathId))      # validates and backfills legacy rows
     if not path or path.deletedAt != null: return undefined
-    updated = mutate(path) with updatedAt = now()
+    updated = recordEdits(path, mutate(path), nextStamp())  # updatedAt, and a stamp per changed part
     db.paths.put(updated); return updated
 ```
 
@@ -54,22 +54,36 @@ interleave:
 reconcile():                                  # at start, on visible, on network back
   remote = parse(loadCollection("paths").items)           # invalid items skipped
   local  = store.listAll()
-  plan   = planSync(local, remote)                        # newer updatedAt wins, per course
+  plan   = planSync(local, remote)                        # mergePaths per course
   lastSynced[c] = c.updatedAt  for c in plan.pull          # BEFORE writing, so no echo
-  store.putIfNewer(plan.pull except tombstones for courses not held locally)
+  store.mergeIn(plan.pull except tombstones for courses not held locally)
   lastSynced[c] = c.updatedAt  for c in plan.inSync
   push(plan.push)                                         # upsertMany(toWire(c))
   first time only: start the local watcher
 
 local watcher (after the first reconcile):
-  changed = snapshot.filter(c => c.updatedAt > (lastSynced[c.id] ?? ""))   # strictly newer
-  push(changed)
+  if any c in snapshot has c.updatedAt > (lastSynced[c.id] ?? ""):  reconcile()   # read before writing
 
 push(courses):
   lastSynced[c] = c.updatedAt;  upsertMany(...)
   on failure: forget lastSynced for them so the next pull or change retries, then rethrow
 toWire(c) = c if live, else a slim tombstone (no title, topic, description, steps)
 ```
+
+**Merging two copies of a course** (`src/domain/pathMerge.ts`, stamps in `pathEdits.ts`):
+
+```
+mergePaths(a, b):                                  # same result whichever comes first
+  either is deleted: the copy with the later updatedAt
+  details, step order:                the value with the later stamp
+  each step's content, progress, schedule:  separately, the value with the later stamp
+  a step only one copy has: kept, unless the other's `removed` stamp is later than its last change
+  a copy without `edits` (older app): every part counts as changed at its updatedAt
+  result equals the newer copy: return it; else updatedAt = later updatedAt + 1 ms
+```
+
+An older version of the app drops `edits` when it saves, so a course edited there still replaces
+the parts that were changed before that edit.
 
 **Drive merge and write stamp** (`driveDocument.ts`):
 
@@ -85,7 +99,10 @@ flush(batch):  under a cross-tab lock: read own file; at = nextStamp(...);
 
 - **`LearningPath`** (`src/domain/types.ts`): `{ id, title, topic, description, difficulty,
 estimatedHours, modelName, stepDuration, contentType, currentKnowledge, steps: PathStep[],
-createdAt, updatedAt, deletedAt: string | null }`.
+createdAt, updatedAt, deletedAt: string | null, edits?: PathEdits }`.
+- **`PathEdits`** — when each part last changed: `{ details, order, steps: { [stepId]: { content,
+progress, schedule } }, removed: { [stepId]: stamp } }`, all ISO timestamps. Optional, so older
+  courses and device files stay valid and the Dexie schema and Drive `version` are unchanged.
 - **`PathStep`**: `{ id, orderIndex, title, duration, type, description, keyConcepts,
 materialTitle, materialUrl, resources: LearningResource[], status, doneAt, scheduledDate,
 isMilestone }`.
@@ -98,7 +115,7 @@ LearningPath | null, at: number } } } }`. `item: null` is a Drive-level delete; 
   string, deliberately untyped further, since it is untrusted until healed.
 - **Backup file** (`src/services/backup.ts`): `{ format: "stepbylearn-backup", version: 1, paths:
 LearningPath[] }`, live courses only and no API keys. On restore a course that is missing or
-  deleted on the device is stamped as a new edit; otherwise the newer `updatedAt` wins. A higher
+  deleted on the device is stamped as a new edit; otherwise the two copies are merged. A higher
   version is refused (`BackupError`).
 - **`SyncStatus`** (`pathDriveSync.ts`): `syncing | synced | offline | error{message}`.
 
@@ -185,6 +202,9 @@ source tree; scenarios for one function are table-driven in its group:
   settings.
 - `src/domain/dates.test.ts`, `ids.test.ts`, `urls.test.ts`, `storedPath.test.ts` — local-day
   math, ids, link-scheme filtering, validation and backfill of stored paths.
+- `src/domain/pathEdits.test.ts`, `pathMerge.test.ts` — which parts an edit stamps, and merging:
+  each pair of edits both ways round, and three devices editing in a fixed-seed random order that
+  must end up with the same course.
 - `src/repositories/pathRepository.test.ts` — against `fake-indexeddb`: soft delete and undo,
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
 - `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (days off, finished steps keep their date,
@@ -202,7 +222,7 @@ source tree; scenarios for one function are table-driven in its group:
 - `src/sync/nativeGoogleAuth.test.ts` — the Android token flow against a fake plugin and fake
   tokeninfo endpoint.
 - `src/sync/syncPlan.test.ts`, `pathStore.test.ts`, `pathDriveSync.test.ts`, `clientId.test.ts`
-  — the conflict rule, the real Dexie store, the engine (including two devices through one
+  — the reconcile rule, the real Dexie store, the engine (including two devices through one
   fake Drive) and env cleaning.
 - `e2e/csp.spec.ts` (Playwright, against the production build served by `vite preview`) — the
   page ships the policy; a full session through every screen triggers no violations (recorded

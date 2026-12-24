@@ -168,3 +168,27 @@ describe("parseStoredPath explanations", () => {
     expect(parsed?.steps[0]).not.toHaveProperty("explanation");
   });
 });
+
+describe("parseStoredPath edit stamps", () => {
+  const T = "2026-07-01T00:00:00.000Z";
+  const parts = { content: T, progress: T, schedule: T };
+  const parseEdits = (edits: unknown) =>
+    parseStoredPath({ id: "a", title: "A", steps: [], createdAt: T, updatedAt: T, edits })?.edits;
+
+  it.each([
+    [
+      "keeps valid stamps",
+      { details: T, order: T, steps: { s: parts }, removed: { r: T } },
+      { details: T, order: T, steps: { s: parts }, removed: { r: T } },
+    ],
+    [
+      "drops single stamps that are not dates",
+      { details: T, order: T, steps: { s: { ...parts, progress: "soon" } }, removed: { r: 7 } },
+      { details: T, order: T, steps: {}, removed: {} },
+    ],
+    ["ignores stamps without the course's own", { steps: { s: parts } }, undefined],
+    ["ignores something else entirely", "yesterday", undefined],
+  ])("%s", (_name, edits, expected) => {
+    expect(parseEdits(edits)).toEqual(expected);
+  });
+});

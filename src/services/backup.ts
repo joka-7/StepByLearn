@@ -6,6 +6,8 @@
  */
 
 import { db } from "../db/database";
+import { editsOf } from "../domain/pathEdits";
+import { isSameVersion, mergePaths } from "../domain/pathMerge";
 import { nextStamp } from "../domain/stamp";
 import { parseStoredPath } from "../domain/storedPath";
 import type { LearningPath } from "../domain/types";
@@ -64,12 +66,13 @@ function readEntries(text: string): unknown[] {
 /** The version of a course to write, or null when this device's copy should stay. */
 function chooseVersion(fromFile: LearningPath, onDevice: LearningPath | null): LearningPath | null {
   if (onDevice && onDevice.deletedAt === null) {
-    return fromFile.updatedAt > onDevice.updatedAt ? fromFile : null;
+    const merged = mergePaths(onDevice, fromFile);
+    return isSameVersion(merged, onDevice) ? null : merged;
   }
   // Missing or deleted here: stamp it as a new edit, or a delete that sync still
   // remembers would remove the course again.
   const latest = [fromFile.updatedAt, onDevice?.updatedAt ?? ""].reduce((a, b) => (a > b ? a : b));
-  return { ...fromFile, updatedAt: nextStamp(latest) };
+  return { ...fromFile, updatedAt: nextStamp(latest), edits: editsOf(fromFile) };
 }
 
 /** Put a backup's courses back, all or none, without replacing a newer copy on this device. */
