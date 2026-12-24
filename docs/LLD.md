@@ -94,7 +94,7 @@ isMilestone }`.
 LearningPath | null, at: number } } } }`. `item: null` is a Drive-level delete; deleted
   courses are synced as live entries whose item has `deletedAt` set and no content.
   Version other than 1 is rejected as `unsupported-version`.
-- **AI provider call**: `AIStrategy.generateText(prompt, system) -> Promise<string>` — a raw
+- **AI provider call**: `AIStrategy.generateText(prompt, system, signal?) -> Promise<string>` — a raw
   string, deliberately untyped further, since it is untrusted until healed.
 - **`SyncStatus`** (`pathDriveSync.ts`): `syncing | synced | offline | error{message}`.
 
@@ -156,6 +156,8 @@ Expected failures return a value; unexpected ones throw a named `Error` subclass
   skipped; any other read failure (network, rate limit, auth) fails the whole pull, because
   merging without a device's newer edits and deletes would let this device re-upload stale
   copies (`driveSync.ts`, `readMergedFresh`). `offline` is never treated as a sign-out.
+- **AI fixes to a step** are two calls: `requestStepFix` (or `parseStepFix` for a pasted reply)
+  returns a proposal and saves nothing; `applyStepFix` saves it once the learner approves.
 - **UI boundary:** `ErrorBoundary` shows a recovery screen for render errors; action failures
   surface as toasts (`components/ui/ToastProvider.tsx`).
 - The contract is still mixed (return values and thrown errors), by design for the first
@@ -173,13 +175,17 @@ never tokens, request bodies or course content (checked in `pathDriveSync.test.t
 `npm test` (Vitest; timezone pinned to `Asia/Jerusalem` in `vitest.config.ts`). Mirrors the
 source tree; scenarios for one function are table-driven in its group:
 
-- `src/ai/jsonHealer.test.ts`, `src/ai/resolver.test.ts` — untrusted model output and provider
-  resolution.
+- `src/ai/jsonHealer.test.ts`, `src/ai/resolver.test.ts` — untrusted model output (also when it was
+  cut off) and provider resolution.
+- `src/ai/geminiModels.test.ts` — retired Gemini models are replaced, in the list and in saved
+  settings.
 - `src/domain/dates.test.ts`, `ids.test.ts`, `urls.test.ts`, `storedPath.test.ts` — local-day
   math, ids, link-scheme filtering, validation and backfill of stored paths.
 - `src/repositories/pathRepository.test.ts` — against `fake-indexeddb`: soft delete and undo,
   tombstone purge, transactional updates under concurrency, legacy-row backfill.
-- `src/services/calendar.test.ts`, `progress.test.ts` — scheduling and streaks.
+- `src/services/calendar.test.ts`, `progress.test.ts` — scheduling (finished steps keep their date,
+  steps without one can be filled in) and streaks (a day not studied _yet_ does not end one).
+- `src/sync/unsyncedChanges.test.ts` — when sign-out has to warn: every state but `synced`.
 - `src/sync/driveDocument.test.ts` — parsing, merge, tie-breaks, clock guard, idle-file rules.
 - `src/sync/driveSync.test.ts` — the client against a fake Drive and fake Google sign-in
   (browser and Android paths, retries, offline, caching, cleanup, delete-all).
@@ -196,6 +202,11 @@ source tree; scenarios for one function are table-driven in its group:
   in the test process so a reload can't erase them); and inline script, `eval` from a loaded
   script, a request to an unlisted host and an image from one are all blocked while an allowed
   AI host is not. Not covered: the Google sign-in flow, which needs a real OAuth client.
+- `e2e/ai.spec.ts`, `calendar.spec.ts`, `study.spec.ts`, `accessibility.spec.ts` (Playwright) — one
+  test per fixed bug in those screens. Courses are written straight into IndexedDB and the AI
+  provider is faked (`e2e/support.ts`).
+- `e2e/signout.spec.ts` (Playwright, against a second dev server on port 5174 that has a
+  placeholder Google client ID) — sign-out while offline and after the Drive session lapsed.
 - `e2e/smoke.spec.ts` (Playwright, `npm run test:e2e`) — boots the real app, creates a
   course, survives a reload, undoes a delete, and checks dialog accessibility.
   `e2e/screenshots.spec.ts` only regenerates README images and skips under CI.
