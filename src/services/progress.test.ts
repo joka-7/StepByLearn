@@ -93,7 +93,15 @@ describe("summarize", () => {
     expect(summarize(path).streakDays).toBe(3);
   });
 
-  it("is zero when the most recent completion wasn't today", () => {
+  it("still counts yesterday's streak before today's first completion", () => {
+    const path = makePath([
+      makeStep({ id: "a", status: "done", doneAt: "2026-07-07T09:00:00.000Z" }),
+      makeStep({ id: "b", status: "done", doneAt: "2026-07-06T09:00:00.000Z" }),
+    ]);
+    expect(summarize(path).streakDays).toBe(2);
+  });
+
+  it("is zero when a whole day was missed", () => {
     const path = makePath([
       makeStep({ id: "a", status: "done", doneAt: "2026-07-06T09:00:00.000Z" }),
     ]);
@@ -114,7 +122,11 @@ describe("streaks", () => {
 
   it.each([
     ["a 01:30 local completion counts on the local day", ["2026-07-07T22:30:00.000Z"], 1],
-    ["a 23:30 local completion counts on the local day", ["2026-07-07T20:30:00.000Z"], 0],
+    [
+      "a 23:30 local completion counts on the local day",
+      ["2026-07-07T20:30:00.000Z", "2026-07-08T09:00:00.000Z"],
+      2,
+    ],
     [
       "consecutive local days across midnight UTC",
       ["2026-07-07T22:30:00.000Z", "2026-07-07T09:00:00.000Z"],
