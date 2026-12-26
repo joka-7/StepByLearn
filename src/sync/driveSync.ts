@@ -344,7 +344,11 @@ export function createDriveSync(deps: DriveSyncDeps): DriveSync {
     isOnline = () => globalThis.navigator?.onLine !== false,
   } = deps;
 
-  let session = parseSession(readJson(storage, SESSION_KEY));
+  // The app stays signed in across launches. In a browser the token must not outlive its tab,
+  // and versions that kept it in the shared storage left a copy there.
+  const sessionStore = nativeAuth ? storage : tabStorage;
+  if (!nativeAuth) writeJson(storage, SESSION_KEY, null);
+  let session = parseSession(readJson(sessionStore, SESSION_KEY));
   let gis: GoogleIdentity | null = null;
   let gisLoading: Promise<GoogleIdentity> | null = null;
   let tokenClient: GisTokenClient | null = null;
@@ -444,7 +448,7 @@ export function createDriveSync(deps: DriveSyncDeps): DriveSync {
 
   function setSession(next: Session | null): void {
     session = next;
-    writeJson(storage, SESSION_KEY, next);
+    writeJson(sessionStore, SESSION_KEY, next);
     scheduleExpiryNotice();
     notifyListeners();
   }

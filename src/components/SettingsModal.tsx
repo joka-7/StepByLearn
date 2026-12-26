@@ -17,7 +17,12 @@ import { STEP_DELIVERIES, type StepDelivery } from "../repositories/stepDelivery
 import { APP_BUILD } from "../version";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import { closeViaHistoryBack, useBackClose } from "../hooks/useBackClose";
-import { loadAgentConfig, saveConfig } from "../repositories/settingsRepository";
+import {
+  keepsKeysThisTabOnly,
+  loadAgentConfig,
+  saveConfig,
+  setKeysThisTabOnly,
+} from "../repositories/settingsRepository";
 import { Modal } from "./ui/Modal";
 
 /** The signed APK the Android workflow publishes with every release. */
@@ -50,12 +55,18 @@ export function SettingsModal({
   const install = useInstallPrompt();
   useBackClose(true, onClose);
   const [config, setConfig] = useState<AgentConfig>(loadAgentConfig);
+  const [thisTabOnly, setThisTabOnly] = useState(keepsKeysThisTabOnly);
   const [favorite, setFavorite] = useState<ExternalChatProviderId | null>(loadExternalChatFavorite);
 
   function handleConfigChange(next: AgentConfig): void {
     setConfig(next);
     saveConfig(next);
     onSaved();
+  }
+
+  function handleThisTabOnlyChange(next: boolean): void {
+    setKeysThisTabOnly(next);
+    setThisTabOnly(next);
   }
 
   function handleFavoriteChange(next: ExternalChatProviderId | null): void {
@@ -155,6 +166,20 @@ export function SettingsModal({
             externalChatFavorite={favorite}
             onExternalChatFavoriteChange={handleFavoriteChange}
           />
+
+          <label className="flex items-start gap-2 text-xs text-slate-300">
+            <input
+              id="keys_this_tab_only"
+              type="checkbox"
+              checked={thisTabOnly}
+              onChange={(e) => handleThisTabOnlyChange(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              {t.keysThisTabOnly}
+              <span className="block text-[11px] text-slate-400">{t.keysThisTabOnlyHelp}</span>
+            </span>
+          </label>
         </>
       ) : (
         <p className="text-xs text-slate-400 leading-relaxed">{t.aiModeExternalHelp}</p>

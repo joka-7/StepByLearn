@@ -80,7 +80,9 @@ export const en = {
   // Settings
   settings: "Settings",
   settingsIntro:
-    "Keys are stored only in this browser (localStorage) and sent directly to the provider's API — never to any StepByLearn server, because there isn't one.",
+    "Keys are stored only in this browser and sent directly to the provider's API — never to any StepByLearn server, because there isn't one.",
+  keysThisTabOnly: "Forget my keys when I close this tab",
+  keysThisTabOnlyHelp: "Safer on a shared computer. You will enter them again next time.",
   language: "Language",
   linkGithub: "GitHub",
   linkSite: "Site",

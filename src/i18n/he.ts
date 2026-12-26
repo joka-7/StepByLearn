@@ -76,7 +76,9 @@ export const he: Strings = {
 
   settings: "הגדרות",
   settingsIntro:
-    "המפתחות נשמרים רק בדפדפן הזה (localStorage) ונשלחים ישירות ל-API של הספק, אף פעם לא לשרת של StepByLearn, כי אין כזה.",
+    "המפתחות נשמרים רק בדפדפן הזה ונשלחים ישירות ל-API של הספק, אף פעם לא לשרת של StepByLearn, כי אין כזה.",
+  keysThisTabOnly: "לשכוח את המפתחות כשהכרטיסייה נסגרת",
+  keysThisTabOnlyHelp: "בטוח יותר במחשב משותף. בפעם הבאה צריך להזין אותם שוב.",
   language: "שפה",
   linkGithub: "GitHub",
   linkSite: "אתר",
