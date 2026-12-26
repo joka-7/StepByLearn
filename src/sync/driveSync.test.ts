@@ -284,7 +284,7 @@ function build({
     },
     random: () => 0.5,
   });
-  return { sync, google, gis, storage, sleeps };
+  return { sync, google, gis, storage, tabStorage, sleeps };
 }
 
 /** Let the debounce fire and the queued Drive round-trips finish. */
@@ -311,7 +311,7 @@ afterEach(() => {
 describe("createDriveSync (browser)", () => {
   describe("signInWithGoogle", () => {
     it("stores the session and reports the user to listeners", async () => {
-      const { sync, storage } = build();
+      const { sync, tabStorage } = build();
       const seen: (DriveUser | null)[] = [];
       sync.onAuthChange((u) => seen.push(u));
 
@@ -319,7 +319,7 @@ describe("createDriveSync (browser)", () => {
 
       expect(user).toEqual({ uid: USER.sub, email: USER.email, displayName: USER.name });
       expect(seen).toEqual([null, user]);
-      expect(JSON.parse(storage.getItem(SESSION_KEY) ?? "{}")).toMatchObject({
+      expect(JSON.parse(tabStorage.getItem(SESSION_KEY) ?? "{}")).toMatchObject({
         accessToken: "token-1",
         expiresAt: NOW + 3_600_000,
       });
@@ -348,15 +348,15 @@ describe("createDriveSync (browser)", () => {
     it("does not store a session when the account lookup fails", async () => {
       const google = fakeGoogle();
       google.state.userinfoFails = true;
-      const { sync, storage } = build({ google });
+      const { sync, tabStorage } = build({ google });
       await expect(sync.signInWithGoogle()).rejects.toBeInstanceOf(DriveSyncError);
-      expect(storage.getItem(SESSION_KEY)).toBeNull();
+      expect(tabStorage.getItem(SESSION_KEY)).toBeNull();
     });
   });
 
   describe("onAuthChange / hasRestorableSession", () => {
     it("reports a stored session only while its token is valid, and its expiry when it lapses", async () => {
-      const { sync } = build({ storage: signedIn() });
+      const { sync } = build({ tabStorage: signedIn() });
       const seen: (string | null)[] = [];
       sync.onAuthChange((u) => seen.push(u?.uid ?? null));
       expect(seen).toEqual([USER.sub]);
@@ -376,11 +376,22 @@ describe("createDriveSync (browser)", () => {
         false,
       ],
     ])("hasRestorableSession with %s", (_name, storage, expected) => {
-      expect(build({ storage: storage() }).sync.hasRestorableSession()).toBe(expected);
+      expect(build({ tabStorage: storage() }).sync.hasRestorableSession()).toBe(expected);
+    });
+
+    it("keeps the token out of the storage that outlives the tab, and drops one left there before", async () => {
+      const storage = signedIn();
+      const { sync, tabStorage } = build({ storage });
+      expect(sync.hasRestorableSession()).toBe(false);
+
+      await sync.signInWithGoogle();
+
+      expect(storage.getItem(SESSION_KEY)).toBeNull();
+      expect(tabStorage.getItem(SESSION_KEY)).toContain("token-1");
     });
 
     it("is not restorable, and reports nobody, when sync is not configured", () => {
-      const { sync } = build({ storage: signedIn(), clientId: "" });
+      const { sync } = build({ tabStorage: signedIn(), clientId: "" });
       const seen: unknown[] = [];
       sync.onAuthChange((u) => seen.push(u));
       expect(sync.hasRestorableSession()).toBe(false);
@@ -390,7 +401,7 @@ describe("createDriveSync (browser)", () => {
 
   describe("writes", () => {
     it("coalesces a burst into one upload of this device's own file, then PATCHes it", async () => {
-      const { sync, google } = build({ storage: signedIn() });
+      const { sync, google } = build({ tabStorage: signedIn() });
 
       const first = Promise.all([sync.upsert("paths", item("a")), sync.upsert("paths", item("b"))]);
       await settle();
@@ -419,7 +430,7 @@ describe("createDriveSync (browser)", () => {
     });
 
     it("recreates its file when Drive no longer has it", async () => {
-      const { sync, google } = build({ storage: signedIn() });
+      const { sync, google } = build({ tabStorage: signedIn() });
       const first = sync.upsert("paths", item("a"));
       await settle();
       await first;
@@ -439,7 +450,8 @@ describe("createDriveSync (browser)", () => {
       });
       const { sync } = build({
         google,
-        storage: memoryStorage({ [SESSION_KEY]: session(), [DEVICE_KEY]: JSON.stringify("this") }),
+        storage: memoryStorage({ [DEVICE_KEY]: JSON.stringify("this") }),
+        tabStorage: signedIn(),
         deviceIds: ["next"],
       });
 
@@ -456,7 +468,7 @@ describe("createDriveSync (browser)", () => {
       const google = fakeGoogle({
         files: { other: deviceFile("zzz", { a: { item: item("a", "theirs"), at: ahead } }) },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       await sync.loadCollection("paths");
 
       const outcome = await write(sync.upsert("paths", item("a", "mine")));
@@ -468,8 +480,8 @@ describe("createDriveSync (browser)", () => {
     });
 
     it("shares one device file across tabs only when tabs can be locked, and keeps it across a reload", async () => {
-      const shared = signedIn();
-      const tab = memoryStorage();
+      const shared = memoryStorage();
+      const tab = signedIn();
       const a = build({
         storage: shared,
         tabStorage: tab,
@@ -480,8 +492,8 @@ describe("createDriveSync (browser)", () => {
       expect(shared.getItem(DEVICE_KEY)).toBe(JSON.stringify("id-1"));
       expect(tab.getItem(DEVICE_KEY)).toBeNull();
 
-      const sharedNoLocks = signedIn();
-      const tabNoLocks = memoryStorage();
+      const sharedNoLocks = memoryStorage();
+      const tabNoLocks = signedIn();
       const b = build({
         storage: sharedNoLocks,
         tabStorage: tabNoLocks,
@@ -499,7 +511,7 @@ describe("createDriveSync (browser)", () => {
       const google = fakeGoogle({
         files: { other: deviceFile("other", { a: { item: item("a"), at: NOW - 10 } }) },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
 
       const outcome = await write(sync.remove("paths", "a"));
       expect(outcome.status).toBe("fulfilled");
@@ -515,14 +527,14 @@ describe("createDriveSync (browser)", () => {
           b: deviceFile("b", { x: { item: item("x", "back"), at: NOW - 1 } }),
         },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       expect((await sync.loadCollection("paths"))?.items).toEqual([item("x", "back")]);
     });
   });
 
   describe("loadCollection", () => {
     it("is null when Drive has never held a record (first sign-in)", async () => {
-      const { sync } = build({ storage: signedIn() });
+      const { sync } = build({ tabStorage: signedIn() });
       expect(await sync.loadCollection("paths")).toBeNull();
     });
 
@@ -536,7 +548,7 @@ describe("createDriveSync (browser)", () => {
           b: deviceFile("b", { x: { item: item("x", "new"), at: 2 } }),
         },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       const snapshot = await sync.loadCollection("paths");
       expect(snapshot?.items).toEqual(expect.arrayContaining([item("x", "new"), item("y")]));
       expect(snapshot?.items).toHaveLength(2);
@@ -548,7 +560,7 @@ describe("createDriveSync (browser)", () => {
         files[`f${i}`] = deviceFile(`d${i}`, { [`r${i}`]: { item: item(`r${i}`), at: i + 1 } });
       }
       const google = fakeGoogle({ files, pageLimit: 2 });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       expect((await sync.loadCollection("paths"))?.items).toHaveLength(5);
       expect(google.state.listings).toBe(3);
     });
@@ -560,7 +572,7 @@ describe("createDriveSync (browser)", () => {
           mine: deviceFile("d", { a: { item: item("a"), at: 1 } }),
         },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       expect((await sync.loadCollection("paths"))?.items).toEqual([item("a")]);
       expect(google.state.reads).toEqual(["mine"]);
     });
@@ -581,7 +593,7 @@ describe("createDriveSync (browser)", () => {
         files: { good: deviceFile("good", { a: { item: item("a"), at: 1 } }), bad },
         failRead: failure ? { bad: failure } : {},
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       expect((await sync.loadCollection("paths"))?.items).toEqual([item("a")]);
     });
 
@@ -599,14 +611,14 @@ describe("createDriveSync (browser)", () => {
           },
           failRead: { flaky: failure },
         });
-        const { sync } = build({ google, storage: signedIn() });
+        const { sync } = build({ google, tabStorage: signedIn() });
         await expect(sync.loadCollection("paths")).rejects.toBeInstanceOf(DriveSyncError);
       },
     );
 
     it("signs the user out when Google rejects the token", async () => {
       const google = fakeGoogle({ revokedTokens: ["token-1"] });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       const seen: (string | null)[] = [];
       sync.onAuthChange((u) => seen.push(u?.uid ?? null));
 
@@ -623,35 +635,35 @@ describe("createDriveSync (browser)", () => {
       ["503 on a read", 503, "GET"],
     ])("retries a %s with backoff and then succeeds", async (_name, status, method) => {
       const google = fakeGoogle({ flaky: { times: 2, status, method } });
-      const { sync, sleeps } = build({ google, storage: signedIn() });
+      const { sync, sleeps } = build({ google, tabStorage: signedIn() });
       await expect(sync.loadCollection("paths")).resolves.toBeNull();
       expect(sleeps).toEqual([500, 1000]);
     });
 
     it("waits at least as long as Retry-After asks", async () => {
       const google = fakeGoogle({ flaky: { times: 1, status: 429, retryAfter: "7" } });
-      const { sync, sleeps } = build({ google, storage: signedIn() });
+      const { sync, sleeps } = build({ google, tabStorage: signedIn() });
       await sync.loadCollection("paths");
       expect(sleeps).toEqual([7000]);
     });
 
     it("gives up after a few attempts and reports the status", async () => {
       const google = fakeGoogle({ flaky: { times: 99, status: 503 } });
-      const { sync, sleeps } = build({ google, storage: signedIn() });
+      const { sync, sleeps } = build({ google, tabStorage: signedIn() });
       await expect(sync.loadCollection("paths")).rejects.toMatchObject({ status: 503 });
       expect(sleeps).toHaveLength(3);
     });
 
     it("does not retry an error that will not change", async () => {
       const google = fakeGoogle({ failWith: 403 });
-      const { sync, sleeps } = build({ google, storage: signedIn() });
+      const { sync, sleeps } = build({ google, tabStorage: signedIn() });
       await expect(sync.loadCollection("paths")).rejects.toMatchObject({ status: 403 });
       expect(sleeps).toEqual([]);
     });
 
     it("does not repeat a file creation after a 5xx, which may already have created it", async () => {
       const google = fakeGoogle({ flaky: { times: 1, status: 503, method: "POST" } });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       const outcome = await write(sync.upsert("paths", item("a")));
       expect(outcome.status).toBe("rejected");
       expect(google.state.created).toHaveLength(0);
@@ -662,14 +674,14 @@ describe("createDriveSync (browser)", () => {
     it("reports an unreachable Drive as offline, not as a sign-in problem", async () => {
       const google = fakeGoogle();
       google.state.offline = true;
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       await expect(sync.loadCollection("paths")).rejects.toMatchObject({ code: "offline" });
       expect(sync.hasRestorableSession()).toBe(true);
     });
 
     it("tells a browser with a lapsed token that it is offline while it is, and signed out once it is not", async () => {
       let online = false;
-      const { sync } = build({ storage: expired(), isOnline: () => online });
+      const { sync } = build({ tabStorage: expired(), isOnline: () => online });
       await expect(sync.loadCollection("paths")).rejects.toMatchObject({ code: "offline" });
       online = true;
       await expect(sync.loadCollection("paths")).rejects.toMatchObject({ code: "signed-out" });
@@ -681,7 +693,7 @@ describe("createDriveSync (browser)", () => {
       const google = fakeGoogle({
         files: { a: deviceFile("a", { x: { item: item("x"), at: 1 } }) },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       await Promise.all([sync.loadCollection("paths"), sync.loadCollection("paths")]);
       expect(google.state.listings).toBe(1);
       expect(google.state.reads).toHaveLength(1);
@@ -694,7 +706,7 @@ describe("createDriveSync (browser)", () => {
           b: deviceFile("b", { y: { item: item("y"), at: 1 } }),
         },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       await sync.loadCollection("paths");
       google.state.reads.length = 0;
 
@@ -708,7 +720,7 @@ describe("createDriveSync (browser)", () => {
     });
 
     it("never serves a stale copy of a file this device just rewrote", async () => {
-      const { sync } = build({ storage: signedIn() });
+      const { sync } = build({ tabStorage: signedIn() });
       const first = sync.upsert("paths", item("a", "v1"));
       await settle();
       await first;
@@ -724,11 +736,11 @@ describe("createDriveSync (browser)", () => {
       const google = fakeGoogle({
         files: { a: deviceFile("a", { x: { item: item("x"), at: 1 } }) },
       });
-      const { sync, storage } = build({ google, storage: signedIn() });
+      const { sync, tabStorage } = build({ google, tabStorage: signedIn() });
       await sync.loadCollection("paths");
       await sync.signOut();
-      storage.setItem(SESSION_KEY, session());
-      const again = build({ google, storage });
+      tabStorage.setItem(SESSION_KEY, session());
+      const again = build({ google, tabStorage });
       google.state.reads.length = 0;
       await again.sync.loadCollection("paths");
       expect(google.state.reads).toEqual(["a"]);
@@ -738,7 +750,7 @@ describe("createDriveSync (browser)", () => {
       const files: Record<string, FakeFile> = {};
       for (let i = 0; i < 10; i += 1) files[`f${i}`] = deviceFile(`d${i}`);
       const google = fakeGoogle({ files });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       await sync.loadCollection("paths");
       expect(google.state.maxActive).toBeLessThanOrEqual(4);
       expect(google.state.maxActive).toBeGreaterThan(1);
@@ -764,7 +776,7 @@ describe("createDriveSync (browser)", () => {
           fresh: fresh({ x: { item: item("x", "new"), at: 2 } }),
         },
       });
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       const before = await sync.loadCollection("paths");
       await vi.advanceTimersByTimeAsync(0);
       expect(google.state.deleted).toEqual(["stale"]);
@@ -780,7 +792,7 @@ describe("createDriveSync (browser)", () => {
           fresh: fresh({ x: { item: item("x", "older"), at: 2 } }),
         },
       });
-      await build({ google, storage: signedIn() }).sync.loadCollection("paths");
+      await build({ google, tabStorage: signedIn() }).sync.loadCollection("paths");
       expect(google.state.deleted).toEqual([]);
     });
 
@@ -800,7 +812,7 @@ describe("createDriveSync (browser)", () => {
         }
         return original ? original(input, init) : fetch(input, init);
       });
-      await build({ google, storage: signedIn() }).sync.loadCollection("paths");
+      await build({ google, tabStorage: signedIn() }).sync.loadCollection("paths");
       expect(google.state.deleted).toEqual([]);
     });
 
@@ -811,7 +823,7 @@ describe("createDriveSync (browser)", () => {
       // Outlives the test's simulated hours, so a lapsed token isn't what stops it.
       const { sync } = build({
         google,
-        storage: memoryStorage({ [SESSION_KEY]: session({ expiresAt: NOW + 10 * 3_600_000 }) }),
+        tabStorage: memoryStorage({ [SESSION_KEY]: session({ expiresAt: NOW + 10 * 3_600_000 }) }),
       });
 
       await sync.loadCollection("paths");
@@ -840,7 +852,7 @@ describe("createDriveSync (browser)", () => {
           ? ({ ok: false, status: 403, headers: { get: () => null } } as unknown as Response)
           : (original?.(input, init) as Promise<Response>),
       );
-      const { sync } = build({ google, storage: signedIn() });
+      const { sync } = build({ google, tabStorage: signedIn() });
       expect((await sync.loadCollection("paths"))?.items).toEqual([item("x", "new")]);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("could not remove 1 idle"));
       warn.mockRestore();
@@ -849,18 +861,18 @@ describe("createDriveSync (browser)", () => {
 
   describe("signOut", () => {
     it("drops queued writes and forgets the session", async () => {
-      const { sync, storage, google } = build({ storage: signedIn() });
+      const { sync, tabStorage, google } = build({ tabStorage: signedIn() });
       const queued = sync.upsert("paths", item("a"));
       const outcome = Promise.allSettled([queued]);
       await sync.signOut();
       await settle();
       expect((await outcome)[0]?.status).toBe("rejected");
-      expect(storage.getItem(SESSION_KEY)).toBeNull();
+      expect(tabStorage.getItem(SESSION_KEY)).toBeNull();
       expect(google.state.created).toHaveLength(0);
     });
 
     it("clears the session so a different account starts clean", async () => {
-      const { sync } = build({ storage: signedIn() });
+      const { sync } = build({ tabStorage: signedIn() });
       const seen: (string | null)[] = [];
       sync.onAuthChange((u) => seen.push(u?.uid ?? null));
       await sync.signOut();
@@ -878,14 +890,14 @@ describe("createDriveSync (browser)", () => {
         },
       });
       const gis = fakeGis();
-      const { sync, storage } = build({ google, gis, storage: signedIn() });
+      const { sync, tabStorage } = build({ google, gis, tabStorage: signedIn() });
 
       await sync.deleteAllSyncedData();
 
       expect(google.state.deleted.sort()).toEqual(["a", "b"]);
       expect(google.state.files.other).toBeDefined();
       expect(gis.revoke).toHaveBeenCalledWith("token-1", expect.any(Function));
-      expect(storage.getItem(SESSION_KEY)).toBeNull();
+      expect(tabStorage.getItem(SESSION_KEY)).toBeNull();
     });
 
     it("deletes nothing when Google cannot be reached to revoke access afterwards", async () => {
@@ -896,8 +908,8 @@ describe("createDriveSync (browser)", () => {
         loadGis: async () => {
           throw new DriveSyncError("Could not load Google sign-in.", { code: "gis-load-failed" });
         },
-        storage: signedIn(),
-        tabStorage: memoryStorage(),
+        storage: memoryStorage(),
+        tabStorage: signedIn(),
         now: () => Date.now(),
       });
       await expect(sync.deleteAllSyncedData()).rejects.toMatchObject({ code: "gis-load-failed" });
@@ -914,6 +926,15 @@ describe("createDriveSync (browser)", () => {
 });
 
 describe("createDriveSync (Android app)", () => {
+  it("stays signed in after the app is closed", async () => {
+    const storage = memoryStorage();
+    await build({ storage, nativeAuth: fakeNativeAuth() }).sync.signInWithGoogle();
+
+    const reopened = build({ storage, nativeAuth: fakeNativeAuth() });
+
+    expect(reopened.sync.hasRestorableSession()).toBe(true);
+  });
+
   it("signs in through Android, never loading Google's browser script", async () => {
     const nativeAuth = fakeNativeAuth();
     const loadGis = vi.fn(async () => fakeGis().gis);

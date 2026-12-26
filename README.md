@@ -184,7 +184,7 @@ Drive" button is hidden without one. To enable it, in a Google Cloud project:
 
 The production build ships a strict Content-Security-Policy (`src/csp.ts`, injected into the
 HTML at build time, so it also covers the Android app's copy). Your API keys and Drive token
-live in `localStorage`, so inline and `eval`'d script is forbidden and the page may only talk
+live in browser storage, so inline and `eval`'d script is forbidden and the page may only talk
 to the AI providers, Google sign-in and Drive, and itself. This limits the damage of an
 injected script but does not remove it: those hosts accept requests made with anyone's
 credentials, so a script could still send data to an account it controls there. The one practical effect: an
@@ -230,7 +230,8 @@ by `cap sync` and not committed.
 ## Privacy & the API key
 
 This is a single-user, local-first tool. Your API key is stored in the browser's
-`localStorage` and sent **only** to your chosen provider's own API on the direct
+`localStorage` (or, if you tick **Forget my keys when I close this tab** in Settings, only
+until the tab closes) and sent **only** to your chosen provider's own API on the direct
 generation call — there is no StepByLearn server to receive it. Because you
 supply your own key on your own machine, a direct browser-to-provider call is
 an acceptable trade-off for a zero-backend app.

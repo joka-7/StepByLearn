@@ -40,17 +40,19 @@ export function storedCourse(id: string, steps: ReturnType<typeof storedStep>[])
   };
 }
 
-/** Open the app with these courses and localStorage values already on the device. */
+/** Open the app with these courses, localStorage values and sessionStorage values already there. */
 export async function openWith(
   page: Page,
   courses: ReturnType<typeof storedCourse>[],
   storage: Record<string, string> = {},
+  tabStorage: Record<string, string> = {},
 ): Promise<void> {
   await page.goto("/");
   await page.locator("#app_root").waitFor();
   await page.evaluate(
-    async ([rows, items]) => {
+    async ([rows, items, tabItems]) => {
       for (const [key, value] of Object.entries(items)) localStorage.setItem(key, value);
+      for (const [key, value] of Object.entries(tabItems)) sessionStorage.setItem(key, value);
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open("stepbylearn");
         request.onsuccess = () => resolve(request.result);
@@ -61,7 +63,7 @@ export async function openWith(
       await new Promise((resolve) => (transaction.oncomplete = resolve));
       db.close();
     },
-    [courses, storage] as const,
+    [courses, storage, tabStorage] as const,
   );
   await page.reload();
   await page.locator("#app_root").waitFor();

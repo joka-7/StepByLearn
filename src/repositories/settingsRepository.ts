@@ -1,22 +1,50 @@
 /**
  * Provider settings, backed by modeldispatcher-browser-agent's own
- * `AgentConfig` (a multi-provider fallback list) in localStorage — the same
+ * `AgentConfig` (a multi-provider fallback list) in localStorage, or in
+ * sessionStorage when the learner asked to keep keys for this tab only — the same
  * convention JobFlowTracker/KanDOne/HighFive use, replacing this app's
  * former single-provider Dexie + per-provider-localStorage-key shape.
  */
 
 import {
+  clearConfig,
   isConfigReady,
   isKnownProvider,
   loadConfig,
   PROVIDERS,
-  saveConfig,
+  saveConfig as writeConfig,
   type AgentConfig,
 } from "modeldispatcher-browser-agent";
 import { withCurrentGeminiModels } from "../ai/geminiModels";
 import { db } from "../db/database";
 
 const LEGACY_API_KEY_PREFIX = "stepbylearn.apiKey.";
+
+export const KEYS_THIS_TAB_ONLY_STORAGE_KEY = "stepbylearn.aiKeysThisTabOnly";
+
+/** Whether AI keys are forgotten when the tab closes. */
+export function keepsKeysThisTabOnly(): boolean {
+  return localStorage.getItem(KEYS_THIS_TAB_ONLY_STORAGE_KEY) === "true";
+}
+
+const configStorage = (): Storage => (keepsKeysThisTabOnly() ? sessionStorage : localStorage);
+
+const readConfig = (): AgentConfig => loadConfig(configStorage());
+
+/** Save the provider list and its keys where the learner chose to keep them. */
+export function saveConfig(config: AgentConfig): void {
+  writeConfig(config, configStorage());
+}
+
+/** Change where AI keys are kept, moving the current ones so no copy stays in the other place. */
+export function setKeysThisTabOnly(thisTabOnly: boolean): void {
+  if (thisTabOnly === keepsKeysThisTabOnly()) return;
+  const config = readConfig();
+  clearConfig(configStorage());
+  if (thisTabOnly) localStorage.setItem(KEYS_THIS_TAB_ONLY_STORAGE_KEY, "true");
+  else localStorage.removeItem(KEYS_THIS_TAB_ONLY_STORAGE_KEY);
+  saveConfig(config);
+}
 
 function legacyApiKey(provider: string): string | null {
   return localStorage.getItem(LEGACY_API_KEY_PREFIX + provider);
@@ -41,7 +69,7 @@ function removeLegacyApiKeys(): void {
  * plain-text legacy copies are removed.
  */
 export async function migrateLegacySettings(): Promise<void> {
-  if (loadConfig().providers.length > 0) {
+  if (readConfig().providers.length > 0) {
     removeLegacyApiKeys();
     return;
   }
@@ -62,14 +90,14 @@ export async function migrateLegacySettings(): Promise<void> {
 
 /** The saved provider list, with shut-down models already replaced. */
 export function loadAgentConfig(): AgentConfig {
-  return withCurrentGeminiModels(loadConfig());
+  return withCurrentGeminiModels(readConfig());
 }
 
 /** Forget every AI provider and its keys on this device. */
 export function removeSavedProviders(): void {
-  saveConfig({ ...loadConfig(), providers: [] });
+  saveConfig({ ...readConfig(), providers: [] });
   removeLegacyApiKeys();
 }
 
-export { saveConfig, isConfigReady };
+export { isConfigReady };
 export type { AgentConfig };
