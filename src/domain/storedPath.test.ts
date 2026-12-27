@@ -192,3 +192,18 @@ describe("parseStoredPath edit stamps", () => {
     expect(parseEdits(edits)).toEqual(expected);
   });
 });
+
+describe("parseStoredPath notes", () => {
+  it.each([
+    ["keeps text", "mine", "mine"],
+    ["ignores empty notes", "", undefined],
+    ["ignores something that is not text", { html: "<b>" }, undefined],
+  ])("%s", (_name, notes, expected) => {
+    const T = "2026-07-01T00:00:00.000Z";
+    const steps = [{ id: "s", title: "S", notes }];
+
+    const path = parseStoredPath({ id: "a", title: "A", steps, createdAt: T, updatedAt: T });
+
+    expect(path?.steps[0]?.notes).toBe(expected);
+  });
+});

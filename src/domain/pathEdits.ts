@@ -2,7 +2,7 @@
  * When each part of a course last changed, so that two devices' copies can be merged part by part
  * (see pathMerge.ts) instead of one whole copy replacing the other.
  *
- * A step has three parts with their own stamps. Scheduling a course on one device re-dates every
+ * A step has four parts with their own stamps. Scheduling a course on one device re-dates every
  * step; with one stamp per step that would undo the steps another device had just marked done.
  */
 
@@ -32,6 +32,7 @@ export const STEP_PARTS = {
   }),
   progress: ({ status, doneAt }: PathStep) => ({ status, doneAt }),
   schedule: ({ scheduledDate, isMilestone }: PathStep) => ({ scheduledDate, isMilestone }),
+  notes: ({ notes }: PathStep) => (notes ? { notes } : {}),
 };
 
 export function detailsOf(path: LearningPath) {
@@ -65,8 +66,8 @@ export function editsOf(path: LearningPath): PathEdits {
     order: edits?.order ?? whole,
     steps: Object.fromEntries(
       path.steps.map((step) => {
-        const { content, progress, schedule } = edits?.steps[step.id] ?? wholeStep;
-        return [step.id, { content, progress, schedule }];
+        const { content, progress, schedule, notes } = edits?.steps[step.id] ?? wholeStep;
+        return [step.id, { content, progress, schedule, ...(notes ? { notes } : {}) }];
       }),
     ),
     removed: Object.fromEntries(
@@ -95,15 +96,20 @@ export function recordEdits(
   const steps = after.steps.map((step): [string, StepEdits] => {
     const old = stepsBefore.get(step.id);
     const stamps = previous.steps[step.id];
-    if (!old || !stamps) return [step.id, { content: stamp, progress: stamp, schedule: stamp }];
-    const stampOf = (part: keyof StepEdits) =>
+    if (!old || !stamps) {
+      const added = { content: stamp, progress: stamp, schedule: stamp };
+      return [step.id, step.notes ? { ...added, notes: stamp } : added];
+    }
+    const stampOf = <P extends keyof StepEdits>(part: P) =>
       sameValue(STEP_PARTS[part](old), STEP_PARTS[part](step)) ? stamps[part] : stamp;
+    const notes = stampOf("notes");
     return [
       step.id,
       {
         content: stampOf("content"),
         progress: stampOf("progress"),
         schedule: stampOf("schedule"),
+        ...(notes ? { notes } : {}),
       },
     ];
   });

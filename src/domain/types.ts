@@ -68,6 +68,8 @@ export interface PathStep {
   isMilestone: boolean;
   /** Set when the learner asked an AI to explain the step. */
   explanation?: StepExplanation;
+  /** The learner's own notes. Absent when there are none. Never put in an AI prompt. */
+  notes?: string;
 }
 
 /** When each part of a step last changed (ISO timestamps). */
@@ -75,6 +77,8 @@ export interface StepEdits {
   content: string;
   progress: string;
   schedule: string;
+  /** Absent until notes are first written, so a copy without notes never replaces written ones. */
+  notes?: string;
 }
 
 /** When each part of a course last changed, for merging copies edited on different devices. */

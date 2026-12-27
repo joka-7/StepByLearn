@@ -30,6 +30,7 @@ import { AddStepModal } from "./study/AddStepModal";
 import { EditStepModal } from "./study/EditStepModal";
 import { RenameCourseModal } from "./study/RenameCourseModal";
 import { StepExplanationPanel } from "./study/StepExplanationPanel";
+import { StepNotes } from "./study/StepNotes";
 import { StudyMaterialTab } from "./study/StudyMaterialTab";
 
 interface Props {
@@ -373,6 +374,7 @@ export function StudyView({
                 onNeedKey={onNeedKey}
               />
               <StudyMaterialTab step={activeStep} />
+              <StepNotes key={`notes-${activeStep.id}`} pathId={path.id} step={activeStep} />
             </div>
           </div>
         ) : (

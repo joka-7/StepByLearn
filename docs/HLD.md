@@ -9,6 +9,8 @@
     `src/components/screens/ManualBuilderView.tsx`.
   - Track per-step progress and schedule steps onto a calendar —
     `src/services/progress.ts`, `src/services/calendar.ts`.
+  - Write notes on a step — `src/components/screens/study/StepNotes.tsx`; they are part of the
+    course, so sync and backups include them, and no AI prompt does.
   - Work fully offline after generation; optionally sync to the user's own Google Drive for
     multi-device access — `src/sync/pathDriveSync.ts`.
   - Delete a course with Undo (soft delete) — `src/repositories/pathRepository.ts`

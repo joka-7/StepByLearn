@@ -120,6 +120,7 @@ StepByLearn/
 │   ├── backup.spec.ts
 │   ├── calendar.spec.ts
 │   ├── csp.spec.ts
+│   ├── notes.spec.ts
 │   ├── privacy.spec.ts
 │   ├── screenshots.spec.ts
 │   ├── signout.spec.ts
@@ -169,6 +170,7 @@ StepByLearn/
 │   │   │   │   ├── OneByOneSteps.tsx
 │   │   │   │   ├── RenameCourseModal.tsx         # Rename the open course
 │   │   │   │   ├── StepExplanationPanel.tsx
+│   │   │   │   ├── StepNotes.tsx                 # The learner's notes on a step, saved while typing
 │   │   │   │   └── StudyMaterialTab.tsx          # A step's learning resources
 │   │   │   ├── AnalyticsView.tsx                 # Progress/streak stats, by content type
 │   │   │   ├── CalendarView.tsx                  # Scheduling a path's steps onto dates
@@ -234,6 +236,7 @@ StepByLearn/
 │   │   └── jetbrains-mono-vietnamese-wght-normal.woff2
 │   ├── hooks/
 │   │   ├── useAuthUser.ts
+│   │   ├── useAutosave.ts
 │   │   ├── useBackClose.ts
 │   │   ├── useCloudSync.ts
 │   │   └── useInstallPrompt.ts

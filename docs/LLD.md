@@ -77,7 +77,7 @@ mergePaths(a, b):                                  # same result whichever comes
   either is deleted: the copy with the later updatedAt; a delete that arrives without content
                      keeps this device's content, for the list of deleted courses
   details, step order:                the value with the later stamp
-  each step's content, progress, schedule:  separately, the value with the later stamp
+  each step's content, progress, schedule, notes:  separately, the value with the later stamp
   a step only one copy has: kept, unless the other's `removed` stamp is later than its last change
   a copy without `edits` (older app): every part counts as changed at its updatedAt
   result equals the newer copy: return it; else updatedAt = later updatedAt + 1 ms
@@ -102,11 +102,11 @@ flush(batch):  under a cross-tab lock: read own file; at = nextStamp(...);
 estimatedHours, modelName, stepDuration, contentType, currentKnowledge, steps: PathStep[],
 createdAt, updatedAt, deletedAt: string | null, edits?: PathEdits }`.
 - **`PathEdits`** — when each part last changed: `{ details, order, steps: { [stepId]: { content,
-progress, schedule } }, removed: { [stepId]: stamp } }`, all ISO timestamps. Optional, so older
+progress, schedule, notes? } }, removed: { [stepId]: stamp } }`, all ISO timestamps. Optional, so older
   courses and device files stay valid and the Dexie schema and Drive `version` are unchanged.
 - **`PathStep`**: `{ id, orderIndex, title, duration, type, description, keyConcepts,
 materialTitle, materialUrl, resources: LearningResource[], status, doneAt, scheduledDate,
-isMilestone }`.
+isMilestone, explanation?, notes?: string }`.
 - **Drive device file** (`stepbylearn-<deviceId>.json`, `DeviceDocument` in
   `src/sync/driveDocument.ts`): `{ version: 1, device, collections: { paths: { [id]: { item:
 LearningPath | null, at: number } } } }`. `item: null` is a Drive-level delete; deleted

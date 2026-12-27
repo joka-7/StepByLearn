@@ -83,6 +83,7 @@ function parseStep(value: unknown, index: number): PathStep | null {
     scheduledDate: nullableStr(value.scheduledDate),
     isMilestone: value.isMilestone === true,
     ...(explanation ? { explanation } : {}),
+    ...(typeof value.notes === "string" && value.notes !== "" ? { notes: value.notes } : {}),
   };
 }
 
@@ -91,7 +92,9 @@ function parseStepEdits(value: unknown): StepEdits | null {
   const content = normalizeStamp(value.content);
   const progress = normalizeStamp(value.progress);
   const schedule = normalizeStamp(value.schedule);
-  return content && progress && schedule ? { content, progress, schedule } : null;
+  const notes = normalizeStamp(value.notes);
+  if (!content || !progress || !schedule) return null;
+  return { content, progress, schedule, ...(notes ? { notes } : {}) };
 }
 
 function parseMap<T>(value: unknown, parse: (entry: unknown) => T | null): Record<string, T> {
