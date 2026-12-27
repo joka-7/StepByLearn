@@ -22,7 +22,8 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: "npm run dev -- --port 5174 --strictPort",
+      // Vite allows one dev server per project unless told otherwise.
+      command: "npm run dev -- --port 5174 --strictPort --bypass-lock",
       url: "http://localhost:5174",
       env: { VITE_GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com" },
       reuseExistingServer: !process.env.CI,
