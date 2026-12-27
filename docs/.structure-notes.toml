@@ -24,6 +24,8 @@
 "src/components/screens/study/RenameCourseModal.tsx" = "Rename the open course"
 "src/components/screens/study/StudyMaterialTab.tsx" = "A step's learning resources"
 
+"src/fonts" = "Inter and JetBrains Mono, served with the app: files, @font-face rules, licences"
+
 "public" = "Static assets + PWA manifest"
 
 "android" = "Android app: the Capacitor native project (template plus a few deliberate changes, see docs/LLD.md); the web build is copied in by `cap sync` and not committed"

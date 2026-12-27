@@ -190,7 +190,7 @@ first and then removes them; they are never merged into the new account.
   production HTML only (`vite.config.ts`; the dev server needs an inline script for hot
   reload). Because the page holds AI keys and a Drive token in browser storage, the policy's job
   is to stop an injected script from sending them anywhere: scripts only from the app itself
-  (plus Google's sign-in script), no inline or `eval`, and `connect-src` limited to the AI
+  (plus Google's sign-in script), fonts only from the app (`src/fonts`), no inline or `eval`, and `connect-src` limited to the AI
   provider APIs, Google's sign-in/Drive/OAuth endpoints and a local Ollama. Allowed origins per
   provider are keyed by the package's `ProviderId`, so adding a provider upstream is a type error
   until its origin is listed. A custom Ollama URL needs `CSP_EXTRA_CONNECT_SRC` at build time

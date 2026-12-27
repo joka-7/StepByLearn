@@ -73,12 +73,8 @@ export function buildCsp(extraConnectSources: readonly string[] = []): string {
     "default-src": ["'self'"],
     // Google's sign-in script is the only third-party script.
     "script-src": ["'self'", "https://accounts.google.com/gsi/client"],
-    "style-src": [
-      "'self'",
-      "https://fonts.googleapis.com",
-      "https://accounts.google.com/gsi/style",
-    ],
-    "font-src": ["https://fonts.gstatic.com"],
+    "style-src": ["'self'", "https://accounts.google.com/gsi/style"],
+    "font-src": ["'self'"],
     // YouTube thumbnails on video steps.
     "img-src": ["'self'", "data:", "https://img.youtube.com"],
     "connect-src": connect,

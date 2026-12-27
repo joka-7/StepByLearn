@@ -213,6 +213,23 @@ StepByLearn/
 │   │   ├── types.ts
 │   │   ├── urls.test.ts
 │   │   └── urls.ts
+│   ├── fonts/                                    # Inter and JetBrains Mono, served with the app: files, @font-face rules,…
+│   │   ├── LICENSE-inter.txt
+│   │   ├── LICENSE-jetbrains-mono.txt
+│   │   ├── fonts.css
+│   │   ├── inter-cyrillic-ext-wght-normal.woff2
+│   │   ├── inter-cyrillic-wght-normal.woff2
+│   │   ├── inter-greek-ext-wght-normal.woff2
+│   │   ├── inter-greek-wght-normal.woff2
+│   │   ├── inter-latin-ext-wght-normal.woff2
+│   │   ├── inter-latin-wght-normal.woff2
+│   │   ├── inter-vietnamese-wght-normal.woff2
+│   │   ├── jetbrains-mono-cyrillic-ext-wght-normal.woff2
+│   │   ├── jetbrains-mono-cyrillic-wght-normal.woff2
+│   │   ├── jetbrains-mono-greek-wght-normal.woff2
+│   │   ├── jetbrains-mono-latin-ext-wght-normal.woff2
+│   │   ├── jetbrains-mono-latin-wght-normal.woff2
+│   │   └── jetbrains-mono-vietnamese-wght-normal.woff2
 │   ├── hooks/
 │   │   ├── useAuthUser.ts
 │   │   ├── useBackClose.ts
