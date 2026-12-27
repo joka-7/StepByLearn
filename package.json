@@ -21,7 +21,7 @@
     "@capacitor/core": "8.5.2",
     "@capgo/capacitor-social-login": "8.5.12",
     "dexie": "^4.4.6",
-    "dexie-react-hooks": "^1.1.7",
+    "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^0.546.0",
     "modeldispatcher-browser-agent": "^0.6.7",
     "modeldispatcher-react-ui": "^0.6.7",
