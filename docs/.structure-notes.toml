@@ -7,6 +7,7 @@
 "src/components" = "React UI — App shell, screens, layout chrome"
 "src/components/SettingsModal.tsx" = "Provider + API key + model settings"
 "src/components/BackupSection.tsx" = "Save all courses to a file, and restore them"
+"src/components/TrashSection.tsx" = "Deleted courses that can still be restored"
 "src/components/layout" = "Sidebar + top bar chrome"
 "src/components/layout/Sidebar.tsx" = "Left nav: view switcher"
 "src/components/layout/TopBar.tsx" = "Path selector + delete"
@@ -22,7 +23,10 @@
 "src/components/screens/study/AddStepModal.tsx" = "Add a step manually"
 "src/components/screens/study/EditStepModal.tsx" = "Edit an existing step"
 "src/components/screens/study/RenameCourseModal.tsx" = "Rename the open course"
+"src/components/screens/study/StepNotes.tsx" = "The learner's notes on a step, saved while typing"
 "src/components/screens/study/StudyMaterialTab.tsx" = "A step's learning resources"
+
+"src/fonts" = "Inter and JetBrains Mono, served with the app: files, @font-face rules, licences"
 
 "public" = "Static assets + PWA manifest"
 

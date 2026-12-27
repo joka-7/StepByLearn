@@ -62,10 +62,9 @@ describe("buildCsp", () => {
 
   it("allows only the third-party hosts the UI actually loads resources from", () => {
     expect(directive(policy, "img-src")).toEqual(["'self'", "data:", "https://img.youtube.com"]);
-    expect(directive(policy, "font-src")).toEqual(["https://fonts.gstatic.com"]);
+    expect(directive(policy, "font-src")).toEqual(["'self'"]);
     expect(directive(policy, "style-src")).toEqual([
       "'self'",
-      "https://fonts.googleapis.com",
       "https://accounts.google.com/gsi/style",
     ]);
   });

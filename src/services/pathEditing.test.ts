@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "../db/database";
 import type { LearningPath, PathStep } from "../domain/types";
 import { getPath, savePath } from "../repositories/pathRepository";
-import { insertStep, moveStep, removeStep, renamePath } from "./pathEditing";
+import { insertStep, moveStep, removeStep, renamePath, setStepNotes } from "./pathEditing";
 
 function step(id: string, orderIndex: number): PathStep {
   return {
@@ -61,6 +61,19 @@ describe("renamePath", () => {
   it("refuses a blank title and keeps the old one", async () => {
     await expect(renamePath("c", "  ")).rejects.toThrow(RangeError);
     expect((await getPath("c"))?.title).toBe("Course");
+  });
+});
+
+describe("setStepNotes", () => {
+  it.each([
+    ["saves the notes as typed", " line 1\nline 2 ", " line 1\nline 2 "],
+    ["removes blank notes", "  \n", undefined],
+  ])("%s, on that step only", async (_name, typed, stored) => {
+    await setStepNotes("c", "b", "earlier");
+
+    await setStepNotes("c", "b", typed);
+
+    expect((await getPath("c"))?.steps.map((s) => s.notes)).toEqual([undefined, stored, undefined]);
   });
 });
 

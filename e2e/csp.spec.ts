@@ -90,6 +90,29 @@ test("a normal session through every screen triggers no violations", async ({ pa
   expect(pageErrors).toEqual([]);
 });
 
+test("the fonts come with the app, not from another host", async ({ page }) => {
+  const otherHosts: string[] = [];
+  page.on("request", (request) => {
+    const { protocol, hostname } = new URL(request.url());
+    if (protocol.startsWith("http") && hostname !== "localhost") otherHosts.push(hostname);
+  });
+  await page.goto("/");
+  await expect(page.locator("#app_root")).toBeVisible();
+
+  const loaded = await page.evaluate(async () => {
+    // A Latin, an accented and a Cyrillic letter: three different files.
+    await Promise.all([
+      document.fonts.load('16px "Inter"', "aőж"),
+      document.fonts.load('16px "JetBrains Mono"', "aү"),
+    ]);
+    return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
+  });
+
+  expect(loaded.filter((family) => family.includes("Inter"))).toHaveLength(3);
+  expect(loaded.filter((family) => family.includes("JetBrains Mono"))).toHaveLength(2);
+  expect(otherHosts).toEqual([]);
+});
+
 test("the policy blocks eval, injected script and requests to unlisted hosts, but not the allowed ones", async ({
   page,
 }) => {

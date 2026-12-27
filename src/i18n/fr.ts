@@ -221,6 +221,18 @@ export const fr: Strings = {
   moveStepDown: "Descendre l'étape",
   deleteStep: "Supprimer l'étape",
   deletedStep: (title) => `L'étape « ${title} » a été supprimée.`,
+  notesTitle: "Mes notes",
+  notesPlaceholder: "Points à retenir, questions, numéros de page…",
+  notesHelp:
+    "Enregistrées avec le cours pendant la saisie. L'application ne les envoie jamais à une IA.",
+  trashTitle: "Cours supprimés",
+  trashEmpty: "Aucun cours supprimé.",
+  trashHelp: (days) =>
+    `Un cours supprimé peut être restauré sur cet appareil pendant ${days} jours.`,
+  trashDeletedOn: (date) => `Supprimé le ${date}`,
+  trashRestore: "Restaurer",
+  trashRestoreCourse: (title) => `Restaurer le cours « ${title} »`,
+  trashRestored: (title) => `« ${title} » est restauré.`,
   backupTitle: "Sauvegarde",
   backupSave: "Enregistrer une sauvegarde",
   backupRestore: "Restaurer depuis un fichier",

@@ -8,6 +8,7 @@ import {
   deletePath,
   getPath,
   listAllPathRecords,
+  listDeletedPaths,
   listPaths,
   purgeExpiredTombstones,
   putPathRecords,
@@ -141,6 +142,19 @@ describe("deletePath / restorePath", () => {
     await act();
     expect((await listAllPathRecords()).map((p) => p.id)).toEqual(["live"]);
     expect((await getPath("live"))?.updatedAt).toBe(D1);
+  });
+});
+
+describe("listDeletedPaths", () => {
+  it("lists what can be restored, last deleted first", async () => {
+    const deleted = (day: string) => ({ deletedAt: day, updatedAt: day });
+    await savePath(path("live", D1));
+    await savePath(path("first", D1, deleted("2026-08-01T00:00:00.000Z")));
+    await savePath(path("last", D1, deleted("2026-08-02T00:00:00.000Z")));
+    // Deleted on another device before this one ever had its content.
+    await savePath(path("empty", D1, { ...deleted("2026-08-03T00:00:00.000Z"), title: "" }));
+
+    expect((await listDeletedPaths()).map((p) => p.id)).toEqual(["last", "first"]);
   });
 });
 

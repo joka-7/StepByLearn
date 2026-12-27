@@ -1,7 +1,7 @@
-/** The learner's own changes to a course: its name, and which steps it has in what order. */
+/** The learner's own changes to a course: its name, its steps and their order, and step notes. */
 
 import type { LearningPath, PathStep } from "../domain/types";
-import { updatePath } from "../repositories/pathRepository";
+import { updatePath, updateStep } from "../repositories/pathRepository";
 
 function reindexed(steps: readonly PathStep[]): PathStep[] {
   return steps.map((step, orderIndex) => ({ ...step, orderIndex }));
@@ -12,6 +12,19 @@ export async function renamePath(pathId: string, title: string): Promise<Learnin
   const trimmed = title.trim();
   if (trimmed === "") throw new RangeError("A course needs a title.");
   return updatePath(pathId, (path) => ({ ...path, title: trimmed }));
+}
+
+/** Save the learner's notes on a step. Blank notes are no notes. */
+export async function setStepNotes(
+  pathId: string,
+  stepId: string,
+  notes: string,
+): Promise<LearningPath | undefined> {
+  return updateStep(pathId, stepId, (step) => {
+    const withoutNotes = { ...step };
+    delete withoutNotes.notes;
+    return notes.trim() === "" ? withoutNotes : { ...withoutNotes, notes };
+  });
 }
 
 /** Take a step out of its course. {@link insertStep} puts it back. */

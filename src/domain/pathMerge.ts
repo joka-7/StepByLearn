@@ -1,12 +1,14 @@
 /**
  * Merges two copies of one course that were edited on different devices.
  *
- * Every part of the course (its details, the order of its steps, and each step's content, progress
- * and schedule) comes from the copy that changed it last. A step that only one copy has is kept,
+ * Every part of the course (its details, the order of its steps, and each step's content, progress,
+ * schedule and notes) comes from the copy that changed it last. A step that only one copy has is kept,
  * unless the other copy deleted it after its last change. The result does not depend on which copy
  * comes first, so all devices settle on the same course.
  *
- * Deleting a whole course is still one decision: the newer of "deleted" and "live" wins.
+ * Deleting a whole course is still one decision: the newer of "deleted" and "live" wins. A delete
+ * arrives from another device without the course's content, so this device's copy keeps its own, for
+ * the list of deleted courses.
  */
 
 import { detailsOf, editsOf, sameValue, STEP_PARTS } from "./pathEdits";
@@ -34,8 +36,8 @@ function toCopy(path: LearningPath): Copy {
   return { path, edits: editsOf(path), steps: new Map(path.steps.map((s) => [s.id, s])) };
 }
 
-function lastChange({ content, progress, schedule }: StepEdits): string {
-  return [content, progress, schedule].reduce((a, b) => (a > b ? a : b));
+function lastChange({ content, progress, schedule, notes = "" }: StepEdits): string {
+  return [content, progress, schedule, notes].reduce((a, b) => (a > b ? a : b));
 }
 
 function mergeStep(id: string, a: Copy, b: Copy): Stamped<PathStep> & { edits: StepEdits } {
@@ -45,14 +47,19 @@ function mergeStep(id: string, a: Copy, b: Copy): Stamped<PathStep> & { edits: S
   const editsB = b.edits.steps[id];
   if (inA && editsA && inB && editsB) {
     const pick = <T>(part: keyof StepEdits, read: (step: PathStep) => T) =>
-      later({ value: read(inA), stamp: editsA[part] }, { value: read(inB), stamp: editsB[part] });
+      later(
+        { value: read(inA), stamp: editsA[part] ?? "" },
+        { value: read(inB), stamp: editsB[part] ?? "" },
+      );
     const content = pick("content", STEP_PARTS.content);
     const progress = pick("progress", STEP_PARTS.progress);
     const schedule = pick("schedule", STEP_PARTS.schedule);
+    const notes = pick("notes", STEP_PARTS.notes);
     const edits = {
       content: content.stamp,
       progress: progress.stamp,
       schedule: schedule.stamp,
+      ...(notes.stamp ? { notes: notes.stamp } : {}),
     };
     const value = {
       id,
@@ -60,6 +67,7 @@ function mergeStep(id: string, a: Copy, b: Copy): Stamped<PathStep> & { edits: S
       ...content.value,
       ...progress.value,
       ...schedule.value,
+      ...notes.value,
     };
     return { value, edits, stamp: lastChange(edits) };
   }
@@ -100,6 +108,19 @@ function newer(a: LearningPath, b: LearningPath): LearningPath {
   return a.updatedAt > b.updatedAt ? a : b;
 }
 
+function mergeDeleted(a: LearningPath, b: LearningPath): LearningPath {
+  const winner = newer(a, b);
+  const other = winner === a ? b : a;
+  if (winner.deletedAt === null || hasContent(winner) || !hasContent(other)) return winner;
+  const { deletedAt, updatedAt } = winner;
+  return { ...other, deletedAt, updatedAt, edits: editsOf(other) };
+}
+
+/** False for a delete received from another device: it comes without the course itself. */
+export function hasContent(path: LearningPath): boolean {
+  return path.title !== "";
+}
+
 /** Whether two copies are the same version, whatever order their fields were written in. */
 export function isSameVersion(a: LearningPath, b: LearningPath): boolean {
   if (a.updatedAt !== b.updatedAt || (a.deletedAt === null) !== (b.deletedAt === null))
@@ -116,6 +137,7 @@ function hasSameParts(a: LearningPath, b: LearningPath): boolean {
       STEP_PARTS.content(step),
       STEP_PARTS.progress(step),
       STEP_PARTS.schedule(step),
+      STEP_PARTS.notes(step),
     ]),
     editsOf(path),
   ];
@@ -123,7 +145,7 @@ function hasSameParts(a: LearningPath, b: LearningPath): boolean {
 }
 
 export function mergePaths(a: LearningPath, b: LearningPath): LearningPath {
-  if (a.deletedAt !== null || b.deletedAt !== null) return newer(a, b);
+  if (a.deletedAt !== null || b.deletedAt !== null) return mergeDeleted(a, b);
   if (a.updatedAt === b.updatedAt && (a.edits === undefined) !== (b.edits === undefined)) {
     // The same version, saved once by an older app that drops the stamps: keep the stamps.
     return a.edits ? a : b;

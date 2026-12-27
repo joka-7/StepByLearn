@@ -9,10 +9,13 @@
     `src/components/screens/ManualBuilderView.tsx`.
   - Track per-step progress and schedule steps onto a calendar —
     `src/services/progress.ts`, `src/services/calendar.ts`.
+  - Write notes on a step — `src/components/screens/study/StepNotes.tsx`; they are part of the
+    course, so sync and backups include them, and no AI prompt does.
   - Work fully offline after generation; optionally sync to the user's own Google Drive for
     multi-device access — `src/sync/pathDriveSync.ts`.
   - Delete a course with Undo (soft delete) — `src/repositories/pathRepository.ts`
-    (`deletePath` / `restorePath`).
+    (`deletePath` / `restorePath`) — and restore it from Settings for 90 days,
+    `src/components/TrashSection.tsx`.
 - **Non-functional:**
   - **Privacy-first**: no StepByLearn server exists. The only outbound calls are the user's
     own browser talking directly to their chosen AI provider and, if they connect it, to
@@ -138,8 +141,9 @@ Rules that keep it safe, each in the named file:
   (`driveDocument.ts`: `mergeDeviceDocuments`), stamped with a clock that never runs behind
   anything already read (`nextStamp`).
 - **Deletes stay deleted.** A deleted course is soft-deleted locally (`deletedAt`) and synced
-  as a slim tombstone with no title or steps, so its content leaves Drive; the full copy stays
-  on the deleting device so Undo works. A tombstone for a course a device never had isn't
+  as a slim tombstone with no title or steps, so its content leaves Drive; every device
+  that had the course keeps its own full copy for 90 days (`mergePaths`), so it can be restored
+  from any of them. A tombstone for a course a device never had isn't
   inserted.
 - **Pulls are polled**, not pushed: at start, when the page becomes visible, and when the
   network returns, at most once per 10 seconds (Drive has no change feed).
@@ -190,7 +194,7 @@ first and then removes them; they are never merged into the new account.
   production HTML only (`vite.config.ts`; the dev server needs an inline script for hot
   reload). Because the page holds AI keys and a Drive token in browser storage, the policy's job
   is to stop an injected script from sending them anywhere: scripts only from the app itself
-  (plus Google's sign-in script), no inline or `eval`, and `connect-src` limited to the AI
+  (plus Google's sign-in script), fonts only from the app (`src/fonts`), no inline or `eval`, and `connect-src` limited to the AI
   provider APIs, Google's sign-in/Drive/OAuth endpoints and a local Ollama. Allowed origins per
   provider are keyed by the package's `ProviderId`, so adding a provider upstream is a type error
   until its origin is listed. A custom Ollama URL needs `CSP_EXTRA_CONNECT_SRC` at build time

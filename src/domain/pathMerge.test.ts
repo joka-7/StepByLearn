@@ -52,6 +52,7 @@ const patch =
   (id: string, change: Partial<PathStep>): Edit =>
   (path) => ({ ...path, steps: path.steps.map((s) => (s.id === id ? { ...s, ...change } : s)) });
 const finish = (id: string) => patch(id, { status: "done", doneAt: at(0) });
+const note = (id: string) => patch(id, { notes: "mine" });
 const scheduleAll: Edit = (path) => ({
   ...path,
   steps: path.steps.map((s) => ({ ...s, scheduledDate: "2026-11-01" })),
@@ -83,7 +84,13 @@ function merge(a: LearningPath, b: LearningPath): LearningPath {
 
 function summary(path: LearningPath): string {
   return path.steps
-    .map((s) => s.id + (s.status === "done" ? "✓" : "") + (s.scheduledDate ? "@" : ""))
+    .map(
+      (s) =>
+        s.id +
+        (s.status === "done" ? "✓" : "") +
+        (s.scheduledDate ? "@" : "") +
+        (s.notes ? "+" : ""),
+    )
     .join(" ");
 }
 
@@ -98,6 +105,8 @@ describe("mergePaths", () => {
       scheduleAll,
       "a✓@ b@ c@",
     ],
+    ["one writes notes, the other then finishes the step", note("a"), finish("a"), "a✓+ b c"],
+    ["one finishes the step, the other then writes notes", finish("a"), note("a"), "a✓+ b c"],
     ["one deletes a step, the other finishes another", remove("c"), finish("a"), "a✓ b"],
     [
       "a step is deleted and later finished elsewhere: the later work is kept",
@@ -176,6 +185,31 @@ describe("mergePaths", () => {
     const gone = { ...base, deletedAt: at(minute), updatedAt: at(minute) };
 
     expect(merge(live, gone).deletedAt !== null).toBe(deleted);
+  });
+
+  it("keeps the notes when a version of the app that drops them finishes the step later", () => {
+    const withNotes = edited(base, 5, note("a"));
+    const bare = { content: at(0), progress: at(0), schedule: at(0) };
+    const stripped = {
+      ...withNotes,
+      steps: base.steps,
+      edits: { details: at(0), order: at(0), steps: { a: bare, b: bare, c: bare }, removed: {} },
+    };
+
+    const merged = merge(withNotes, edited(stripped, 9, finish("a")));
+
+    expect(summary(merged)).toBe("a✓+ b c");
+  });
+
+  it("a delete that arrives without the course keeps this device's content, to restore from", () => {
+    const live = edited(base, 5, finish("a"));
+    const received = { ...base, title: "", steps: [], deletedAt: at(9), updatedAt: at(9) };
+
+    const merged = merge(live, received);
+
+    expect(merged).toMatchObject({ title: "Course", deletedAt: at(9), updatedAt: at(9) });
+    expect(summary(merged)).toBe("a✓ b c");
+    expect(isSameVersion(merged, received)).toBe(true);
   });
 
   it("three devices editing at random all end with the same course and lose no finished step", () => {

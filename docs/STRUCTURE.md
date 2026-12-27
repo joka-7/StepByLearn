@@ -120,13 +120,15 @@ StepByLearn/
 │   ├── backup.spec.ts
 │   ├── calendar.spec.ts
 │   ├── csp.spec.ts
+│   ├── notes.spec.ts
 │   ├── privacy.spec.ts
 │   ├── screenshots.spec.ts
 │   ├── signout.spec.ts
 │   ├── smoke.spec.ts
 │   ├── study.spec.ts
 │   ├── support.ts
-│   └── today.spec.ts
+│   ├── today.spec.ts
+│   └── trash.spec.ts
 ├── public/                                       # Static assets + PWA manifest
 │   ├── icons/
 │   │   ├── icon-128.png
@@ -168,6 +170,7 @@ StepByLearn/
 │   │   │   │   ├── OneByOneSteps.tsx
 │   │   │   │   ├── RenameCourseModal.tsx         # Rename the open course
 │   │   │   │   ├── StepExplanationPanel.tsx
+│   │   │   │   ├── StepNotes.tsx                 # The learner's notes on a step, saved while typing
 │   │   │   │   └── StudyMaterialTab.tsx          # A step's learning resources
 │   │   │   ├── AnalyticsView.tsx                 # Progress/streak stats, by content type
 │   │   │   ├── CalendarView.tsx                  # Scheduling a path's steps onto dates
@@ -190,6 +193,7 @@ StepByLearn/
 │   │   ├── BackupSection.tsx                     # Save all courses to a file, and restore them
 │   │   ├── GithubIcon.tsx
 │   │   ├── SettingsModal.tsx                     # Provider + API key + model settings
+│   │   ├── TrashSection.tsx                      # Deleted courses that can still be restored
 │   │   └── viewTypes.ts
 │   ├── db/
 │   │   └── database.ts
@@ -213,8 +217,26 @@ StepByLearn/
 │   │   ├── types.ts
 │   │   ├── urls.test.ts
 │   │   └── urls.ts
+│   ├── fonts/                                    # Inter and JetBrains Mono, served with the app: files, @font-face rules,…
+│   │   ├── LICENSE-inter.txt
+│   │   ├── LICENSE-jetbrains-mono.txt
+│   │   ├── fonts.css
+│   │   ├── inter-cyrillic-ext-wght-normal.woff2
+│   │   ├── inter-cyrillic-wght-normal.woff2
+│   │   ├── inter-greek-ext-wght-normal.woff2
+│   │   ├── inter-greek-wght-normal.woff2
+│   │   ├── inter-latin-ext-wght-normal.woff2
+│   │   ├── inter-latin-wght-normal.woff2
+│   │   ├── inter-vietnamese-wght-normal.woff2
+│   │   ├── jetbrains-mono-cyrillic-ext-wght-normal.woff2
+│   │   ├── jetbrains-mono-cyrillic-wght-normal.woff2
+│   │   ├── jetbrains-mono-greek-wght-normal.woff2
+│   │   ├── jetbrains-mono-latin-ext-wght-normal.woff2
+│   │   ├── jetbrains-mono-latin-wght-normal.woff2
+│   │   └── jetbrains-mono-vietnamese-wght-normal.woff2
 │   ├── hooks/
 │   │   ├── useAuthUser.ts
+│   │   ├── useAutosave.ts
 │   │   ├── useBackClose.ts
 │   │   ├── useCloudSync.ts
 │   │   └── useInstallPrompt.ts

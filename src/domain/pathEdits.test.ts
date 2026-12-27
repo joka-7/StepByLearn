@@ -70,6 +70,11 @@ describe("recordEdits", () => {
       { steps: [{ ...A, title: "New" }, B] },
       { steps: { a: { ...OLD, content: T1 }, b: OLD } },
     ],
+    [
+      "notes on a step",
+      { steps: [{ ...A, notes: "n" }, B] },
+      { steps: { a: { ...OLD, notes: T1 }, b: OLD } },
+    ],
     ["swapped steps", { steps: [B, A] }, { order: T1 }],
     ["a deleted step is not a reorder", { steps: [B] }, { steps: { b: OLD }, removed: { a: T1 } }],
     [
