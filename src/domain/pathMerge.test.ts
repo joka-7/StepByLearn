@@ -178,6 +178,17 @@ describe("mergePaths", () => {
     expect(merge(live, gone).deletedAt !== null).toBe(deleted);
   });
 
+  it("a delete that arrives without the course keeps this device's content, to restore from", () => {
+    const live = edited(base, 5, finish("a"));
+    const received = { ...base, title: "", steps: [], deletedAt: at(9), updatedAt: at(9) };
+
+    const merged = merge(live, received);
+
+    expect(merged).toMatchObject({ title: "Course", deletedAt: at(9), updatedAt: at(9) });
+    expect(summary(merged)).toBe("a✓ b c");
+    expect(isSameVersion(merged, received)).toBe(true);
+  });
+
   it("three devices editing at random all end with the same course and lose no finished step", () => {
     // A fixed-seed generator: random-looking orders, the same on every run.
     let seed = 7;

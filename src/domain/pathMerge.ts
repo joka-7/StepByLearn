@@ -6,7 +6,9 @@
  * unless the other copy deleted it after its last change. The result does not depend on which copy
  * comes first, so all devices settle on the same course.
  *
- * Deleting a whole course is still one decision: the newer of "deleted" and "live" wins.
+ * Deleting a whole course is still one decision: the newer of "deleted" and "live" wins. A delete
+ * arrives from another device without the course's content, so this device's copy keeps its own, for
+ * the list of deleted courses.
  */
 
 import { detailsOf, editsOf, sameValue, STEP_PARTS } from "./pathEdits";
@@ -100,6 +102,19 @@ function newer(a: LearningPath, b: LearningPath): LearningPath {
   return a.updatedAt > b.updatedAt ? a : b;
 }
 
+function mergeDeleted(a: LearningPath, b: LearningPath): LearningPath {
+  const winner = newer(a, b);
+  const other = winner === a ? b : a;
+  if (winner.deletedAt === null || hasContent(winner) || !hasContent(other)) return winner;
+  const { deletedAt, updatedAt } = winner;
+  return { ...other, deletedAt, updatedAt, edits: editsOf(other) };
+}
+
+/** False for a delete received from another device: it comes without the course itself. */
+export function hasContent(path: LearningPath): boolean {
+  return path.title !== "";
+}
+
 /** Whether two copies are the same version, whatever order their fields were written in. */
 export function isSameVersion(a: LearningPath, b: LearningPath): boolean {
   if (a.updatedAt !== b.updatedAt || (a.deletedAt === null) !== (b.deletedAt === null))
@@ -123,7 +138,7 @@ function hasSameParts(a: LearningPath, b: LearningPath): boolean {
 }
 
 export function mergePaths(a: LearningPath, b: LearningPath): LearningPath {
-  if (a.deletedAt !== null || b.deletedAt !== null) return newer(a, b);
+  if (a.deletedAt !== null || b.deletedAt !== null) return mergeDeleted(a, b);
   if (a.updatedAt === b.updatedAt && (a.edits === undefined) !== (b.edits === undefined)) {
     // The same version, saved once by an older app that drops the stamps: keep the stamps.
     return a.edits ? a : b;

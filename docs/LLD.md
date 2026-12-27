@@ -74,7 +74,8 @@ toWire(c) = c if live, else a slim tombstone (no title, topic, description, step
 
 ```
 mergePaths(a, b):                                  # same result whichever comes first
-  either is deleted: the copy with the later updatedAt
+  either is deleted: the copy with the later updatedAt; a delete that arrives without content
+                     keeps this device's content, for the list of deleted courses
   details, step order:                the value with the later stamp
   each step's content, progress, schedule:  separately, the value with the later stamp
   a step only one copy has: kept, unless the other's `removed` stamp is later than its last change

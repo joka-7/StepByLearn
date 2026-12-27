@@ -126,7 +126,8 @@ StepByLearn/
 │   ├── smoke.spec.ts
 │   ├── study.spec.ts
 │   ├── support.ts
-│   └── today.spec.ts
+│   ├── today.spec.ts
+│   └── trash.spec.ts
 ├── public/                                       # Static assets + PWA manifest
 │   ├── icons/
 │   │   ├── icon-128.png
@@ -190,6 +191,7 @@ StepByLearn/
 │   │   ├── BackupSection.tsx                     # Save all courses to a file, and restore them
 │   │   ├── GithubIcon.tsx
 │   │   ├── SettingsModal.tsx                     # Provider + API key + model settings
+│   │   ├── TrashSection.tsx                      # Deleted courses that can still be restored
 │   │   └── viewTypes.ts
 │   ├── db/
 │   │   └── database.ts

@@ -11,12 +11,14 @@
 
 import { db } from "../db/database";
 import { editsOf, recordEdits } from "../domain/pathEdits";
+import { hasContent } from "../domain/pathMerge";
 import { nextStamp } from "../domain/stamp";
 import { parseStoredPath } from "../domain/storedPath";
 import type { LearningPath, PathStep } from "../domain/types";
 
 /** Tombstones older than this are hard-deleted locally. */
-const TOMBSTONE_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+export const TOMBSTONE_RETENTION_DAYS = 90;
+const TOMBSTONE_RETENTION_MS = TOMBSTONE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 
 function parseRows(rows: unknown[]): LearningPath[] {
   return rows.map(parseStoredPath).filter((p): p is LearningPath => p !== null);
@@ -31,6 +33,13 @@ export async function savePath(path: LearningPath): Promise<void> {
 export async function listPaths(): Promise<LearningPath[]> {
   const rows = await db.paths.orderBy("createdAt").reverse().toArray();
   return parseRows(rows).filter((p) => p.deletedAt === null);
+}
+
+/** The deleted paths this device can still bring back, last deleted first. */
+export async function listDeletedPaths(): Promise<LearningPath[]> {
+  return (await listAllPathRecords())
+    .filter((path) => path.deletedAt !== null && hasContent(path))
+    .sort((a, b) => ((a.deletedAt ?? "") > (b.deletedAt ?? "") ? -1 : 1));
 }
 
 /** Every stored path including tombstones — what sync and backup operate on. */

@@ -12,7 +12,8 @@
   - Work fully offline after generation; optionally sync to the user's own Google Drive for
     multi-device access — `src/sync/pathDriveSync.ts`.
   - Delete a course with Undo (soft delete) — `src/repositories/pathRepository.ts`
-    (`deletePath` / `restorePath`).
+    (`deletePath` / `restorePath`) — and restore it from Settings for 90 days,
+    `src/components/TrashSection.tsx`.
 - **Non-functional:**
   - **Privacy-first**: no StepByLearn server exists. The only outbound calls are the user's
     own browser talking directly to their chosen AI provider and, if they connect it, to
@@ -138,8 +139,9 @@ Rules that keep it safe, each in the named file:
   (`driveDocument.ts`: `mergeDeviceDocuments`), stamped with a clock that never runs behind
   anything already read (`nextStamp`).
 - **Deletes stay deleted.** A deleted course is soft-deleted locally (`deletedAt`) and synced
-  as a slim tombstone with no title or steps, so its content leaves Drive; the full copy stays
-  on the deleting device so Undo works. A tombstone for a course a device never had isn't
+  as a slim tombstone with no title or steps, so its content leaves Drive; every device
+  that had the course keeps its own full copy for 90 days (`mergePaths`), so it can be restored
+  from any of them. A tombstone for a course a device never had isn't
   inserted.
 - **Pulls are polled**, not pushed: at start, when the page becomes visible, and when the
   network returns, at most once per 10 seconds (Drive has no change feed).
