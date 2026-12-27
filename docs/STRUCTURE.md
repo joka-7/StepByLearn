@@ -1,7 +1,7 @@
 # Repository structure
 
 Every file in this repo and what is inside it. The tree below is **generated** —
-run `python .ai/skills/repo_tree/gen_tree.py --project . --output docs/STRUCTURE.md`
+run `python .ai/skills/repo-tree/gen_tree.py --project . --output docs/STRUCTURE.md`
 to refresh it, and never edit between the markers by hand.
 
 <!-- BEGIN GENERATED TREE (depth=all entries=all) -->
