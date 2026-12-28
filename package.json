@@ -19,7 +19,7 @@
   "dependencies": {
     "@capacitor/android": "8.5.2",
     "@capacitor/core": "8.5.2",
-    "@capgo/capacitor-social-login": "8.5.12",
+    "@capgo/capacitor-social-login": "9.0.3",
     "dexie": "^4.4.6",
     "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^0.546.0",
