@@ -86,7 +86,7 @@ test("settings opens as an accessible dialog that Escape closes", async ({ page 
   await expect(dialog).toBeVisible();
   // The provider picker ships a light theme; its text must stay readable on this dark dialog.
   const labelColor = await page
-    .locator(".md-favorite-option")
+    .locator(".md-step")
     .first()
     .evaluate((el) => getComputedStyle(el).color);
   const [red = 0, green = 0, blue = 0] = labelColor.match(/\d+/g)?.map(Number) ?? [];
