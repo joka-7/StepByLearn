@@ -198,6 +198,8 @@ StepByLearn/
 │   ├── db/
 │   │   └── database.ts
 │   ├── domain/
+│   │   ├── courseLink.test.ts
+│   │   ├── courseLink.ts
 │   │   ├── dates.test.ts
 │   │   ├── dates.ts
 │   │   ├── durations.test.ts
@@ -239,6 +241,7 @@ StepByLearn/
 │   │   ├── useAutosave.ts
 │   │   ├── useBackClose.ts
 │   │   ├── useCloudSync.ts
+│   │   ├── useCourseLink.ts
 │   │   └── useInstallPrompt.ts
 │   ├── i18n/
 │   │   ├── I18nProvider.tsx

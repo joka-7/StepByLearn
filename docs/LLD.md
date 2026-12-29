@@ -204,6 +204,8 @@ source tree; scenarios for one function are table-driven in its group:
   settings.
 - `src/domain/dates.test.ts`, `ids.test.ts`, `urls.test.ts`, `storedPath.test.ts` — local-day
   math, ids, link-scheme filtering, validation and backfill of stored paths.
+- `src/domain/courseLink.test.ts` — a course link read as untrusted text: lengths, versions,
+  hidden characters.
 - `src/domain/pathEdits.test.ts`, `pathMerge.test.ts` — which parts an edit stamps, and merging:
   each pair of edits both ways round, and three devices editing in a fixed-seed random order that
   must end up with the same course.
@@ -238,7 +240,7 @@ source tree; scenarios for one function are table-driven in its group:
 - `e2e/signout.spec.ts` (Playwright, against a second dev server on port 5174 that has a
   placeholder Google client ID) — sign-out while offline and after the Drive session lapsed.
 - `e2e/smoke.spec.ts` (Playwright, `npm run test:e2e`) — boots the real app, creates a
-  course, survives a reload, undoes a delete, and checks dialog accessibility.
+  course, survives a reload, undoes a delete, opens a course link, and checks dialog accessibility.
   `e2e/screenshots.spec.ts` only regenerates README images and skips under CI.
 
 Mocking targets are the true I/O edges: the network (`fetch`), Google's script, storage

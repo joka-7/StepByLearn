@@ -9,9 +9,11 @@ import { DashboardView } from "./components/screens/DashboardView";
 import { ConfirmDialog } from "./components/ui/ConfirmDialog";
 import { useToast } from "./components/ui/toast";
 import type { ViewId } from "./components/viewTypes";
+import type { CourseLink } from "./domain/courseLink";
 import type { LearningPath } from "./domain/types";
 import { useAuthUser } from "./hooks/useAuthUser";
 import { useBackClose } from "./hooks/useBackClose";
+import { useCourseLink } from "./hooks/useCourseLink";
 import { useI18n } from "./i18n/context";
 import { useCloudSync } from "./hooks/useCloudSync";
 import { DriveSyncError } from "./sync/driveDocument";
@@ -146,6 +148,16 @@ export function App() {
     setActiveView(next);
   }
 
+  // A topic another app sent here in a link: it opens the form filled in, and nothing more.
+  // The count is the form's key, so a second link starts it afresh.
+  const [courseLink, setCourseLink] = useState<CourseLink | null>(null);
+  const [linkCount, setLinkCount] = useState(0);
+  useCourseLink((link) => {
+    setCourseLink(link);
+    setLinkCount((count) => count + 1);
+    navigateToView("dashboard");
+  });
+
   // Derive the effective selection from `paths` directly (rather than syncing
   // it into state via an effect): defaults to the newest path, and falls back
   // automatically the moment the previously-selected path/step disappears
@@ -174,6 +186,7 @@ export function App() {
       : PROVIDERS[config.providers[0]?.provider ?? "anthropic"].name;
 
   function handleCreated(path: LearningPath) {
+    setCourseLink(null);
     setSelectedPathId(path.id);
     setSelectedStepId(path.steps[0]?.id ?? null);
     navigateToView("study");
@@ -286,6 +299,8 @@ export function App() {
           <Suspense fallback={<p className="text-sm text-slate-400">{t.loading}</p>}>
             {activeView === "dashboard" && (
               <DashboardView
+                key={linkCount}
+                courseLink={courseLink}
                 paths={paths}
                 hasKey={apiReady}
                 aiMode={aiMode}
