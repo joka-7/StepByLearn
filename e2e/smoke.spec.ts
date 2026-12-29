@@ -356,3 +356,14 @@ test("the add-step dialog is labelled, traps focus, and closes with Escape or th
   await page.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 });
+
+test("a link from another app fills the course form, once", async ({ page }) => {
+  const link = new URLSearchParams({ course: "1", topic: "Fractions", background: "For a test" });
+  await page.goto(`/#${link}`);
+  await expect(page.locator("#ai_form_topic_input")).toHaveValue("Fractions");
+  await expect(page.locator("#ai_form_topic_input")).toBeInViewport();
+  expect(new URL(page.url()).hash).toBe("");
+
+  await page.reload();
+  await expect(page.locator("#ai_form_topic_input")).toHaveValue("");
+});
