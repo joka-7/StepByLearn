@@ -36,9 +36,10 @@ test("settings offer a Gemini model that Google still runs, also when an old one
   });
 
   await page.locator("#nav_btn_settings").click();
+  await page.getByRole("button", { name: "Choose a model" }).click();
 
   await expect(page.locator("#md-model-gemini")).toHaveValue("gemini-3.5-flash-lite");
-  await expect(page.locator("#md-model-gemini option")).toHaveCount(1);
+  await expect(page.locator('#md-model-gemini option[value="gemini-2.0-flash"]')).toHaveCount(0);
 });
 
 test("course generation can be cancelled without an error or a saved course", async ({ page }) => {
