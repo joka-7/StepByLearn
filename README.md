@@ -75,6 +75,8 @@ npx playwright test e2e/screenshots.spec.ts
   device. API keys are not in it.
 - **Hand a course to Az Kavanu** — "Export for Az Kavanu" (under Export on the study desk) saves the course as a
   file that the Az Kavanu study-scheduling app imports as a track with a schedule and reminders.
+- **Start from another app** — a link like `/#course=1&topic=Fractions&background=For+a+test` opens
+  the course form filled in. The text stays in the browser, and nothing is created until you ask.
 - **No API key needed** — in Settings, switch to "Free AI app (copy & paste)": the app writes the
   prompt, you ask ChatGPT, Claude, Gemini or Groq, and paste the reply back. Generating a course,
   adding steps and fixing a step all work this way, and it is remembered across visits.

@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { tomorrowLocalISODate } from "../../domain/dates";
+import type { CourseLink } from "../../domain/courseLink";
 import type { ContentType, Difficulty, LearningPath, SyllabusDraft } from "../../domain/types";
 import { schedulePath } from "../../services/calendar";
 import { useI18n } from "../../i18n/context";
@@ -33,6 +34,8 @@ import { OneByOneCourse } from "./OneByOneCourse";
 import { TodayCard } from "./TodayCard";
 
 interface Props {
+  /** What another app's link filled in, if that is how the form was opened. */
+  courseLink: CourseLink | null;
   paths: LearningPath[];
   hasKey: boolean;
   /** Whether requests use the learner's own key or go by hand through a free AI chat app. */
@@ -58,6 +61,7 @@ async function autoSchedule(path: LearningPath): Promise<void> {
 
 /** The home screen: what to study today, the AI generation form plus the course library. */
 export function DashboardView({
+  courseLink,
   paths,
   hasKey,
   aiMode,
@@ -70,11 +74,12 @@ export function DashboardView({
   selectedPathId,
 }: Props) {
   const { t, locale } = useI18n();
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(courseLink?.topic ?? "");
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
   const [stepDuration, setStepDuration] = useState("45 minutes");
   const [contentType, setContentType] = useState<ContentType | "all">("all");
-  const [currentKnowledge, setCurrentKnowledge] = useState("");
+  const [currentKnowledge, setCurrentKnowledge] = useState(courseLink?.background ?? "");
+  const topicInput = useRef<HTMLInputElement>(null);
   const [useCalendar, setUseCalendar] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationStep, setGenerationStep] = useState(0);
@@ -88,6 +93,11 @@ export function DashboardView({
   >(null);
   const requestInFlight = useRef<AbortController | null>(null);
   const showToast = useToast();
+
+  // The form is below the fold on a phone.
+  useEffect(() => {
+    if (courseLink) topicInput.current?.scrollIntoView({ block: "center" });
+  }, [courseLink]);
 
   useEffect(() => {
     if (!isGenerating) return;
@@ -226,6 +236,7 @@ export function DashboardView({
                 {t.topicLabel}
               </label>
               <input
+                ref={topicInput}
                 id="ai_form_topic_input"
                 type="text"
                 required

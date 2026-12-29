@@ -51,8 +51,10 @@ repositories and domain; nothing below the UI depends on `src/sync`.
 
 - **`src/domain`** — framework-free types and rules: `types.ts` (the one shape every layer
   agrees on), `ids.ts`, `dates.ts` (local-calendar-day helpers), `urls.ts` (`toSafeUrl`, only
-  http(s) links are ever rendered), and `storedPath.ts` (`parseStoredPath`, which validates
-  and backfills any path read from storage we don't fully control).
+  http(s) links are ever rendered), `storedPath.ts` (`parseStoredPath`, which validates
+  and backfills any path read from storage we don't fully control), and `courseLink.ts`
+  (`parseCourseLink`, which reads the `#course=1&topic=…&background=…` link another app opens
+  the new-course form with; it fills the form and nothing more).
 - **`src/db` + `src/repositories`** — `db/database.ts` defines the Dexie schema (`paths`, plus
   a legacy `settings` table read once by `settingsRepository.migrateLegacySettings`).
   `repositories/pathRepository.ts` is the only module that reads and writes paths; its
@@ -75,7 +77,7 @@ repositories and domain; nothing below the UI depends on `src/sync`.
 - **`src/services`** — use-cases: `generation.ts`, `manualBuilder.ts`, `calendar.ts`,
   `progress.ts`.
 - **`src/hooks`** — `useAuthUser` (who is connected), `useCloudSync` (runs the engine, handles
-  the other-account prompt, sign-out and "delete my synced data"), `useBackClose`.
+  the other-account prompt, sign-out and "delete my synced data"), `useBackClose`, `useCourseLink`.
 - **`src/components`** — React UI. `App.tsx` is the shell; `components/screens/*` are the five
   views (all but the planner are lazy-loaded); `components/layout/*` is the sidebar and top
   bar; `components/ui/*` holds the shared accessible `Modal`, `ConfirmDialog`, toasts and

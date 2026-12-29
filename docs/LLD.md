@@ -204,6 +204,8 @@ source tree; scenarios for one function are table-driven in its group:
   settings.
 - `src/domain/dates.test.ts`, `ids.test.ts`, `urls.test.ts`, `storedPath.test.ts` — local-day
   math, ids, link-scheme filtering, validation and backfill of stored paths.
+- `src/domain/courseLink.test.ts` — a course link read as untrusted text: lengths, versions,
+  hidden characters.
 - `src/domain/pathEdits.test.ts`, `pathMerge.test.ts` — which parts an edit stamps, and merging:
   each pair of edits both ways round, and three devices editing in a fixed-seed random order that
   must end up with the same course.
