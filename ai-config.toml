@@ -9,7 +9,7 @@ name = "StepByLearn"
 # React + Vite SPA (TypeScript)
 languages  = ["typescript"]
 frameworks = ["react"]
-practices  = ["testing", "git-commits", "security", "architecture", "documentation"]
+practices  = ["coding", "testing", "git-commits", "security", "architecture", "documentation", "verification"]
 
 [tools]
 targets = ["claude", "cursor", "gemini", "copilot"]
