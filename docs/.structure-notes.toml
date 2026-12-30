@@ -4,6 +4,7 @@
 # convention for the generator to read) and directory-level orientation.
 
 [notes]
+".ai-sync-state.json" = "Which generated files ai-sync owns, so a re-run never overwrites a hand-edited one"
 "src/components" = "React UI — App shell, screens, layout chrome"
 "src/components/SettingsModal.tsx" = "Provider + API key + model settings"
 "src/components/BackupSection.tsx" = "Save all courses to a file, and restore them"

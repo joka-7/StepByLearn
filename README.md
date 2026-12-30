@@ -123,6 +123,7 @@ StepByLearn/
 ├── public/                # Static assets + PWA manifest
 ├── src/
 ├── .ai                    # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
+├── .ai-sync-state.json    # Which generated files ai-sync owns, so a re-run never overwrites a…
 ├── .env.local.example
 ├── .gitignore
 ├── .gitmodules
